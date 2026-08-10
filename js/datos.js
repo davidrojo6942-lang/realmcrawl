@@ -21,7 +21,7 @@ const UNIDADES=[
  {id:"unidad_prov_5_mej",faccion:"prov",nivel:5,mejorada:true,hp:16,atk:15,def:3,mv:3,ranged:true,rarity:"Legendario",hab:{area:true}},
  {id:"unidad_neutral_1",faccion:"neutral",nivel:1,hp:12,atk:4,def:1,mv:3},
  {id:"unidad_neutral_2",faccion:"neutral",nivel:2,hp:35,atk:8,def:5,mv:2},
- {id:"unidad_neutral_3",faccion:"neutral",nivel:3,hp:15,atk:5,def:2,mv:3,hab:{drenaje:50}}
+ {id:"unidad_neutral_3",faccion:"neutral",nivel:3,hp:15,atk:5,def:2,mv:3,hab:{drenaje:50,sinMoral:true}}
 ];
 
 // --- Nombres visibles -------------------------------------------------------
@@ -69,6 +69,8 @@ function buffDodge(v){S.heroDodge=(S.heroDodge||0)+v}
 function buffUndead(v){S.heroUndeadBonus=(S.heroUndeadBonus||0)+v}
 function buffBeast(v){S.heroBeastBonus=(S.heroBeastBonus||0)+v}
 function buffPlunder(v){S.heroPlunder=(S.heroPlunder||0)+v}
+function buffMoral(v){S.buffs.moral=Math.max(-3,Math.min(3,S.buffs.moral+v))}
+function buffSuerte(v){S.buffs.suerte=Math.max(-3,Math.min(3,S.buffs.suerte+v))}
 
 const HEROES=[
  {n:"Aldric",cls:"Guerrero de Castillo",startArmy:[["unidad_prov_1",6],["unidad_prov_2",4]],ic:"⚔️",hp:84,atk:8,def:4,mv:4,pt:"Ejército: +2 ataque.",color:"#d1495b",quote:"El honor se defiende con el filo, no con palabras.",apply:()=>buffAllAtk(2)},
@@ -127,5 +129,7 @@ const ARTIFACT_POOL=[
  {name:"🔥 Núcleo Ígneo",desc:"El héroe hace +4 daño",price:230,fn:()=>{S.buffs.fire=true;S.buffs.fireDmg=(S.buffs.fireDmg||0)+4;S.items.push("Núcleo Ígneo")}},
  {name:"🛡️ Armadura Real",desc:"Héroe +3 defensa",price:190,fn:()=>{S.buffs.heroDef+=3;S.items.push("Armadura Real")}},
  {name:"👁️ Anillo del Vidente",desc:"+15% oro en victorias",price:210,fn:()=>{S.heroGoldFind=(S.heroGoldFind||0)+15;S.items.push("Anillo del Vidente")}},
- {name:"🌬️ Talismán del Viento",desc:"Héroe +1 movimiento",price:170,fn:()=>{T.hero.mv+=1;S.hero.mv=T.hero.mv;S.items.push("Talismán del Viento")}}
+ {name:"🌬️ Talismán del Viento",desc:"Héroe +1 movimiento",price:170,fn:()=>{T.hero.mv+=1;S.hero.mv=T.hero.mv;S.items.push("Talismán del Viento")}},
+ {name:"🎖️ Estandarte de Victoria",desc:"+2 moral: tus tropas repiten turno más a menudo",price:220,fn:()=>{buffMoral(2);S.items.push("Estandarte de Victoria")}},
+ {name:"🍀 Amuleto del Trébol",desc:"+2 suerte: más golpes de daño doble",price:220,fn:()=>{buffSuerte(2);S.items.push("Amuleto del Trébol")}}
 ];

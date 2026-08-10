@@ -31,7 +31,7 @@
 *Las capas de combate que faltan, con el contenido actual todavía puesto. Primero el motor, luego las 112 unidades: al revés obligaría a revisar 112 filas cada vez que cambie una regla.*
 
 - [x] **Habilidades de unidad**: sistema de habilidades declaradas como datos (`js/habilidades.js`). Activas: sin respuesta, doble ataque, área, drenaje. Declaradas y en espera: vuelo (necesita obstáculos), inmunidades (necesita magia)
-- [ ] **Moral y suerte**: turno extra, unidad paralizada, daño doble
+- [x] **Moral y suerte**: turno extra, unidad paralizada, daño doble. De -3 a +3, 8% por punto; artefactos y mejoras de nivel que las suben; los no muertos son inmunes a la moral
 - [ ] **Efectos temporales**: estado por unidad con duración en rondas (envenenar, ralentizar, bendecir). Base común de los efectos al golpear y de las bendiciones y maldiciones de la magia
 - [ ] **Magia**: maná, Poder mágico y Conocimiento, un hechizo por ronda, libro que se compra en la tienda
 - [ ] **Escuelas y hechizos**: Aire, Tierra, Fuego, Agua — daño, bendiciones, maldiciones, utilidad

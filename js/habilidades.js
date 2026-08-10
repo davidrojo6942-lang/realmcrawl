@@ -10,7 +10,8 @@ const HABILIDADES={
  sinRespuesta:{icon:"🚫",name:"Sin respuesta",desc:"Su victima no contraataca."},
  dobleAtaque:{icon:"⚡",name:"Doble ataque",desc:"Golpea dos veces en el mismo turno."},
  area:{icon:"💥",name:"Golpe en area",desc:"Salpica la mitad del dano a los enemigos pegados al objetivo."},
- drenaje:{icon:"🩸",name:"Drenaje",desc:"Recupera vida con el dano que causa, sin revivir bajas."},
+ drenaje:{icon:"🩸",name:"Drenaje",desc:"Recupera vida con el dano que causa y devuelve tropas caidas."},
+ sinMoral:{icon:"🪦",name:"Sin animo",desc:"No siente moral: ni turnos extra ni panico."},
  // Declaradas para fijar el vocabulario, todavia sin efecto y sin asignar a
  // ninguna unidad: mentirle al jugador es peor que no tenerlas.
  vuelo:{icon:"🪽",name:"Vuelo",desc:"Ignora los obstaculos del tablero.",inerte:"necesita los obstaculos de la Fase 2"},

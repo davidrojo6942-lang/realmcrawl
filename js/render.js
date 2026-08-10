@@ -83,6 +83,8 @@ function render(){
  document.getElementById("hatk").textContent=T.hero.atk+S.buffs.heroAtk+S.buffs.allAtk;
  document.getElementById("hdef").textContent=T.hero.def+S.buffs.heroDef+S.buffs.allDef;
  document.getElementById("hmv").textContent=T.hero.mv;
+ const signo=v=>(v>0?"+":"")+v;
+ document.getElementById("hanimo").textContent=`😊 Moral ${signo(S.buffs.moral)} · 🍀 Suerte ${signo(S.buffs.suerte)}`;
  document.getElementById("hbar").style.width=Math.max(0,100*S.hero.hp/S.hero.maxHp)+"%";
  document.getElementById("passive").innerHTML=(S.heroClass?`<b>Clase:</b> ${S.heroClass}<br>`:"")+"<b>Pasiva:</b> "+(S.passive||"Elige un héroe al inicio.");
  document.getElementById("army").innerHTML=S.units.filter(u=>u.alive&&u.n>0).map(u=>{

@@ -27,6 +27,47 @@ function startCombat(){
  resetFx();startRound();processTurns();render();
 }
 function isPlayerActor(u){return u&&(u.id==="hero"||S.units.some(x=>x.id===u.id))}
+
+// --- Moral y suerte ---------------------------------------------------------
+// De -3 a +3, y cada punto vale un 8% de probabilidad. Las tropas del jugador
+// heredan las del heroe; los enemigos llevan lo que diga su ficha.
+function acotar(v){return Math.max(-3,Math.min(3,v||0))}
+function moralDe(u){
+ if(!u||tieneHab(u,"sinMoral"))return 0;
+ const ficha=unitInfo(u);
+ return acotar(isPlayerActor(u)?S.buffs.moral:(ficha&&ficha.moral)||0);
+}
+function suerteDe(u){
+ if(!u)return 0;
+ const ficha=unitInfo(u);
+ return acotar(isPlayerActor(u)?S.buffs.suerte:(ficha&&ficha.suerte)||0);
+}
+function tiradaFavorable(nivel){return nivel>0&&rand(100)<nivel*8}
+function nombreDe(u){return u.id==="hero"?S.heroName:unitInfo(u).name}
+// Turno extra por moral alta, una vez por ronda y unidad para que no encadene.
+function pideTurnoExtra(u){
+ if(!u||u.alive===false)return false;
+ S.moralUsada=S.moralUsada||{};
+ if(S.moralUsada[u.id])return false;
+ if(!tiradaFavorable(moralDe(u)))return false;
+ S.moralUsada[u.id]=true;
+ log(`😊 ¡Moral alta! ${nombreDe(u)} actúa otra vez.`);
+ return true;
+}
+// Paralisis por moral baja: se tira al empezar el turno. El resultado se
+// guarda porque processTurns puede volver a pasar por el mismo turno del
+// jugador varias veces antes de que actue, y no debe tirar de nuevo.
+function pierdeTurnoPorMoral(u){
+ if(!u)return false;
+ S.moralTirada=S.moralTirada||{};
+ const clave=u.id+"|"+S.round+"|"+S.turnIndex;
+ if(clave in S.moralTirada)return S.moralTirada[clave];
+ const m=moralDe(u);
+ const cae=m<0&&tiradaFavorable(-m);
+ S.moralTirada[clave]=cae;
+ if(cae)log(`😖 ${nombreDe(u)} se desmorona y pierde el turno.`);
+ return cae;
+}
 function startRound(){
  const combatants=[S.hero,...S.units.filter(u=>u.alive),...S.enemy.filter(e=>e.alive)];
  S.queue=combatants.map(u=>u.id).sort((ida,idb)=>{
@@ -35,7 +76,7 @@ function startRound(){
    if(sb!==sa)return sb-sa;
    return Math.random()-0.5;
  });
- S.turnIndex=0;S.round=(S.round||0)+1;S.retaliated={};S.waitedIds=[];
+ S.turnIndex=0;S.round=(S.round||0)+1;S.retaliated={};S.waitedIds=[];S.moralUsada={};S.moralTirada={};
  if(S.round>1)log(`— Ronda ${S.round} —`);
 }
 function currentActor(){if(!S.queue||S.turnIndex>=S.queue.length)return null;return findId(S.queue[S.turnIndex])}
@@ -52,13 +93,19 @@ function processTurns(){
    const actor=findId(S.queue[S.turnIndex]);
    if(!actor){S.turnIndex++;continue}
    if(actor.defending)actor.defending=false;
+   if(pierdeTurnoPorMoral(actor)){S.turnIndex++;continue}
    if(isPlayerActor(actor))return;
    aiAct(actor);
    if(S.phase!=="combat")return;
+   if(pideTurnoExtra(actor))continue;
    S.turnIndex++;
  }
 }
-function advance(){S.turnIndex++;processTurns();render()}
+function advance(){
+ const actor=currentActor();
+ if(!pideTurnoExtra(actor))S.turnIndex++;
+ processTurns();render();
+}
 function waitAction(){
  const actor=currentActor();if(!actor||!isPlayerActor(actor))return;
  S.waitedIds=S.waitedIds||[];
@@ -159,6 +206,10 @@ function performAttack(attacker,defender,isRetaliation,esSegundoGolpe){
  let perUnit=dmgMin+rand(dmgMax-dmgMin+1);
  let crit=false;
  if(isHeroAtk&&S.heroCrit&&rand(100)<S.heroCrit){perUnit*=2;crit=true}
+ const suerte=suerteDe(attacker);
+ let golpeSuerte=0;
+ if(tiradaFavorable(suerte)){perUnit*=2;golpeSuerte=1}
+ else if(suerte<0&&tiradaFavorable(-suerte)){perUnit=Math.max(1,Math.round(perUnit*0.5));golpeSuerte=-1}
  const count=isHeroAtk?1:Math.max(1,attacker.n);
  let mult=atkSkill>=defSkill?Math.min(3,1+0.05*(atkSkill-defSkill)):Math.max(0.3,1+0.025*(atkSkill-defSkill));
  let totalDamage=Math.max(1,Math.round(perUnit*count*mult));
@@ -178,7 +229,7 @@ function performAttack(attacker,defender,isRetaliation,esSegundoGolpe){
  if(!S.fxHurt.includes(defender.id))S.fxHurt.push(defender.id);
  S.fxDir[attacker.id]={dx:Math.sign(defender.x-attacker.x),dy:Math.sign(defender.y-attacker.y)};
  if(ranged&&usedShot)S.fxProj.push({x1:attacker.x,y1:attacker.y,x2:defender.x,y2:defender.y,color:isHeroAtk?(S.heroColor||"#e8bd55"):(S.enemy.includes(attacker)?"#d1495b":"#4f9dde")});
- log(`${aInfo.icon} ${isHeroAtk?S.heroName:aInfo.name} ataca a ${dInfo.icon} ${isHeroDef?S.heroName:dInfo.name}${crit?" (¡CRÍTICO!)":""}${ranged&&usedShot?" 🏹":""}.`);
+ log(`${aInfo.icon} ${isHeroAtk?S.heroName:aInfo.name} ataca a ${dInfo.icon} ${isHeroDef?S.heroName:dInfo.name}${crit?" (¡CRÍTICO!)":""}${golpeSuerte>0?" 🍀 (¡suerte!)":golpeSuerte<0?" 💢 (mala suerte)":""}${ranged&&usedShot?" 🏹":""}.`);
  let danoCausado=totalDamage;
  if(tieneHab(attacker,"area")){
    const salpica=Math.max(1,Math.round(totalDamage*0.5));
@@ -245,11 +296,19 @@ function victory(){
  abrirTienda();
 }
 function checkLevel(){
- if(S.xp>=S.level*20){S.xp-=S.level*20;S.level++;S.hero.maxHp+=11;S.hero.hp=S.hero.maxHp;const choices=[
+ if(S.xp>=S.level*20){S.xp-=S.level*20;S.level++;S.hero.maxHp+=11;S.hero.hp=S.hero.maxHp;
+ // Cinco mejoras posibles, se ofrecen tres al azar: dos subidas de nivel
+ // seguidas no proponen lo mismo.
+ const todas=[
  ["⚔️ Comandante","+2 ataque de todas tus tropas",()=>S.buffs.allAtk+=2],
  ["🛡️ Estratega","+1 defensa de todas tus tropas",()=>S.buffs.allDef+=1],
- ["🔥 Guerrero arcano","+1 ataque del héroe y desbloquea fuego",()=>{S.buffs.heroAtk+=1;S.buffs.fire=true}]
- ];S.phase="level";showChoices("⭐ Nivel "+S.level,"Elige una mejora de comandante.",choices);return true;}
+ ["🔥 Guerrero arcano","+1 ataque del héroe y desbloquea fuego",()=>{S.buffs.heroAtk+=1;S.buffs.fire=true}],
+ ["🎖️ Portaestandarte","+1 moral: turnos extra más a menudo",()=>buffMoral(1)],
+ ["🍀 Afortunado","+1 suerte: más golpes de daño doble",()=>buffSuerte(1)]
+ ];
+ const choices=[];const bolsa=[...todas];
+ for(let k=0;k<3&&bolsa.length;k++)choices.push(bolsa.splice(rand(bolsa.length),1)[0]);
+ S.phase="level";showChoices("⭐ Nivel "+S.level,"Elige una mejora de comandante.",choices);return true;}
  return false;
 }
 function bossFight(){
