@@ -20,7 +20,7 @@
 - [x] Trocear el HTML en módulos: `index.html` + `styles.css` + `js/` (datos, estado, combate, IA, tienda, render) — sin bundler, se sigue abriendo con doble clic
 - [x] El módulo de datos separa **definiciones de unidad** de la lógica, listo para recibir 112 filas, con identificadores neutros y nombres visibles en tabla aparte
 - [x] Rutas relativas y `<script>` clásicos: el mismo `index.html` funciona en GitHub Pages y con doble clic
-- [ ] El módulo de render dibuja por **sprites**, no por formas CSS (aunque de momento el sprite sea un cuadrado de color)
+- [x] El módulo de render dibuja por **sprites**, no por formas CSS (aunque de momento el sprite sea un cuadrado de color)
 - [x] Simulador en verde tras el troceo y juego idéntico a ojo
 - [x] Commit "0.8 modular"
 

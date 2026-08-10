@@ -1,5 +1,14 @@
 // Realmcrawl — render: tablero, panel lateral, acciones y modales.
 
+// Todo lo que se dibuja en el tablero pasa por aqui: una capa de imagen con el
+// sprite de la unidad. Si el id todavia no tiene sprite (js/sprites.js), la
+// misma capa muestra el marcador provisional. Cambiar el arte no toca el render.
+function spriteHTML(id,marcador){
+ const sp=spriteDe(id);
+ return sp?`<span class="sprite" style="background-image:url('${sp}')"></span>`
+          :`<span class="sprite marcador">${marcador}</span>`;
+}
+
 function pick3Heroes(){
  const pool=HEROES.map((h,i)=>i);
  const picks=[];for(let k=0;k<3&&pool.length;k++)picks.push(pool.splice(rand(pool.length),1)[0]);
@@ -103,7 +112,7 @@ function renderBoard(){
     const hpColor=hpPct>60?"#5fd88f":hpPct>30?"#e8c15a":"#e2585c";
     let medalStyle=`--dx:${(fxDir[u.id]&&fxDir[u.id].dx)||0};--dy:${(fxDir[u.id]&&fxDir[u.id].dy)||0}`;
     if(side==="hero"&&S.heroColor)medalStyle+=`;box-shadow:0 0 12px ${S.heroColor}aa,0 3px 6px #0009,inset 0 2px 3px #ffffff2e`;
-    content=`<div class="token"><div class="tokshadow"></div><div class="medal ${side}" style="${medalStyle}">${info.icon}</div></div>${u.n?`<span class="seal">${u.n}</span>`:""}<span class="hpbar"><i style="width:${hpPct}%;background:${hpColor}"></i></span>`;
+    content=`<div class="token"><div class="tokshadow"></div><div class="medal ${side}" style="${medalStyle}">${spriteHTML(u.id==="hero"?"hero":u.type,info.icon)}</div></div>${u.n?`<span class="seal">${u.n}</span>`:""}<span class="hpbar"><i style="width:${hpPct}%;background:${hpColor}"></i></span>`;
   }
   let left=x*cw+(y%2?cw/2:0),top=y*rh;
   out+=`<div class="${cls}" style="left:${left}%;top:${top}%;width:${cw}%;height:${ch}%" onclick="cell(${x},${y})">${content}</div>`;
