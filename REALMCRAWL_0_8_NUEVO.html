@@ -265,7 +265,7 @@ function choose(i){
   S.pending=null;
   if(typeof action==="function") action();
   document.getElementById("modal").style.display="none";
-  if(wasLevel) startCombat();
+  if(wasLevel) abrirTienda();
   render();
 }
 
@@ -588,16 +588,16 @@ function victory(){
  S.gold+=goldGain;S.xp+=xpGain;S.score+=100;
  if(S.buffs.heal){S.hero.hp=Math.min(S.hero.maxHp,S.hero.hp+S.buffs.heal);log(`💚 El héroe recupera ${S.buffs.heal} HP.`)}
  log(`🏆 Victoria. Obtienes ${goldGain} oro y ${xpGain} XP.`);
- checkLevel();
- if(S.stage%4===0){bossOrContinue();return}
- shop();
+ if(checkLevel())return;
+ abrirTienda();
 }
 function checkLevel(){
  if(S.xp>=S.level*20){S.xp-=S.level*20;S.level++;S.hero.maxHp+=11;S.hero.hp=S.hero.maxHp;const choices=[
  ["⚔️ Comandante","+2 ataque de todas tus tropas",()=>S.buffs.allAtk+=2],
  ["🛡️ Estratega","+1 defensa de todas tus tropas",()=>S.buffs.allDef+=1],
  ["🔥 Guerrero arcano","+1 ataque del héroe y desbloquea fuego",()=>{S.buffs.heroAtk+=1;S.buffs.fire=true}]
- ];S.phase="level";showChoices("⭐ Nivel "+S.level,"Elige una mejora de comandante.",choices);}
+ ];S.phase="level";showChoices("⭐ Nivel "+S.level,"Elige una mejora de comandante.",choices);return true;}
+ return false;
 }
 const RECRUIT_POOL=[
  {name:"🏹 Refuerzos de Arqueros",desc:"+6 Arqueros",price:100,fn:()=>addUnit("archer",6)},
@@ -636,9 +636,8 @@ function generateShopOffers(isBoss){
    S.shopArtifacts.forEach(c=>c.price=Math.max(1,Math.round(c.price*(1-S.heroDiscount/100))));
  }
 }
-function bossOrContinue(){shop(true)}
+function abrirTienda(){shop(S.stage%4===0)}
 function shop(isBoss=false){
- if(S.phase==="level")return;
  S.phase="shop";S.shopIsBoss=isBoss;S.shopRerollCost=30;
  generateShopOffers(isBoss);
  renderShop();
