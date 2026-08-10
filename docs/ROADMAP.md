@@ -1,6 +1,6 @@
 # ROADMAP — Realmcrawl
 
-> Fase actual: **1 — Cimientos**
+> Fase actual: **2 — El motor de HOMM3**
 > Regla: no se abre una fase sin cerrar la anterior. Toda idea nueva va a `IDEAS.md`, no aquí.
 
 ## Fase 0 — Rumbo ✅ CERRADA
@@ -11,7 +11,7 @@
 - [x] Decidido dónde se publica: **GitHub Pages**, repositorio público, web y doble clic
 - [x] Decidido el tema de derechos: **criaturas y facciones renombradas**, mecánicas de HOMM3
 
-## Fase 1 — Cimientos
+## Fase 1 — Cimientos ✅ CERRADA
 
 *La inversión que abarata todo lo demás. Con 112 unidades por delante, sin esto no se avanza.*
 
