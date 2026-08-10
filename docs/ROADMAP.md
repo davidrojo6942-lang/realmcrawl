@@ -1,0 +1,88 @@
+# ROADMAP — Realmcrawl
+
+> Fase actual: **1 — Cimientos**
+> Regla: no se abre una fase sin cerrar la anterior. Toda idea nueva va a `IDEAS.md`, no aquí.
+
+## Fase 0 — Rumbo ✅ CERRADA
+
+- [x] Entrevista corta completada (prioridades, sensación de la run, estilo gráfico)
+- [x] `docs/GDD.md` actualizado con lo decidido
+- [x] Roadmap confirmado por el usuario ("aprobado el rumbo")
+- [ ] Pendiente menor: decidir dónde se publica (no bloquea; se decide antes de la Fase 6)
+
+## Fase 1 — Cimientos
+
+*La inversión que abarata todo lo demás. Con 112 unidades por delante, sin esto no se avanza.*
+
+- [ ] Repo git con el HTML 0.8 tal cual y primer commit
+- [ ] Recrear el simulador: `tests/sim.js` juega partidas completas sin errores (`node tests/sim.js`)
+- [ ] Trocear el HTML en módulos: `index.html` + `styles.css` + `js/` (datos, estado, combate, IA, tienda, render) — sin bundler, se sigue abriendo con doble clic
+- [ ] El módulo de datos separa **definiciones de unidad** de la lógica, listo para recibir 112 filas
+- [ ] El módulo de render dibuja por **sprites**, no por formas CSS (aunque de momento el sprite sea un cuadrado de color)
+- [ ] Simulador en verde tras el troceo y juego idéntico a ojo
+- [ ] Commit "0.8 modular"
+
+**Criterio de cierre:** `node tests/sim.js` pasa y el juego se juega exactamente igual que antes.
+
+## Fase 2 — El motor de HOMM3
+
+*Las capas de combate que faltan, con el contenido actual todavía puesto. Primero el motor, luego las 112 unidades: al revés obligaría a revisar 112 filas cada vez que cambie una regla.*
+
+- [ ] **Habilidades de unidad**: sistema de habilidades declaradas como datos (vuelo, doble ataque, sin retaliación, área, drenaje, efectos al golpear, inmunidades)
+- [ ] **Moral y suerte**: turno extra, unidad paralizada, daño doble
+- [ ] **Magia**: maná, Poder mágico y Conocimiento, un hechizo por ronda, libro que se compra en la tienda
+- [ ] **Escuelas y hechizos**: Aire, Tierra, Fuego, Agua — daño, bendiciones, maldiciones, utilidad
+- [ ] **Obstáculos** en el tablero (bloquean paso y línea de tiro; la IA sabe rodearlos)
+- [ ] **Asedio** para el jefe: murallas, torres, puerta, catapulta
+- [ ] Simulador ampliado: valida hechizos y habilidades, no solo golpes
+
+**Criterio de cierre:** un combate se juega con hechizos, moral y habilidades, y el simulador lo valida.
+
+## Fase 3 — Las facciones
+
+*Trabajo de datos, no de motor. Una facción por sesión.*
+
+- [ ] Sistema de facción: la clase de héroe fija la facción y la run recluta solo de ella
+- [ ] **Castillo** — 14 unidades, 2 clases (Caballero, Clérigo)
+- [ ] **Necrópolis** — 14 unidades, 2 clases (Caballero de la Muerte, Nigromante) + reanimación
+- [ ] **Fortaleza** — 14 unidades, 2 clases (Bárbaro, Chamán)
+- [ ] Balance con datos: el simulador mide la tasa de victoria de las 3 facciones y se ajustan
+- [ ] **Bastión**, **Torre**, **Mazmorra**, **Inferno**, **Ciudadela** — una por sesión
+- [ ] Encuentros por facción y por tramo de la run
+
+**Criterio de cierre:** una run con Necrópolis y otra con Fortaleza no se parecen en nada.
+
+## Fase 4 — Meta-progresión
+
+- [ ] Fragmentos de alma al terminar una run (ganes o pierdas)
+- [ ] Pantalla de desbloqueos: facciones, clases, artefactos, hechizos, ventajas de inicio
+- [ ] Guardado en `localStorage` con opción de borrar el progreso
+- [ ] Ajuste de la run a 15–25 min con el contenido ya puesto
+
+**Criterio de cierre:** perder una run apetece porque desbloquea algo.
+
+## Fase 5 — Gráficos
+
+- [ ] Elegir packs de pixel art con licencia libre y registrarlos en `docs/CREDITOS.md`
+- [ ] Fijar la paleta común (oscura, medieval) y adaptar todos los sprites a ella
+- [ ] Sprites de las 112 unidades, retratos de héroe, tablero e interfaz
+- [ ] Decidir archivo único (base64) o carpeta `assets/`
+
+**Criterio de cierre:** parece un juego, no un prototipo.
+
+## Fase 6 — Salida
+
+- [ ] Decidir destino (amigos / itch.io / móvil) y con ello el tema de derechos de HOMM3
+- [ ] Jugable en móvil (táctil, tamaños de pantalla)
+- [ ] Sonido básico (golpes, hechizos, compra, victoria y derrota)
+- [ ] Publicación
+
+**Criterio de cierre:** alguien que no es el autor lo juega sin instrucciones.
+
+## Congelador (se evalúa SOLO al cerrar una fase)
+
+- 3D
+- Facción Conflux y unidades neutrales
+- Modo "Abismo infinito" tras el jefe
+- Eventos entre combates y mapa de ruta con decisiones
+- (todo lo demás vive en `docs/IDEAS.md`)

@@ -1,0 +1,17 @@
+# Sistema
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Editores
+.vscode/
+.idea/
+*.swp
+
+# Node (para el simulador de pruebas)
+node_modules/
+
+# Temporales
+*.log
+*.tmp
+*.bak

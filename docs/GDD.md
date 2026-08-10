@@ -1,0 +1,128 @@
+# Realmcrawl — GDD
+
+> Estado: rumbo definido en Fase 0. El código sigue siendo el prototipo v0.8.
+> Este documento describe **hacia dónde va** el juego. Lo que ya está construido se marca como *(v0.8)*.
+
+## Concepto
+
+Roguelike táctico de combates por turnos con el sistema de batalla de **Heroes of Might and Magic III**, no como inspiración sino como objetivo: mismas mecánicas, mismas facciones, mismas criaturas. Una partida ("run") es una cadena corta de combates con tienda entre medias hasta el jefe final. Entre partidas se desbloquea contenido permanente.
+
+Corre en navegador: HTML + CSS + JS sin dependencias ni bundler. Se abre con doble clic.
+
+**El gancho:** el combate de HOMM3 sin la parte lenta. Nada de mapa de aventura, ni gestión de ciudad, ni semanas de reclutamiento. Solo la batalla, una detrás de otra, con decisiones de construcción de ejército entre medias.
+
+## Decisiones de la Fase 0 (fijadas)
+
+1. **Contenido HOMM3 completo, sustituyendo al propio.** Los 40 héroes originales y sus unidades (Soldados, Lobos, Magos…) desaparecen. Entran las 8 facciones, sus 112 unidades y sus 16 clases de héroe.
+2. **Combate HOMM3 completo**, incluidas las cuatro capas que faltan: habilidades de unidad, magia con libro de hechizos, moral y suerte, y obstáculos/asedio.
+3. **Run corta (15–25 min) con meta-progresión** entre partidas.
+4. **Gráficos pixel art estilo Drakantos** (2D, vista oblicua, paleta oscura medieval), a partir de packs de arte con licencia libre adaptados a una paleta común.
+
+**Pendiente de decidir:** dónde se publica. Aviso relevante: los nombres y criaturas de HOMM3 son propiedad de Ubisoft. Para uso personal o entre amigos da igual; para una publicación pública (itch.io) es un fan-game, con el riesgo que eso conlleva. El arte no es problema porque será de packs libres, no extraído del juego original.
+
+## La tensión central y cómo se resuelve
+
+Una run de 20 minutos no da tiempo a ver 112 unidades. Si todas están disponibles desde el principio, el jugador ve un catálogo, no un juego.
+
+**Solución: una facción por run.** Al empezar eliges héroe entre 3 clases al azar; la clase determina la facción, y durante toda la run reclutas y mejoras únicamente unidades de esa facción (~14, los 7 niveles con sus mejoras). Una run se juega entera con Necrópolis, o entera con Fortaleza, y se siente radicalmente distinta.
+
+Las 112 unidades dejan de ser un menú y pasan a ser **ocho juegos dentro del juego**. La meta-progresión es lo que te da acceso a ellos.
+
+## Estructura de una run
+
+1. **Elección de héroe:** 3 clases al azar entre las desbloqueadas, con 2 rerolls gratis. La clase fija la facción, las stats iniciales, la especialidad y el ejército de partida.
+2. **Bucle:** combate → recompensa (oro y XP) → tienda → siguiente combate.
+3. Cada 4 combates, **tienda especial "del Señor"** con un artefacto exclusivo.
+4. Tras el combate 8, **jefe final**: el Señor del Reino, combate de asedio con murallas y torres.
+5. Al terminar (victoria o muerte): pantalla de resultados y **fragmentos de alma** para el meta-progreso.
+
+## Combate
+
+### Ya construido (v0.8)
+
+- Iniciativa individual: cola compartida por ronda ordenada por velocidad, no por bandos.
+- Retaliación: un contraataque automático por ronda al recibir un ataque cuerpo a cuerpo.
+- **Esperar** (pospone el turno al final de la ronda) y **Defender** (+2 defensa hasta el próximo turno).
+- Daño con rango mín–máx modificado por Ataque vs Defensa (≈ +5% por punto de ventaja de ataque, ≈ −2,5% por punto de defensa). Es la fórmula de HOMM3.
+- Unidades a distancia: 8 disparos por combate y penalización en cuerpo a cuerpo.
+- Ataque en dos clics: el primero muestra daño y bajas estimados, el segundo confirma.
+- Tablero de hexágonos. Formación fija: jugador a la izquierda, enemigo a la derecha.
+- Techo anti one-shot: ningún golpe individual quita al héroe más del 40% de su vida máxima.
+
+### Por construir, en este orden
+
+**1. Habilidades de unidad.** Lo que hace que cada criatura se sienta distinta, y lo más barato en relación a su impacto. Cada unidad declara sus habilidades como datos:
+
+- Vuelo (ignora obstáculos al moverse) y teletransporte.
+- Doble ataque (Cruzado, Wyvern), ataque sin retaliación (Cerbero, Espectro), ataque a dos casillas (Dragón, Fénix).
+- Golpe en área: alrededor (Hidra), en línea (aliento de dragón), a varios enemigos (Cerbero).
+- Drenaje de vida (Vampiro), resurrección (Fénix, Liche), invocación.
+- Efectos al golpear: envenenar, petrificar (Basilisco), maldecir (Gorgona), paralizar (Medusa).
+- Inmunidades a hechizos por unidad (Golem, Dragón Negro, no-muertos).
+
+**2. Moral y suerte.** Poco código, mucho sabor. Moral alta da turno extra, moral negativa hace que la unidad no actúe; suerte alta duplica el daño. Los ejércitos mixtos de varias facciones penalizan la moral — como en HOMM3, aunque aquí una run es monofacción, esto importa para unidades neutrales.
+
+**3. Magia y libro de hechizos.** La mitad de HOMM3 y la mitad del trabajo restante.
+
+- El héroe lanza **un hechizo por ronda**, gastando maná (Poder mágico determina el efecto, Conocimiento el maná máximo).
+- Cuatro escuelas: **Aire, Tierra, Fuego, Agua**, con niveles de dominio que abaratan y potencian.
+- Categorías: daño directo (Bola de fuego, Rayo), bendiciones (Bendición, Prisa, Escudo), maldiciones (Maldición, Lentitud, Debilidad), utilidad (Teletransporte, Portal, Resurrección).
+- El libro se construye durante la run: los hechizos se compran en la tienda, no se conocen todos desde el inicio.
+
+**4. Obstáculos y asedio.** Lo más caro, porque toca render e IA de movimiento a la vez.
+
+- Obstáculos en el tablero que bloquean el paso y el disparo, con terreno que cambia por tramo de la run.
+- Combate de asedio contra el jefe: murallas, torres que disparan solas, puerta, catapulta del atacante.
+
+## Facciones (8) — 112 unidades, 16 clases
+
+Cada facción son 7 niveles de criatura, cada uno con su versión mejorada, más 2 clases de héroe.
+
+| Facción | Clases de héroe | Identidad de juego |
+|---|---|---|
+| **Castillo** | Caballero, Clérigo | Equilibrada y resistente. Ángeles, Cruzados, Ballesteros. La facción de entrada. |
+| **Bastión** | Guardabosques, Druida | Tiradores y velocidad. Grandes Elfos, Unicornios, Dragones Dorados. |
+| **Torre** | Alquimista, Mago | La facción mágica. Titanes, Archimagos, Genios. Cara pero letal. |
+| **Inferno** | Demoníaco, Hereje | Daño y sacrificio. Diablos, Efreetis, Cerberos. |
+| **Necrópolis** | Caballero de la Muerte, Nigromante | Reanima a los caídos: el ejército crece combate a combate. Liches, Vampiros, Dragones de Hueso. |
+| **Mazmorra** | Señor de la Guerra, Hechicero | Ataque puro y control. Dragones Negros, Minotauros, Medusas. |
+| **Fortaleza** | Bárbaro, Chamán | Números y fuerza bruta, poca magia. Behemoths, Cíclopes, Ogros. |
+| **Ciudadela** | Bestiario, Brujo | Defensa y venenos. Hidras del Caos, Gorgonas, Basiliscos. |
+
+Cada unidad es una fila de datos: nivel, coste, ataque, defensa, daño mín–máx, vida, velocidad, tiros, habilidades y sprite. **Son datos, no lógica** — viven en el módulo de datos y el balance se ajusta ahí sin tocar el motor.
+
+**Orden de entrada:** Castillo, Necrópolis y Fortaleza primero (las tres más distintas entre sí: equilibrada, reanimadora y bruta). Las otras cinco después, una a una, cuando el motor ya esté probado con esas tres.
+
+## Meta-progresión
+
+Al acabar cada run, ganes o pierdas, obtienes **fragmentos de alma** según combates superados, facción usada y dificultad. Se gastan en desbloqueos permanentes:
+
+- **Facciones** (empiezas solo con Castillo; cada facción nueva es un desbloqueo grande).
+- **Clases de héroe** dentro de las facciones ya abiertas.
+- **Artefactos y hechizos** que entran en la reserva de la tienda.
+- **Ventajas de inicio** modestas: oro extra, un reroll más, empezar con un hechizo.
+
+Regla de diseño: los desbloqueos **añaden opciones, no potencia**. Un jugador con todo abierto tiene más variedad, no una run más fácil. La dificultad se mantiene; lo que cambia es cuántos juegos distintos tienes disponibles.
+
+Se guarda en `localStorage`. Debe haber forma de borrar el progreso.
+
+## Sistemas fuera del combate
+
+- **Tienda** con reroll pago de coste creciente (30 oro, ×1,6 por uso) *(v0.8)* y secciones: mejora de unidades, reclutamiento, artefactos y **hechizos** (nuevo).
+- **Mejora de unidades** al nivel superior conservando el % de vida *(v0.8)*, ahora siguiendo el árbol de mejora real de cada facción.
+- **Subida de nivel del héroe** (XP = nivel × 20): elegir 1 de 3 mejoras, cura completa *(v0.8)*. Las mejoras ahora incluyen Poder mágico y Conocimiento.
+- **Encuentros**: composiciones que escalan con el número de combate *(5 presets en v0.8)*.
+
+## Gráficos
+
+Estilo objetivo: **Drakantos** — pixel art 2D, vista oblicua, paleta oscura medieval, siluetas legibles a tamaño pequeño.
+
+- Los sprites salen de **packs de arte con licencia libre** (itch.io, OpenGameArt, LPC), adaptados a una paleta común para que 112 criaturas de fuentes distintas parezcan del mismo juego. La unificación de paleta es el trabajo de verdad, no la búsqueda.
+- Las licencias de cada pack se registran en `docs/CREDITOS.md`. No se usa arte extraído de HOMM3.
+- Consecuencia técnica que condiciona la Fase 1: **el módulo de render se construye desde el principio pensando en sprites**, no en formas CSS. Sprites incrustados en base64 o en una carpeta `assets/` — se decidirá si el juego debe seguir siendo un archivo único.
+
+## Estado técnico
+
+- Todo el juego vive en `REALMCRAWL_0_8_NUEVO.html` (~700 líneas). Prototipo funcional y completable de principio a fin.
+- Nació como prototipo roto de ChatGPT; se corrigió (funciones inexistentes, crash del héroe en el tablero, retaliación, scroll de la tienda, orden de animaciones) y se amplió.
+- El simulador de pruebas (Node.js, juega partidas completas sin navegador) existió pero no se conservó. **Recrearlo es la Fase 1** y es innegociable: con el alcance actual, un cambio en el motor puede romper 112 unidades a la vez y a mano no se detecta.
