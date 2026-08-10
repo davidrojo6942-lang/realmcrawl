@@ -1,0 +1,70 @@
+// Realmcrawl — tienda entre combates.
+
+function ownedUpgradeableTypes(){return Object.keys(UNIT_UPGRADES).filter(t=>S.units.some(u=>u.type===t&&u.alive&&u.n>0));}
+function upgradeUnitType(baseType){
+ const upg=UNIT_UPGRADES[baseType];if(!upg)return false;
+ const stack=S.units.find(u=>u.type===baseType&&u.alive);if(!stack)return false;
+ const pct=stack.hp/stack.maxHp;
+ stack.type=upg.to;
+ stack.maxHp=stack.n*T[upg.to].hp;
+ stack.hp=Math.max(1,Math.round(stack.maxHp*pct));
+ return true;
+}
+function generateShopOffers(isBoss){
+ const upgTypes=ownedUpgradeableTypes();
+ const upgPool=[...upgTypes];S.shopUpgrades=[];for(let i=0;i<3&&upgPool.length;i++){const t=upgPool.splice(rand(upgPool.length),1)[0];S.shopUpgrades.push({type:t,price:UNIT_UPGRADES[t].price,sold:false});}
+ let recruitArr=[...RECRUIT_POOL];S.shopRecruits=[];for(let i=0;i<3;i++)S.shopRecruits.push({...recruitArr.splice(rand(recruitArr.length),1)[0],sold:false});
+ let artifactArr=[...ARTIFACT_POOL];S.shopArtifacts=[];for(let i=0;i<2;i++)S.shopArtifacts.push({...artifactArr.splice(rand(artifactArr.length),1)[0],sold:false});
+ if(isBoss)S.shopArtifacts.push({name:"👑 Reliquia del Señor",desc:"Todas tus tropas +3 ataque",price:500,fn:()=>{S.buffs.allAtk+=3;S.items.push("Reliquia del Señor")},sold:false});
+ if(S.heroDiscount){
+   S.shopUpgrades.forEach(c=>{c.price=Math.max(1,Math.round(UNIT_UPGRADES[c.type].price*(1-S.heroDiscount/100)))});
+   S.shopRecruits.forEach(c=>c.price=Math.max(1,Math.round(c.price*(1-S.heroDiscount/100))));
+   S.shopArtifacts.forEach(c=>c.price=Math.max(1,Math.round(c.price*(1-S.heroDiscount/100))));
+ }
+}
+function abrirTienda(){shop(S.stage%4===0)}
+function shop(isBoss=false){
+ S.phase="shop";S.shopIsBoss=isBoss;S.shopRerollCost=30;
+ generateShopOffers(isBoss);
+ renderShop();
+}
+function renderShop(){
+ const upgSection=S.shopUpgrades.length?S.shopUpgrades.map((slot,i)=>{
+   const base=T[slot.type],upg=T[UNIT_UPGRADES[slot.type].to];
+   const price=slot.price;
+   return `<button class="shop" onclick="buyUpgrade(${i})" ${slot.sold?"disabled":""}><b>${base.icon}➜${upg.icon} ${upg.name}</b><span>Mejora tus ${base.name} <span class="raritypill" style="--rc:${RARITY_COLORS[upg.rarity]}">${upg.rarity}</span></span><div class="price">🪙 ${slot.sold?"Vendido":price}</div></button>`;
+ }).join(""):`<p class="hint">No tienes tropas mejorables ahora mismo.</p>`;
+ const recruitSection=S.shopRecruits.map((c,i)=>`<button class="shop" onclick="buyRecruit(${i})" ${c.sold?"disabled":""}><b>${c.name}</b><span>${c.desc}</span><div class="price">🪙 ${c.sold?"Vendido":c.price}</div></button>`).join("");
+ const artifactSection=S.shopArtifacts.map((c,i)=>`<button class="shop" onclick="buyArtifact(${i})" ${c.sold?"disabled":""}><b>${c.name}</b><span>${c.desc}</span><div class="price">🪙 ${c.sold?"Vendido":c.price}</div></button>`).join("");
+ const b=document.getElementById("modalBox");
+ b.className="modalbox wide";
+ b.innerHTML=`<h2>🛒 Tienda ${S.shopIsBoss?"del Señor":""}</h2><p class="hint">Mejora tus tropas, recluta más, o compra objetos y artefactos.</p><h3 class="shopsec">⭐ Mejoras de Unidades</h3><div class="shopgrid">${upgSection}</div><h3 class="shopsec">⚔️ Compra de Unidades</h3><div class="shopgrid">${recruitSection}</div><h3 class="shopsec">💠 Objetos y Artefactos</h3><div class="shopgrid">${artifactSection}</div><div class="actions"><button onclick="rerollShop()">🔄 Refrescar (🪙 ${S.shopRerollCost})</button><button onclick="leaveShop()">➡️ Continuar</button></div>`;
+ document.getElementById("modal").style.display="flex";
+}
+function buyUpgrade(i){
+ const slot=S.shopUpgrades[i];if(!slot||slot.sold)return;
+ const price=slot.price;
+ if(S.gold<price){log("No tienes suficiente oro.");return}
+ if(!upgradeUnitType(slot.type)){log("Ya no tienes esa tropa.");return}
+ S.gold-=price;slot.sold=true;
+ log(`⭐ Mejoraste tus ${T[slot.type]?T[slot.type].name:slot.type} a ${T[UNIT_UPGRADES[slot.type].to].name}.`);
+ renderShop();
+}
+function buyRecruit(i){
+ const c=S.shopRecruits[i];if(!c||c.sold)return;
+ if(S.gold<c.price){log("No tienes suficiente oro.");return}
+ S.gold-=c.price;c.sold=true;c.fn();log("Compras: "+c.name);renderShop();
+}
+function buyArtifact(i){
+ const c=S.shopArtifacts[i];if(!c||c.sold)return;
+ if(S.gold<c.price){log("No tienes suficiente oro.");return}
+ S.gold-=c.price;c.sold=true;c.fn();log("Compras: "+c.name);renderShop();
+}
+function rerollShop(){
+ const cost=S.shopRerollCost||30;
+ if(S.gold<cost){log("No tienes suficiente oro para refrescar.");return}
+ S.gold-=cost;S.shopRerollCost=Math.round(cost*1.6);
+ generateShopOffers(S.shopIsBoss);
+ renderShop();
+}
+function leaveShop(){document.getElementById("modal").style.display="none";if(S.stage>=8){bossFight();return}startCombat()}

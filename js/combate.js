@@ -1,0 +1,234 @@
+// Realmcrawl — combate: turnos, acciones del jugador, dano y desenlace.
+
+function formation(list,xCol){
+ const n=list.length;if(!n)return;
+ list.forEach((u,i)=>{
+   const page=Math.floor(i/H),y=i%H;
+   const x=xCol<=1?xCol+page:xCol-page;
+   u.x=Math.max(0,Math.min(W-1,x));u.y=y;
+ });
+}
+function startCombat(){
+ S.stage++;S.turn=0;S.phase="combat";S.round=0;
+ const presets=[
+  [["goblin",10],["goblin",7]],
+  [["goblin",12],["archer",6]],
+  [["undead",10],["undead",7]],
+  [["ogre",3],["goblin",9]],
+  [["undead",14],["archer",8]]
+ ];
+ let p=presets[Math.min(S.stage-1,presets.length-1)];
+ S.enemy=p.map((e,i)=>({id:"e"+S.stage+i,type:e[0],n:e[1]+Math.floor(S.stage/3),hp:e[1]*T[e[0]].hp,maxHp:e[1]*T[e[0]].hp,alive:true,x:7,y:1}));
+ formation(S.enemy,7);
+ formation([S.hero,...S.units.filter(u=>u.alive)],1);
+ S.shots={};
+ [...S.units.filter(u=>u.alive),...S.enemy].forEach(u=>{if(T[u.type]&&T[u.type].ranged)S.shots[u.id]=8;});
+ log(`⚔️ Combate ${S.stage}: ${S.enemy.map(e=>e.n+" "+T[e.type].name).join(" y ")}.`);
+ resetFx();startRound();processTurns();render();
+}
+function isPlayerActor(u){return u&&(u.id==="hero"||S.units.some(x=>x.id===u.id))}
+function startRound(){
+ const combatants=[S.hero,...S.units.filter(u=>u.alive),...S.enemy.filter(e=>e.alive)];
+ S.queue=combatants.map(u=>u.id).sort((ida,idb)=>{
+   const ua=findId(ida),ub=findId(idb);
+   const sa=unitMove(ua),sb=unitMove(ub);
+   if(sb!==sa)return sb-sa;
+   return Math.random()-0.5;
+ });
+ S.turnIndex=0;S.round=(S.round||0)+1;S.retaliated={};S.waitedIds=[];
+ if(S.round>1)log(`— Ronda ${S.round} —`);
+}
+function currentActor(){if(!S.queue||S.turnIndex>=S.queue.length)return null;return findId(S.queue[S.turnIndex])}
+function processTurns(){
+ let guard=0;
+ while(guard++<500){
+   if(S.phase!=="combat")return;
+   while(S.turnIndex<S.queue.length){
+     const u=findId(S.queue[S.turnIndex]);
+     if(u&&u.alive!==false)break;
+     S.turnIndex++;
+   }
+   if(S.turnIndex>=S.queue.length){startRound();continue}
+   const actor=findId(S.queue[S.turnIndex]);
+   if(!actor){S.turnIndex++;continue}
+   if(actor.defending)actor.defending=false;
+   if(isPlayerActor(actor))return;
+   aiAct(actor);
+   if(S.phase!=="combat")return;
+   S.turnIndex++;
+ }
+}
+function advance(){S.turnIndex++;processTurns();render()}
+function waitAction(){
+ const actor=currentActor();if(!actor||!isPlayerActor(actor))return;
+ S.waitedIds=S.waitedIds||[];
+ if(S.waitedIds.includes(actor.id)){log("Ya esperaste este turno.");render();return}
+ S.waitedIds.push(actor.id);
+ const idx=S.queue.indexOf(actor.id);S.queue.splice(idx,1);S.queue.push(actor.id);
+ log(`${unitInfo(actor).name} espera.`);
+ resetFx();processTurns();render();
+}
+function defendAction(){
+ const actor=currentActor();if(!actor||!isPlayerActor(actor))return;
+ actor.defending=true;
+ log(`${unitInfo(actor).name} se pone en guardia (+2 defensa hasta su próximo turno).`);
+ resetFx();advance();
+}
+function cell(x,y){
+ if(S.phase!=="combat")return;
+ const actor=currentActor();
+ if(!actor||!isPlayerActor(actor))return;
+ const target=unitAt(x,y);
+ if(target&&target.id===actor.id)return;
+ if(target&&S.enemy.includes(target)){
+   const dist=d(actor,target);
+   const info=unitInfo(actor);
+   const canRanged=actor.id!=="hero"&&info.ranged&&(S.shots[actor.id]||0)>0;
+   if(dist<=1||canRanged){
+     if(S.pendingTarget===target.id){
+       S.pendingTarget=null;resetFx();performAttack(actor,target);advance();
+     }else{
+       S.pendingTarget=target.id;render();
+     }
+   }else{
+     S.pendingTarget=null;log("Objetivo fuera de alcance.");render();
+   }
+   return;
+ }
+ if(!target){
+   S.pendingTarget=null;
+   if(d(actor,{x,y})<=unitMove(actor)){resetFx();actor.x=x;actor.y=y;log(`${unitInfo(actor).name} se mueve.`);advance();}
+   else render();
+   return;
+ }
+ S.pendingTarget=null;render();
+}
+function applyDamage(unit,amount){
+ unit.hp-=amount;
+ if(unit.id!=="hero"){const perHp=T[unit.type].hp;unit.n=Math.max(0,Math.ceil(unit.hp/perHp));}
+ if(unit.hp<=0||(unit.id!=="hero"&&unit.n<=0)){unit.alive=false;unit.hp=Math.max(0,unit.hp);}
+}
+function estimateAttack(attacker,defender){
+ const isHeroAtk=attacker.id==="hero";
+ const aInfo=unitInfo(attacker);
+ const dist=d(attacker,defender);
+ const ranged=!isHeroAtk&&aInfo.ranged;
+ const hasShot=ranged&&(S.shots[attacker.id]||0)>0;
+ const atkSkill=(isHeroAtk?T.hero.atk+S.buffs.heroAtk:aInfo.atk+(attacker.type==="soldier"?S.buffs.soldierAtk:0)+(attacker.type==="archer"?S.buffs.archerAtk:0))+S.buffs.allAtk;
+ const dInfo2=unitInfo(defender);
+ const defSkill=(defender.id==="hero"?T.hero.def+S.buffs.heroDef:dInfo2.def)+S.buffs.allDef+(defender.defending?2:0);
+ const dmgMin=Math.max(1,Math.round(aInfo.atk*0.7)),dmgMax=Math.max(dmgMin,Math.round(aInfo.atk*1.3));
+ const count=isHeroAtk?1:Math.max(1,attacker.n);
+ let mult=atkSkill>=defSkill?Math.min(3,1+0.05*(atkSkill-defSkill)):Math.max(0.3,1+0.025*(atkSkill-defSkill));
+ let lowTotal=Math.max(1,Math.round(dmgMin*count*mult)),highTotal=Math.max(1,Math.round(dmgMax*count*mult));
+ if(ranged&&hasShot&&dist<=1){lowTotal=Math.round(lowTotal*0.5);highTotal=Math.round(highTotal*0.5);}
+ let bonus=0;
+ if(isHeroAtk){
+   if(S.buffs.fire&&S.buffs.fireDmg)bonus+=S.buffs.fireDmg;
+   if(S.heroUndeadBonus&&defender.type==="undead")bonus+=S.heroUndeadBonus;
+   if(S.heroBeastBonus&&(defender.type==="wolf"||defender.type==="ogre"))bonus+=S.heroBeastBonus;
+ }
+ lowTotal=Math.max(1,lowTotal+bonus);highTotal=Math.max(1,highTotal+bonus);
+ let critHigh=(isHeroAtk&&S.heroCrit)?highTotal*2:highTotal;
+ if(defender.id==="hero")critHigh=Math.min(critHigh,Math.max(1,Math.ceil(defender.maxHp*0.4))),highTotal=Math.min(highTotal,Math.max(1,Math.ceil(defender.maxHp*0.4))),lowTotal=Math.min(lowTotal,Math.max(1,Math.ceil(defender.maxHp*0.4)));
+ let killsLow=0,killsHigh=0;
+ if(defender.id!=="hero"){
+   const perHp=T[defender.type].hp;
+   const nLowRemain=Math.max(0,Math.ceil(Math.max(0,defender.hp-lowTotal)/perHp));
+   const nHighRemain=Math.max(0,Math.ceil(Math.max(0,defender.hp-critHigh)/perHp));
+   killsLow=Math.max(0,defender.n-nLowRemain);killsHigh=Math.max(0,defender.n-nHighRemain);
+ }
+ return{lowTotal,highTotal,critHigh,killsLow,killsHigh,hasCrit:isHeroAtk&&!!S.heroCrit,critChance:S.heroCrit||0};
+}
+function performAttack(attacker,defender,isRetaliation){
+ if(!attacker||!defender||attacker.alive===false||defender.alive===false)return;
+ const isHeroAtk=attacker.id==="hero",isHeroDef=defender.id==="hero";
+ const aInfo=unitInfo(attacker),dInfo=unitInfo(defender);
+ const dist=d(attacker,defender);
+ const ranged=!isHeroAtk&&aInfo.ranged;
+ let usedShot=false;
+ if(ranged&&(S.shots[attacker.id]||0)>0)usedShot=true;
+ if(isHeroDef&&S.heroDodge&&rand(100)<S.heroDodge){log(`${aInfo.icon} ataca pero el héroe esquiva.`);return}
+ const atkSkill=(isHeroAtk?T.hero.atk+S.buffs.heroAtk:aInfo.atk+(attacker.type==="soldier"?S.buffs.soldierAtk:0)+(attacker.type==="archer"?S.buffs.archerAtk:0))+S.buffs.allAtk;
+ const defSkill=(isHeroDef?T.hero.def+S.buffs.heroDef:dInfo.def)+S.buffs.allDef+(defender.defending?2:0);
+ const dmgMin=Math.max(1,Math.round(aInfo.atk*0.7)),dmgMax=Math.max(dmgMin,Math.round(aInfo.atk*1.3));
+ let perUnit=dmgMin+rand(dmgMax-dmgMin+1);
+ let crit=false;
+ if(isHeroAtk&&S.heroCrit&&rand(100)<S.heroCrit){perUnit*=2;crit=true}
+ const count=isHeroAtk?1:Math.max(1,attacker.n);
+ let mult=atkSkill>=defSkill?Math.min(3,1+0.05*(atkSkill-defSkill)):Math.max(0.3,1+0.025*(atkSkill-defSkill));
+ let totalDamage=Math.max(1,Math.round(perUnit*count*mult));
+ if(ranged&&usedShot&&dist<=1)totalDamage=Math.round(totalDamage*0.5);
+ if(isHeroAtk){
+   if(S.buffs.fire&&S.buffs.fireDmg)totalDamage+=S.buffs.fireDmg;
+   if(S.heroUndeadBonus&&defender.type==="undead")totalDamage+=S.heroUndeadBonus;
+   if(S.heroBeastBonus&&(defender.type==="wolf"||defender.type==="ogre"))totalDamage+=S.heroBeastBonus;
+ }
+ totalDamage=Math.max(1,totalDamage);
+ if(isHeroDef)totalDamage=Math.min(totalDamage,Math.max(1,Math.ceil(defender.maxHp*0.4)));
+ if(ranged&&usedShot)S.shots[attacker.id]=(S.shots[attacker.id]||0)-1;
+ applyDamage(defender,totalDamage);
+ S.score+=10;
+ S.fxAtk=S.fxAtk||[];S.fxHurt=S.fxHurt||[];S.fxDir=S.fxDir||{};S.fxProj=S.fxProj||[];
+ if(!S.fxAtk.includes(attacker.id))S.fxAtk.push(attacker.id);
+ if(!S.fxHurt.includes(defender.id))S.fxHurt.push(defender.id);
+ S.fxDir[attacker.id]={dx:Math.sign(defender.x-attacker.x),dy:Math.sign(defender.y-attacker.y)};
+ if(ranged&&usedShot)S.fxProj.push({x1:attacker.x,y1:attacker.y,x2:defender.x,y2:defender.y,color:isHeroAtk?(S.heroColor||"#e8bd55"):(S.enemy.includes(attacker)?"#d1495b":"#4f9dde")});
+ log(`${aInfo.icon} ${isHeroAtk?S.heroName:aInfo.name} ataca a ${dInfo.icon} ${isHeroDef?S.heroName:dInfo.name}${crit?" (¡CRÍTICO!)":""}${ranged&&usedShot?" 🏹":""}.`);
+ if(isHeroAtk&&S.heroLifesteal){const heal=Math.round(totalDamage*S.heroLifesteal/100);if(heal>0){S.hero.hp=Math.min(S.hero.maxHp,S.hero.hp+heal);log(`🩸 El héroe drena ${heal} HP.`)}}
+ if(!defender.alive){
+   log(`💥 ${dInfo.icon} ${isHeroDef?S.heroName:dInfo.name} destruida.`);
+   if(isHeroAtk&&S.heroPlunder){S.gold+=S.heroPlunder;log(`🪙 Saqueo: +${S.heroPlunder} oro.`)}
+ }
+ if(isHeroDef&&S.heroThorns&&attacker.alive!==false){
+   const refl=Math.max(1,Math.round(totalDamage*S.heroThorns/100));
+   applyDamage(attacker,refl);
+   if(!S.fxHurt.includes(attacker.id))S.fxHurt.push(attacker.id);
+   log(`🗿 Contragolpe: ${refl} daño de espinas.`);
+   if(!attacker.alive)log(`💥 ${aInfo.icon} unidad destruida por las espinas.`);
+ }
+ if(isHeroDef&&defender.hp<=0){defeat();return}
+ if(S.enemy.length&&S.enemy.every(e=>!e.alive)){victory();return}
+ if(!isRetaliation&&defender.alive!==false&&dist<=1&&attacker.alive!==false){
+   S.retaliated=S.retaliated||{};
+   if(!S.retaliated[defender.id]){
+     S.retaliated[defender.id]=true;
+     performAttack(defender,attacker,true);
+   }
+ }
+}
+function victory(){
+ S.phase="reward";
+ let goldGain=70+S.stage*15,xpGain=12;
+ if(S.heroGoldFind)goldGain=Math.round(goldGain*(1+S.heroGoldFind/100));
+ if(S.heroWisdom)xpGain=Math.round(xpGain*(1+S.heroWisdom/100));
+ S.gold+=goldGain;S.xp+=xpGain;S.score+=100;
+ if(S.buffs.heal){S.hero.hp=Math.min(S.hero.maxHp,S.hero.hp+S.buffs.heal);log(`💚 El héroe recupera ${S.buffs.heal} HP.`)}
+ log(`🏆 Victoria. Obtienes ${goldGain} oro y ${xpGain} XP.`);
+ if(checkLevel())return;
+ abrirTienda();
+}
+function checkLevel(){
+ if(S.xp>=S.level*20){S.xp-=S.level*20;S.level++;S.hero.maxHp+=11;S.hero.hp=S.hero.maxHp;const choices=[
+ ["⚔️ Comandante","+2 ataque de todas tus tropas",()=>S.buffs.allAtk+=2],
+ ["🛡️ Estratega","+1 defensa de todas tus tropas",()=>S.buffs.allDef+=1],
+ ["🔥 Guerrero arcano","+1 ataque del héroe y desbloquea fuego",()=>{S.buffs.heroAtk+=1;S.buffs.fire=true}]
+ ];S.phase="level";showChoices("⭐ Nivel "+S.level,"Elige una mejora de comandante.",choices);return true;}
+ return false;
+}
+function bossFight(){
+ S.phase="combat";S.stage++;S.round=0;S.enemy=[
+  {id:"boss",type:"ogre",n:1,hp:190,maxHp:190,alive:true,x:7,y:3},
+  {id:"bg1",type:"undead",n:12,hp:180,maxHp:180,alive:true,x:7,y:1},
+  {id:"bg2",type:"archer",n:10,hp:110,maxHp:110,alive:true,x:7,y:5}
+ ];S.enemy[0].boss=true;
+ formation(S.enemy,7);
+ formation([S.hero,...S.units.filter(u=>u.alive)],1);
+ S.shots={};
+ [...S.units.filter(u=>u.alive),...S.enemy].forEach(u=>{if(T[u.type]&&T[u.type].ranged)S.shots[u.id]=8;});
+ log("👑 EL SEÑOR DEL REINO entra en combate.");
+ resetFx();startRound();processTurns();render();
+}
+function defeat(){
+ S.phase="dead";document.getElementById("modalBox").innerHTML=`<h1 class="lose">💀 Derrota</h1><p>Tu héroe ha caído.</p><p>Puntuación: <b>${S.score}</b> · Combates: <b>${S.stage}</b></p><button onclick="location.reload()">🔄 Nueva partida</button>`;document.getElementById("modal").style.display="flex";
+}

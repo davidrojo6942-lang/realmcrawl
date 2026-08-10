@@ -130,6 +130,6 @@ Estilo objetivo: **Drakantos** — pixel art 2D, vista oblicua, paleta oscura me
 
 ## Estado técnico
 
-- Todo el juego vive en `REALMCRAWL_0_8_NUEVO.html` (~700 líneas). Prototipo funcional y completable de principio a fin.
+- El juego está troceado en `index.html` + `styles.css` + `js/` (util, datos, estado, combate, ia, render, tienda, main). Scripts clásicos con rutas relativas: sin bundler, se abre con doble clic y funciona en GitHub Pages. Nació como un único archivo de ~700 líneas.
 - Nació como prototipo roto de ChatGPT; se corrigió (funciones inexistentes, crash del héroe en el tablero, retaliación, scroll de la tienda, orden de animaciones) y se amplió.
 - El simulador de pruebas (Node.js, juega partidas completas sin navegador) existió pero no se conservó. **Recrearlo es la Fase 1** y es innegociable: con el alcance actual, un cambio en el motor puede romper 112 unidades a la vez y a mano no se detecta.

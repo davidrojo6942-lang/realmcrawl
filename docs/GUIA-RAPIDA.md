@@ -1,7 +1,7 @@
 # Guía rápida — Realmcrawl con Claude Code
 
 ## Montaje (solo una vez)
-1. Crea la carpeta del proyecto. En la raíz: `CLAUDE.md` y tu `REALMCRAWL_0_8_NUEVO.html`. Dentro de una carpeta `docs/`: `GDD.md` y `ROADMAP.md`.
+1. Crea la carpeta del proyecto. En la raíz: `CLAUDE.md`, `index.html`, `styles.css` y la carpeta `js/`. Dentro de una carpeta `docs/`: `GDD.md` y `ROADMAP.md`.
 2. Inicia el repositorio: `git init` (o pídeselo a Claude en el primer mensaje).
 3. Abre la terminal en esa carpeta y ejecuta `claude`.
 

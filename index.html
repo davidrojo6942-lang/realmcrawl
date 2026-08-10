@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Realmcrawl — Prototipo 0.8</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+  <div class="top">
+    <div class="title">⚔️ Realmcrawl <span class="small">Prototipo 0.8 — selección de héroe + combate</span></div>
+    <div class="stats" id="stats"></div>
+  </div>
+  <div class="layout">
+    <main class="panel main">
+      <div class="battle-title"><h2 id="encounter"></h2><span class="hint" id="phase"></span></div>
+      <div class="scene">
+        <div class="sky">
+          <span class="star" style="left:8%;top:20%"></span><span class="star" style="left:22%;top:12%"></span><span class="star" style="left:35%;top:30%"></span>
+          <span class="star" style="left:48%;top:16%"></span><span class="star" style="left:68%;top:26%"></span><span class="star" style="left:78%;top:14%"></span>
+          <span class="star" style="left:90%;top:22%"></span><span class="star" style="left:15%;top:40%"></span><span class="star" style="left:60%;top:38%"></span>
+          <div class="moon"></div>
+        </div>
+        <span class="torch tl">🔥</span><span class="torch tr">🔥</span>
+        <div id="board" class="board"></div>
+      </div>
+      <div class="actionbar" id="actions"></div>
+    </main>
+    <aside class="panel side">
+      <div class="sec">
+        <h3>Héroe</h3>
+        <div class="hero"><div class="avatar portrait" id="heroIcon">🧙</div><div style="flex:1"><b id="heroName">Ardan</b><div class="small">Nivel <span id="lvl">1</span> · XP <span id="xp">0</span>/<span id="xpn">20</span></div><div class="bar"><i id="hbar"></i></div><div>❤️ <span id="hhp"></span> · ⚔️ <span id="hatk"></span> · 🛡️ <span id="hdef"></span> · 👣 <span id="hmv"></span></div></div></div>
+        <div id="quote" class="quote" style="margin-top:6px"></div>
+        <div id="passive" class="small" style="margin-top:7px"></div>
+      </div>
+      <div class="sec"><h3>Ejército</h3><div id="army"></div></div>
+      <div class="sec"><h3>Reliquias / objetos</h3><div id="items" class="small"></div></div>
+      <div class="sec"><h3>Registro</h3><div id="log" class="log"></div></div>
+      <button onclick="location.reload()">🔄 Nueva partida</button>
+    </aside>
+  </div>
+</div>
+<div id="modal" class="modal"><div class="modalbox" id="modalBox"></div></div>
+
+<script src="js/util.js"></script>
+<script src="js/datos.js"></script>
+<script src="js/estado.js"></script>
+<script src="js/combate.js"></script>
+<script src="js/ia.js"></script>
+<script src="js/render.js"></script>
+<script src="js/tienda.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

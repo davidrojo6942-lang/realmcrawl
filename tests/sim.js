@@ -16,7 +16,7 @@ const path = require('path');
 const vm = require('vm');
 
 const RAIZ = path.join(__dirname, '..');
-const ARCHIVO_JUEGO = path.join(RAIZ, 'REALMCRAWL_0_8_NUEVO.html');
+const ARCHIVO_JUEGO = path.join(RAIZ, 'index.html');
 
 const LIMITE_ACCIONES = 5000;   // acciones por partida antes de declarar bucle
 const LIMITE_RONDAS = 300;      // rondas por combate antes de declarar tablas
@@ -76,12 +76,18 @@ function crearDocumento() {
 
 // -------------------------------------------------------------- carga del juego
 
+// Junta los modulos en el mismo orden en que los carga el navegador. Tambien
+// admite bloques <script> escritos dentro del HTML, por si vuelve a haberlos.
 function extraerScript(html) {
   const bloques = [];
-  const re = /<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi;
+  const re = /<script\b([^>]*)>([\s\S]*?)<\/script>/gi;
   let m;
-  while ((m = re.exec(html)) !== null) bloques.push(m[1]);
-  if (!bloques.length) throw new Error('No se encontro ningun bloque <script> en ' + ARCHIVO_JUEGO);
+  while ((m = re.exec(html)) !== null) {
+    const src = /\bsrc\s*=\s*["']([^"']+)["']/i.exec(m[1]);
+    if (src) bloques.push(fs.readFileSync(path.join(RAIZ, src[1]), 'utf8'));
+    else bloques.push(m[2]);
+  }
+  if (!bloques.length) throw new Error('No se encontro ningun <script> en ' + ARCHIVO_JUEGO);
   return bloques.join('\n');
 }
 

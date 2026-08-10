@@ -1,0 +1,147 @@
+// Realmcrawl — render: tablero, panel lateral, acciones y modales.
+
+function pick3Heroes(){
+ const pool=HEROES.map((h,i)=>i);
+ const picks=[];for(let k=0;k<3&&pool.length;k++)picks.push(pool.splice(rand(pool.length),1)[0]);
+ return picks;
+}
+function showHeroSelection(){
+ S.phase="herosel";
+ if(!S.heroSelectPool)S.heroSelectPool=pick3Heroes();
+ renderHeroSelection();
+}
+function rerollHeroSelection(){
+ if((S.heroRerollsLeft||0)<=0){log("No te quedan rerolls.");return}
+ S.heroRerollsLeft--;
+ S.heroSelectPool=pick3Heroes();
+ renderHeroSelection();
+}
+function renderHeroSelection(){
+ const b=document.getElementById("modalBox");
+ b.className="modalbox wide";
+ const cards=S.heroSelectPool.map(i=>{const h=HEROES[i];return `<button class="choice herocard" style="--hc:${h.color}" onclick="selectHero(${i})"><div class="portrait" style="--hc:${h.color}"><span>${h.ic}</span></div><strong>${h.n}</strong><div class="small">${h.cls}</div><div class="small">❤️${h.hp} ⚔️${h.atk} 🛡️${h.def} 👣${h.mv}</div><div class="quote">"${h.quote}"</div><div class="small hp-passive">${h.pt}</div></button>`;}).join("");
+ b.innerHTML=`<h2>🧙 Elige tu héroe</h2><p class="hint">Elige uno de estos 3 héroes, cada uno con su propio ejército inicial.</p><div class="herogrid">${cards}</div><div class="actions"><button onclick="rerollHeroSelection()" ${(S.heroRerollsLeft||0)<=0?"disabled":""}>🔄 Volver a tirar (quedan ${S.heroRerollsLeft||0})</button></div>`;
+ document.getElementById("modal").style.display="flex";
+}
+function selectHero(i){
+ const h=HEROES[i];if(!h)return;
+ T.hero.name=h.n;T.hero.icon=h.ic;T.hero.hp=h.hp;T.hero.atk=h.atk;T.hero.def=h.def;T.hero.mv=h.mv;
+ if(h.apply)h.apply();
+ S.hero={...T.hero,id:"hero",hp:T.hero.hp,maxHp:T.hero.hp,x:S.hero.x,y:S.hero.y,alive:true};
+ S.heroName=h.n;S.heroIcon=h.ic;S.heroClass=h.cls;S.passive=h.pt;S.heroColor=h.color;S.heroQuote=h.quote;
+ S.units=[];
+ (h.startArmy||[]).forEach(([type,n])=>S.units.push(makeUnit(type,n,1,4)));
+ document.getElementById("modalBox").className="modalbox";
+ document.getElementById("modal").style.display="none";
+ log(`🧙 Eliges a ${h.n}, ${h.cls}. ${h.pt}`);
+ startCombat();
+}
+function showChoices(title,sub,choices){
+ S.pending=choices;document.getElementById("modalBox").innerHTML=`<h2>${title}</h2><p class="hint">${sub}</p><div class="choices">${choices.map((c,i)=>`<button class="choice" onclick="choose(${i})"><strong>${c[0]}</strong><span>${c[1]}</span></button>`).join("")}</div>`;document.getElementById("modal").style.display="flex";
+}
+function choose(i){
+  if(!S.pending || !S.pending[i]) return;
+  const wasLevel=S.phase==="level";
+  const action=S.pending[i][2];
+  S.pending=null;
+  if(typeof action==="function") action();
+  document.getElementById("modal").style.display="none";
+  if(wasLevel) abrirTienda();
+  render();
+}
+
+function resetFx(){S.fxAtk=[];S.fxHurt=[];S.fxDir={};S.fxProj=[];S.pendingTarget=null}
+function render(){
+ document.getElementById("stats").innerHTML=`<span class="pill">🪙 ${S.gold}</span><span class="pill">⚔️ Combate ${S.stage}</span><span class="pill">🏆 ${S.score}</span>`;
+ document.getElementById("encounter").textContent=S.stage?"Encuentro "+S.stage:"Preparación";
+ document.getElementById("phase").textContent=S.phase==="combat"?"Ronda "+(S.round||1):"";
+ document.getElementById("heroName").textContent=S.heroName||"Ardan";
+ document.getElementById("heroIcon").textContent=S.heroIcon||"🧙";
+ document.getElementById("heroIcon").style.setProperty("--hc",S.heroColor||"#55637f");
+ document.getElementById("quote").textContent=S.heroQuote?`"${S.heroQuote}"`:"";
+ document.getElementById("lvl").textContent=S.level;document.getElementById("xp").textContent=S.xp;document.getElementById("xpn").textContent=S.level*20;
+ document.getElementById("hhp").textContent=Math.max(0,S.hero.hp)+"/"+S.hero.maxHp;
+ document.getElementById("hatk").textContent=T.hero.atk+S.buffs.heroAtk+S.buffs.allAtk;
+ document.getElementById("hdef").textContent=T.hero.def+S.buffs.heroDef+S.buffs.allDef;
+ document.getElementById("hmv").textContent=T.hero.mv;
+ document.getElementById("hbar").style.width=Math.max(0,100*S.hero.hp/S.hero.maxHp)+"%";
+ document.getElementById("passive").innerHTML=(S.heroClass?`<b>Clase:</b> ${S.heroClass}<br>`:"")+"<b>Pasiva:</b> "+(S.passive||"Elige un héroe al inicio.");
+ document.getElementById("army").innerHTML=S.units.filter(u=>u.alive&&u.n>0).map(u=>{
+   const t=T[u.type];
+   const atk=t.atk+(u.type==="soldier"?S.buffs.soldierAtk:0)+(u.type==="archer"?S.buffs.archerAtk:0)+S.buffs.allAtk;
+   const def=t.def+S.buffs.allDef;
+   return `<div class="armyrow"><span>${t.icon} ${t.name} ${t.rarity?`<span class="raritypill" style="--rc:${RARITY_COLORS[t.rarity]}">${t.rarity}</span>`:""}<div class="small">⚔️${atk} 🛡️${def} ❤️${t.hp}${t.ranged?" 🏹":""}</div></span><b>${u.n}</b></div>`;
+ }).join("")||"<span class='lose'>Sin tropas</span>";
+ document.getElementById("items").innerHTML=S.items.length?S.items.map(x=>"• "+x).join("<br>"):"Ninguno";
+ renderBoard();renderActions();
+}
+function renderBoard(){
+ const b=document.getElementById("board");let out="";
+ const cw=100/(W+0.5),ch=100/(1+0.75*(H-1)),rh=ch*0.75;
+ const actor=S.phase==="combat"?currentActor():null;
+ const actorIsPlayer=actor&&isPlayerActor(actor);
+ const fxAtk=S.fxAtk||[],fxHurt=S.fxHurt||[],fxDir=S.fxDir||{};
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+  let u=unitAt(x,y),cls="cell"+((x+y)%2?" alt":"");
+  if(actor&&u&&u.id===actor.id)cls+=" sel";
+  if(u&&S.pendingTarget&&u.id===S.pendingTarget)cls+=" pending";
+  if(actorIsPlayer){
+    if(!u&&d(actor,{x,y})<=unitMove(actor))cls+=" move";
+    if(u&&S.enemy.includes(u)){
+      const info=unitInfo(actor);
+      const canRanged=actor.id!=="hero"&&info.ranged&&(S.shots[actor.id]||0)>0;
+      if(d(actor,u)<=1||canRanged)cls+=" attack";
+    }
+  }
+  let content="";
+  if(u){
+    if(fxAtk.includes(u.id))cls+=" fx-atk";
+    if(fxHurt.includes(u.id))cls+=" fx-hurt";
+    const info=unitInfo(u);
+    const side=u.id==="hero"?"hero":(S.units.some(x2=>x2.id===u.id)?"ally":"enemy");
+    const hpPct=Math.max(0,100*u.hp/u.maxHp);
+    const hpColor=hpPct>60?"#5fd88f":hpPct>30?"#e8c15a":"#e2585c";
+    let medalStyle=`--dx:${(fxDir[u.id]&&fxDir[u.id].dx)||0};--dy:${(fxDir[u.id]&&fxDir[u.id].dy)||0}`;
+    if(side==="hero"&&S.heroColor)medalStyle+=`;box-shadow:0 0 12px ${S.heroColor}aa,0 3px 6px #0009,inset 0 2px 3px #ffffff2e`;
+    content=`<div class="token"><div class="tokshadow"></div><div class="medal ${side}" style="${medalStyle}">${info.icon}</div></div>${u.n?`<span class="seal">${u.n}</span>`:""}<span class="hpbar"><i style="width:${hpPct}%;background:${hpColor}"></i></span>`;
+  }
+  let left=x*cw+(y%2?cw/2:0),top=y*rh;
+  out+=`<div class="${cls}" style="left:${left}%;top:${top}%;width:${cw}%;height:${ch}%" onclick="cell(${x},${y})">${content}</div>`;
+ }
+ (S.fxProj||[]).forEach(p=>{
+   const x1=p.x1*cw+(p.y1%2?cw/2:0)+cw/2,y1=p.y1*rh+ch/2;
+   const x2=p.x2*cw+(p.y2%2?cw/2:0)+cw/2,y2=p.y2*rh+ch/2;
+   out+=`<div class="projectile" style="--x1:${x1}%;--y1:${y1}%;--x2:${x2}%;--y2:${y2}%;--pc:${p.color};left:${x1}%;top:${y1}%"></div>`;
+ });
+ b.innerHTML=out;
+}
+function renderActions(){
+ const el=document.getElementById("actions");
+ if(S.phase!=="combat"){el.innerHTML="";return}
+ const actor=currentActor();
+ if(!actor||!isPlayerActor(actor)){el.innerHTML=`<div class="phase">Turno enemigo…</div>`;return}
+ const info=unitInfo(actor);
+ const waited=(S.waitedIds||[]).includes(actor.id);
+ let html=`<div class="phase">Ronda ${S.round} — turno de ${info.icon} ${actor.id==="hero"?S.heroName:info.name}</div>`;
+ if(S.pendingTarget){
+   const tgt=S.enemy.find(e=>e.id===S.pendingTarget&&e.alive);
+   if(tgt){
+     const est=estimateAttack(actor,tgt);
+     const tInfo=unitInfo(tgt);
+     const dmgTxt=est.critHigh>est.lowTotal?`${est.lowTotal}–${est.critHigh}`:`${est.lowTotal}`;
+     html+=`<div class="preview"><b>${tInfo.icon} ${tgt.id==="hero"?"":tInfo.name}</b><div class="small">Daño estimado: <b>${dmgTxt}</b>${est.hasCrit?` (crítico ${est.critChance}%)`:""}</div>${tgt.n?`<div class="small">Bajas estimadas: <b>${est.killsLow===est.killsHigh?est.killsLow:est.killsLow+"–"+est.killsHigh}</b> de ${tgt.n}</div>`:""}<div class="small">Vuelve a hacer clic sobre el objetivo para confirmar el ataque.</div></div>`;
+   }else{S.pendingTarget=null;}
+ }
+ html+=`<div class="actions">`;
+ html+=`<button onclick="defendAction()">🛡️ Defender</button>`;
+ html+=`<button onclick="waitAction()" ${waited?"disabled":""}>⏳ Esperar</button>`;
+ html+="</div>";
+ const order=S.queue.slice(S.turnIndex,S.turnIndex+8).map((id,idx)=>{
+   const u=findId(id);if(!u)return "";
+   const info2=unitInfo(u);
+   const side=u.id==="hero"?"hero":(S.units.some(x2=>x2.id===u.id)?"ally":"enemy");
+   return `<span class="turnicon ${side} ${idx===0?"now":""}">${info2.icon}</span>`;
+ }).join("");
+ html+=`<div class="queue"><span class="small">Orden:</span>${order}</div>`;
+ el.innerHTML=html;
+}

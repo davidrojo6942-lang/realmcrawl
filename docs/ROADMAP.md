@@ -17,12 +17,12 @@
 
 - [x] Repo git con el HTML 0.8 tal cual y primer commit
 - [x] Recrear el simulador: `tests/sim.js` juega partidas completas sin errores (`node tests/sim.js`)
-- [ ] Trocear el HTML en módulos: `index.html` + `styles.css` + `js/` (datos, estado, combate, IA, tienda, render) — sin bundler, se sigue abriendo con doble clic
+- [x] Trocear el HTML en módulos: `index.html` + `styles.css` + `js/` (datos, estado, combate, IA, tienda, render) — sin bundler, se sigue abriendo con doble clic
 - [ ] El módulo de datos separa **definiciones de unidad** de la lógica, listo para recibir 112 filas, con identificadores neutros y nombres visibles en tabla aparte
-- [ ] Rutas relativas y `<script>` clásicos: el mismo `index.html` funciona en GitHub Pages y con doble clic
+- [x] Rutas relativas y `<script>` clásicos: el mismo `index.html` funciona en GitHub Pages y con doble clic
 - [ ] El módulo de render dibuja por **sprites**, no por formas CSS (aunque de momento el sprite sea un cuadrado de color)
-- [ ] Simulador en verde tras el troceo y juego idéntico a ojo
-- [ ] Commit "0.8 modular"
+- [x] Simulador en verde tras el troceo y juego idéntico a ojo
+- [x] Commit "0.8 modular"
 
 **Criterio de cierre:** `node tests/sim.js` pasa y el juego se juega exactamente igual que antes.
 
