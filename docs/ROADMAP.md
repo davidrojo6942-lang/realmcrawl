@@ -14,7 +14,7 @@
 
 *La inversión que abarata todo lo demás. Con 112 unidades por delante, sin esto no se avanza.*
 
-- [ ] Repo git con el HTML 0.8 tal cual y primer commit
+- [x] Repo git con el HTML 0.8 tal cual y primer commit
 - [ ] Recrear el simulador: `tests/sim.js` juega partidas completas sin errores (`node tests/sim.js`)
 - [ ] Trocear el HTML en módulos: `index.html` + `styles.css` + `js/` (datos, estado, combate, IA, tienda, render) — sin bundler, se sigue abriendo con doble clic
 - [ ] El módulo de datos separa **definiciones de unidad** de la lógica, listo para recibir 112 filas
