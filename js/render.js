@@ -79,6 +79,14 @@ function choose(i){
   render();
 }
 
+function abrirHechizos(){S.mostrandoHechizos=!S.mostrandoHechizos;render()}
+function elegirHechizo(id){
+ const motivo=motivoNoLanzar(id);
+ if(motivo){log("⚠️ "+motivo);render();return}
+ S.hechizoPendiente=id;S.mostrandoHechizos=false;S.pendingTarget=null;render();
+}
+function cancelarHechizo(){S.hechizoPendiente=null;render()}
+
 function resetFx(){S.fxAtk=[];S.fxHurt=[];S.fxDir={};S.fxProj=[];S.pendingTarget=null}
 function render(){
  document.getElementById("stats").innerHTML=`<span class="pill">🪙 ${S.gold}</span><span class="pill">⚔️ Combate ${S.stage}</span><span class="pill">🏆 ${S.score}</span>`;
@@ -94,7 +102,8 @@ function render(){
  document.getElementById("hdef").textContent=T.hero.def+S.buffs.heroDef+S.buffs.allDef;
  document.getElementById("hmv").textContent=T.hero.mv;
  const signo=v=>(v>0?"+":"")+v;
- document.getElementById("hanimo").textContent=`😊 Moral ${signo(S.buffs.moral)} · 🍀 Suerte ${signo(S.buffs.suerte)}`;
+ document.getElementById("hanimo").textContent=`😊 Moral ${signo(S.buffs.moral)} · 🍀 Suerte ${signo(S.buffs.suerte)}`
+   +(S.libro?` · 🔷 ${S.mana}/${S.manaMax} · 🔮 ${poderMagico()} · 📚 ${conocimiento()}`:"");
  document.getElementById("hbar").style.width=Math.max(0,100*S.hero.hp/S.hero.maxHp)+"%";
  document.getElementById("passive").innerHTML=(S.heroClass?`<b>Clase:</b> ${S.heroClass}<br>`:"")+"<b>Pasiva:</b> "+(S.passive||"Elige un héroe al inicio.");
  document.getElementById("army").innerHTML=S.units.filter(u=>u.alive&&u.n>0).map(u=>{
@@ -164,10 +173,24 @@ function renderActions(){
      html+=`<div class="preview"><b>${tInfo.icon} ${tgt.id==="hero"?"":tInfo.name} ${habsHTML(tInfo)}</b><div class="small">Daño estimado: <b>${dmgTxt}</b>${est.hasCrit?` (crítico ${est.critChance}%)`:""}</div>${habTxt?`<div class="small">Tu ataque: ${habTxt}.</div>`:""}${tgt.n?`<div class="small">Bajas estimadas: <b>${est.killsLow===est.killsHigh?est.killsLow:est.killsLow+"–"+est.killsHigh}</b> de ${tgt.n}</div>`:""}<div class="small">Vuelve a hacer clic sobre el objetivo para confirmar el ataque.</div></div>`;
    }else{S.pendingTarget=null;}
  }
+ if(S.hechizoPendiente){
+   const h=HECHIZOS[S.hechizoPendiente];
+   html+=`<div class="preview"><b>${h.icon} ${h.name}</b><div class="small">${h.texto(poderMagico())} · Haz clic en ${h.objetivo==="enemigo"?"un enemigo":"una tropa tuya"}.</div></div>`;
+ }
  html+=`<div class="actions">`;
  html+=`<button onclick="defendAction()">🛡️ Defender</button>`;
  html+=`<button onclick="waitAction()" ${waited?"disabled":""}>⏳ Esperar</button>`;
+ if(actor.id==="hero"&&S.libro){
+   html+=`<button onclick="abrirHechizos()">📖 Hechizos (🔷 ${S.mana}/${S.manaMax})</button>`;
+ }
+ if(S.hechizoPendiente)html+=`<button onclick="cancelarHechizo()">✖️ Cancelar hechizo</button>`;
  html+="</div>";
+ if(S.mostrandoHechizos&&actor.id==="hero"&&S.libro){
+   html+=`<div class="spellbar">`+hechizosDisponibles().map(id=>{
+     const h=HECHIZOS[id],motivo=motivoNoLanzar(id);
+     return `<button class="shop spell" onclick="elegirHechizo('${id}')" ${motivo?"disabled":""} title="${motivo||h.desc}"><b>${h.icon} ${h.name}</b><span>${h.texto(poderMagico())}</span><div class="price">🔷 ${h.coste}</div></button>`;
+   }).join("")+`</div>`;
+ }
  const order=S.queue.slice(S.turnIndex,S.turnIndex+8).map((id,idx)=>{
    const u=findId(id);if(!u)return "";
    const info2=unitInfo(u);

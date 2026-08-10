@@ -44,7 +44,7 @@ const NOMBRES={
 };
 
 // --- Tabla que consulta el motor: ficha + nombre, indexada por id -----------
-const T={hero:{...NOMBRES.hero,hp:70,atk:7,def:3,mv:4}};
+const T={hero:{...NOMBRES.hero,hp:70,atk:7,def:3,mv:4,poder:1,conocimiento:1}};
 for(const u of UNIDADES) T[u.id]={...u,...NOMBRES[u.id]};
 
 // Arbol de mejora, derivado de las filas: no se declara dos veces lo mismo.

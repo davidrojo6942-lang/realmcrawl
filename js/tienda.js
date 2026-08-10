@@ -15,6 +15,9 @@ function generateShopOffers(isBoss){
  const upgPool=[...upgTypes];S.shopUpgrades=[];for(let i=0;i<3&&upgPool.length;i++){const t=upgPool.splice(rand(upgPool.length),1)[0];S.shopUpgrades.push({type:t,price:UNIT_UPGRADES[t].price,sold:false});}
  let recruitArr=[...RECRUIT_POOL];S.shopRecruits=[];for(let i=0;i<3;i++)S.shopRecruits.push({...recruitArr.splice(rand(recruitArr.length),1)[0],sold:false});
  let artifactArr=[...ARTIFACT_POOL];S.shopArtifacts=[];for(let i=0;i<2;i++)S.shopArtifacts.push({...artifactArr.splice(rand(artifactArr.length),1)[0],sold:false});
+ // El libro es la puerta a la magia: se ofrece siempre hasta que se compra,
+ // en vez de dejarlo al azar del surtido.
+ if(!S.libro)S.shopArtifacts.unshift({name:"📖 Libro de Hechizos",desc:"Abre la magia: aprendes 2 hechizos",price:250,fn:()=>{S.libro=true;aprenderHechizosIniciales(2);S.items.push("Libro de Hechizos");log("📖 Aprendes: "+S.hechizos.map(id=>HECHIZOS[id].name).join(", ")+".")},sold:false});
  if(isBoss)S.shopArtifacts.push({name:"👑 Reliquia del Señor",desc:"Todas tus tropas +3 ataque",price:500,fn:()=>{S.buffs.allAtk+=3;S.items.push("Reliquia del Señor")},sold:false});
  if(S.heroDiscount){
    S.shopUpgrades.forEach(c=>{c.price=Math.max(1,Math.round(UNIT_UPGRADES[c.type].price*(1-S.heroDiscount/100)))});

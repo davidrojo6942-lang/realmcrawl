@@ -38,6 +38,8 @@
 .medal.hero{border-color:var(--gold);box-shadow:0 0 12px #e8bd5588,0 3px 6px #0009,inset 0 2px 3px #ffffff2e}
 .medal.ally{border-color:var(--ally)}
 .medal.enemy{border-color:var(--enemy)}
+.spellbar{display:flex;gap:7px;flex-wrap:wrap;margin-top:7px}
+.spell{min-width:150px;text-align:left}
 .hab{margin-left:3px;cursor:help}
 .efecto{margin-left:2px;cursor:help}
 .efectos{position:absolute;left:6%;top:4%;font-size:9px;line-height:1;background:#0b0d12cc;border:1px solid #4a5673;border-radius:999px;padding:1px 3px;z-index:3}

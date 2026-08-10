@@ -99,6 +99,8 @@ globalThis.__api = {
   currentActor: currentActor, isPlayerActor: isPlayerActor,
   cell: cell, waitAction: waitAction, defendAction: defendAction,
   choose: choose, selectHero: selectHero,
+  HECHIZOS: HECHIZOS, hechizosDisponibles: hechizosDisponibles,
+  puedeLanzar: puedeLanzar, elegirHechizo: elegirHechizo,
   buyUpgrade: buyUpgrade, buyRecruit: buyRecruit, buyArtifact: buyArtifact,
   rerollShop: rerollShop, leaveShop: leaveShop
 };
@@ -175,12 +177,39 @@ function mejorCasilla(api, actor, direccion) {
   return mejor;
 }
 
+// Elige el primer hechizo lanzable y le busca objetivo: los de enemigo van a
+// la pila mas debil, los de aliado a la tropa propia mas numerosa.
+function lanzarSiPuede(api, informe) {
+  const S = api.S;
+  if (!S.libro) return false;
+  for (const id of api.hechizosDisponibles()) {
+    if (!api.puedeLanzar(id)) continue;
+    const h = api.HECHIZOS[id];
+    let objetivo = null;
+    if (h.objetivo === 'enemigo') {
+      for (const e of enemigosVivos(api)) if (!objetivo || e.hp < objetivo.hp) objetivo = e;
+    } else {
+      for (const u of S.units) if (u.alive && u.n > 0 && (!objetivo || u.n > objetivo.n)) objetivo = u;
+    }
+    if (!objetivo) continue;
+    api.elegirHechizo(id);
+    api.cell(objetivo.x, objetivo.y);
+    informe.hechizos = (informe.hechizos || 0) + 1;
+    return true;
+  }
+  return false;
+}
+
 function turnoDeCombate(api, informe) {
   const S = api.S;
   const actor = api.currentActor();
   if (!actor) throw new Error('fase de combate sin actor activo (cola de turnos rota)');
   if (!api.isPlayerActor(actor)) throw new Error('el turno se devolvio a un actor enemigo: ' + actor.id);
   if (!enemigosVivos(api).length) throw new Error('fase de combate sin enemigos vivos');
+
+  // Con libro y mana, el heroe lanza antes de nada: es su mejor accion y
+  // ademas asi el simulador ejercita la magia. Lanzar consume su turno.
+  if (actor.id === 'hero' && lanzarSiPuede(api, informe)) return;
 
   const objetivo = objetivoAtacable(api, actor);
   if (objetivo) {
@@ -265,7 +294,7 @@ function jugarPartida(codigo, indiceHeroe, semilla) {
     heroe: indiceHeroe,
     nombre: api.HEROES[indiceHeroe].n,
     semilla,
-    ataques: 0, movimientos: 0, defensas: 0,
+    ataques: 0, movimientos: 0, defensas: 0, hechizos: 0,
     acciones: 0,
     combates: 0,
     subidasDeNivel: [],
@@ -402,6 +431,9 @@ function main() {
 
   console.log('Partidas: ' + partidas + ' en ' + segundos + ' s');
   console.log('  victorias: ' + victorias.length + '   derrotas: ' + derrotas.length + '   errores: ' + errores.length);
+  const hechizos = informes.reduce((s, i) => s + (i.hechizos || 0), 0);
+  const conLibro = informes.filter(i => i.hechizos > 0).length;
+  console.log('  hechizos lanzados: ' + hechizos + ' en ' + conLibro + ' partidas');
   console.log('');
 
   if (tiendasSaltadas.length || victoriasSinJefe.length) {

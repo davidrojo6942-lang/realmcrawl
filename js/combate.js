@@ -22,6 +22,9 @@ function startCombat(){
  formation(S.enemy,7);
  formation([S.hero,...S.units.filter(u=>u.alive)],1);
  S.shots={};
+ // El mana se rellena en cada combate: dentro de la batalla el limite es el
+ // coste y el hechizo por ronda, no la contabilidad entre encuentros.
+ S.manaMax=manaMaximo();S.mana=S.manaMax;S.hechizoPendiente=null;
  [S.hero,...S.units,...S.enemy].forEach(limpiarEfectos);
  [...S.units.filter(u=>u.alive),...S.enemy].forEach(u=>{if(T[u.type]&&T[u.type].ranged)S.shots[u.id]=8;});
  log(`⚔️ Combate ${S.stage}: ${S.enemy.map(e=>e.n+" "+T[e.type].name).join(" y ")}.`);
@@ -83,7 +86,7 @@ function startRound(){
    if(sb!==sa)return sb-sa;
    return Math.random()-0.5;
  });
- S.turnIndex=0;S.round=(S.round||0)+1;S.retaliated={};S.waitedIds=[];S.moralUsada={};S.moralTirada={};
+ S.turnIndex=0;S.round=(S.round||0)+1;S.retaliated={};S.waitedIds=[];S.moralUsada={};S.moralTirada={};S.hechizoRonda=false;
  if(S.round>1)log(`— Ronda ${S.round} —`);
 }
 function currentActor(){if(!S.queue||S.turnIndex>=S.queue.length)return null;return findId(S.queue[S.turnIndex])}
@@ -133,6 +136,18 @@ function cell(x,y){
  const actor=currentActor();
  if(!actor||!isPlayerActor(actor))return;
  const target=unitAt(x,y);
+ // Con un hechizo preparado, el clic elige a quien se lo lanzas.
+ if(S.hechizoPendiente){
+   const id=S.hechizoPendiente;
+   if(!target){log("⚠️ Elige una unidad como objetivo del hechizo.");render();return}
+   if(!objetivoValido(id,target)){log("⚠️ Ese no es un objetivo valido para el hechizo.");render();return}
+   S.hechizoPendiente=null;resetFx();
+   if(lanzarHechizo(id,target)){
+     if(S.enemy.length&&S.enemy.every(e=>!e.alive)){victory();render();return}
+     advance();
+   }else render();
+   return;
+ }
  if(target&&target.id===actor.id)return;
  if(target&&S.enemy.includes(target)){
    const dist=d(actor,target);
@@ -317,7 +332,9 @@ function checkLevel(){
  ["🛡️ Estratega","+1 defensa de todas tus tropas",()=>S.buffs.allDef+=1],
  ["🔥 Guerrero arcano","+1 ataque del héroe y desbloquea fuego",()=>{S.buffs.heroAtk+=1;S.buffs.fire=true}],
  ["🎖️ Portaestandarte","+1 moral: turnos extra más a menudo",()=>buffMoral(1)],
- ["🍀 Afortunado","+1 suerte: más golpes de daño doble",()=>buffSuerte(1)]
+ ["🍀 Afortunado","+1 suerte: más golpes de daño doble",()=>buffSuerte(1)],
+ ["🔮 Poder mágico","+1 Poder mágico: tus hechizos golpean más fuerte",()=>S.buffs.poder++],
+ ["📚 Conocimiento","+1 Conocimiento: +10 de maná máximo",()=>{S.buffs.conocimiento++;S.manaMax=manaMaximo();S.mana=Math.min(S.manaMax,S.mana+10)}]
  ];
  const choices=[];const bolsa=[...todas];
  for(let k=0;k<3&&bolsa.length;k++)choices.push(bolsa.splice(rand(bolsa.length),1)[0]);
@@ -333,6 +350,9 @@ function bossFight(){
  formation(S.enemy,7);
  formation([S.hero,...S.units.filter(u=>u.alive)],1);
  S.shots={};
+ // El mana se rellena en cada combate: dentro de la batalla el limite es el
+ // coste y el hechizo por ronda, no la contabilidad entre encuentros.
+ S.manaMax=manaMaximo();S.mana=S.manaMax;S.hechizoPendiente=null;
  [S.hero,...S.units,...S.enemy].forEach(limpiarEfectos);
  [...S.units.filter(u=>u.alive),...S.enemy].forEach(u=>{if(T[u.type]&&T[u.type].ranged)S.shots[u.id]=8;});
  log("👑 EL SEÑOR DEL REINO entra en combate.");
