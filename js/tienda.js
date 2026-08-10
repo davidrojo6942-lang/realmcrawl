@@ -17,6 +17,8 @@ function generateShopOffers(isBoss){
  let artifactArr=[...ARTIFACT_POOL];S.shopArtifacts=[];for(let i=0;i<2;i++)S.shopArtifacts.push({...artifactArr.splice(rand(artifactArr.length),1)[0],sold:false});
  // El libro es la puerta a la magia: se ofrece siempre hasta que se compra,
  // en vez de dejarlo al azar del surtido.
+ // Con el libro ya comprado, la tienda ensena un hechizo nuevo cada vez.
+ if(S.libro){const p=ofertaPergamino();if(p)S.shopArtifacts.unshift(p);}
  if(!S.libro)S.shopArtifacts.unshift({name:"📖 Libro de Hechizos",desc:"Abre la magia: aprendes 2 hechizos",price:250,fn:()=>{S.libro=true;aprenderHechizosIniciales(2);S.items.push("Libro de Hechizos");log("📖 Aprendes: "+S.hechizos.map(id=>HECHIZOS[id].name).join(", ")+".")},sold:false});
  if(isBoss)S.shopArtifacts.push({name:"👑 Reliquia del Señor",desc:"Todas tus tropas +3 ataque",price:500,fn:()=>{S.buffs.allAtk+=3;S.items.push("Reliquia del Señor")},sold:false});
  if(S.heroDiscount){

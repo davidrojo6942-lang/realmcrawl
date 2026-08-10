@@ -103,6 +103,7 @@ function processTurns(){
    const actor=findId(S.queue[S.turnIndex]);
    if(!actor){S.turnIndex++;continue}
    if(actor.defending)actor.defending=false;
+   if(valorEfecto(actor,"aturde")>0){log(`💫 ${nombreDe(actor)} está aturdida y pierde el turno.`);S.turnIndex++;continue}
    if(pierdeTurnoPorMoral(actor)){S.turnIndex++;continue}
    if(isPlayerActor(actor))return;
    aiAct(actor);
@@ -185,7 +186,7 @@ function estimateAttack(attacker,defender){
  const hasShot=ranged&&(S.shots[attacker.id]||0)>0;
  const atkSkill=(isHeroAtk?T.hero.atk+S.buffs.heroAtk:aInfo.atk+(attacker.type==="unidad_prov_1"?S.buffs.soldierAtk:0)+(attacker.type==="unidad_prov_2"?S.buffs.archerAtk:0))+S.buffs.allAtk+modAtaque(attacker);
  const dInfo2=unitInfo(defender);
- const defSkill=(defender.id==="hero"?T.hero.def+S.buffs.heroDef:dInfo2.def)+S.buffs.allDef+(defender.defending?2:0);
+ const defSkill=(defender.id==="hero"?T.hero.def+S.buffs.heroDef:dInfo2.def)+S.buffs.allDef+(defender.defending?2:0)+modDefensa(defender);
  const dmgMin=Math.max(1,Math.round(aInfo.atk*0.7)),dmgMax=Math.max(dmgMin,Math.round(aInfo.atk*1.3));
  const count=isHeroAtk?1:Math.max(1,attacker.n);
  let mult=atkSkill>=defSkill?Math.min(3,1+0.05*(atkSkill-defSkill)):Math.max(0.3,1+0.025*(atkSkill-defSkill));
@@ -223,7 +224,7 @@ function performAttack(attacker,defender,isRetaliation,esSegundoGolpe){
  if(ranged&&(S.shots[attacker.id]||0)>0)usedShot=true;
  if(isHeroDef&&S.heroDodge&&rand(100)<S.heroDodge){log(`${aInfo.icon} ataca pero el héroe esquiva.`);return}
  const atkSkill=(isHeroAtk?T.hero.atk+S.buffs.heroAtk:aInfo.atk+(attacker.type==="unidad_prov_1"?S.buffs.soldierAtk:0)+(attacker.type==="unidad_prov_2"?S.buffs.archerAtk:0))+S.buffs.allAtk+modAtaque(attacker);
- const defSkill=(isHeroDef?T.hero.def+S.buffs.heroDef:dInfo.def)+S.buffs.allDef+(defender.defending?2:0);
+ const defSkill=(isHeroDef?T.hero.def+S.buffs.heroDef:dInfo.def)+S.buffs.allDef+(defender.defending?2:0)+modDefensa(defender);
  const dmgMin=Math.max(1,Math.round(aInfo.atk*0.7)),dmgMax=Math.max(dmgMin,Math.round(aInfo.atk*1.3));
  let perUnit=dmgMin+rand(dmgMax-dmgMin+1);
  let crit=false;
@@ -273,16 +274,9 @@ function performAttack(attacker,defender,isRetaliation,esSegundoGolpe){
  }
  const drena=tieneHab(attacker,"drenaje");
  if(drena&&attacker.id!=="hero"&&attacker.alive!==false){
-   // Como en HOMM3: la vida drenada rellena la pila y puede devolver tropas
-   // caidas, nunca por encima de su maximo.
-   const perHp=T[attacker.type].hp;
-   const cura=Math.min(Math.round(danoCausado*drena/100),Math.max(0,attacker.maxHp-attacker.hp));
-   if(cura>0){
-     attacker.hp+=cura;
-     const recuperadas=Math.max(0,Math.ceil(attacker.hp/perHp)-attacker.n);
-     attacker.n=Math.max(attacker.n,Math.ceil(attacker.hp/perHp));
-     log(`🩸 ${aInfo.name} drena ${cura} de vida${recuperadas>0?` y recupera ${recuperadas} tropa${recuperadas>1?"s":""}`:""}.`);
-   }
+   // Como en HOMM3: la vida drenada rellena la pila y puede devolver tropas.
+   const r=curarPila(attacker,danoCausado*drena/100);
+   if(r.cura>0)log(`🩸 ${aInfo.name} drena ${r.cura} de vida${r.recuperadas>0?` y recupera ${r.recuperadas} tropa${r.recuperadas>1?"s":""}`:""}.`);
  }
  if(isHeroAtk&&S.heroLifesteal){const heal=Math.round(totalDamage*S.heroLifesteal/100);if(heal>0){S.hero.hp=Math.min(S.hero.maxHp,S.hero.hp+heal);log(`🩸 El héroe drena ${heal} HP.`)}}
  if(!defender.alive){

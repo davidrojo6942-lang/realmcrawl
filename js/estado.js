@@ -20,5 +20,5 @@ function findId(id){return allPlayer().find(u=>u.id===id)||S.enemy.find(u=>u.id=
 function unitInfo(u){return u.id==="hero"?T.hero:T[u.type]}
 function unitMove(u){
  const base=u.id==="hero"?T.hero.mv:T[u.type].mv;
- return Math.max(1,base-valorEfecto(u,"ralentiza"));
+ return Math.max(1,base+modMovimiento(u));
 }

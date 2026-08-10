@@ -10,7 +10,10 @@ const EFECTOS={
  veneno:{icon:"🧪",name:"Envenenado",desc:"Pierde vida al empezar cada ronda."},
  ralentiza:{icon:"🐌",name:"Ralentizado",desc:"Se mueve menos y actua mas tarde."},
  debilita:{icon:"💔",name:"Debilitado",desc:"Golpea mas flojo."},
- bendice:{icon:"✨",name:"Bendecido",desc:"Golpea mas fuerte."}
+ bendice:{icon:"✨",name:"Bendecido",desc:"Golpea mas fuerte."},
+ acelera:{icon:"💨",name:"Apresurado",desc:"Se mueve mas y actua antes."},
+ protege:{icon:"🛡️",name:"Protegido",desc:"Aguanta mejor los golpes."},
+ aturde:{icon:"💫",name:"Aturdido",desc:"Pierde el turno."}
 };
 
 function aplicarEfecto(u,tipo,rondas,valor){
@@ -28,6 +31,25 @@ function limpiarEfectos(u){if(u)u.efectos=[]}
 
 // Modificador de ataque por bendiciones y maldiciones.
 function modAtaque(u){return valorEfecto(u,"bendice")-valorEfecto(u,"debilita")}
+// Modificador de defensa por escudos.
+function modDefensa(u){return valorEfecto(u,"protege")}
+// Modificador de movimiento: prisa menos ralentizacion.
+function modMovimiento(u){return valorEfecto(u,"acelera")-valorEfecto(u,"ralentiza")}
+
+// Curar una pila: rellena vida y devuelve tropas caidas, sin pasar del maximo.
+// Lo usan el drenaje del combate y los hechizos de curacion.
+// Devuelve {cura, recuperadas}.
+function curarPila(u,cantidad){
+ if(!u||u.alive===false||cantidad<=0)return{cura:0,recuperadas:0};
+ const cura=Math.min(Math.round(cantidad),Math.max(0,u.maxHp-u.hp));
+ if(cura<=0)return{cura:0,recuperadas:0};
+ u.hp+=cura;
+ if(u.id==="hero")return{cura,recuperadas:0};
+ const perHp=T[u.type].hp;
+ const recuperadas=Math.max(0,Math.ceil(u.hp/perHp)-u.n);
+ u.n=Math.max(u.n,Math.ceil(u.hp/perHp));
+ return{cura,recuperadas};
+}
 
 // Se llama al empezar cada ronda: primero el veneno, luego la caducidad.
 // Devuelve true si alguien ha muerto, para que el combate lo compruebe.

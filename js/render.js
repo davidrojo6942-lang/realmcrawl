@@ -186,10 +186,16 @@ function renderActions(){
  if(S.hechizoPendiente)html+=`<button onclick="cancelarHechizo()">✖️ Cancelar hechizo</button>`;
  html+="</div>";
  if(S.mostrandoHechizos&&actor.id==="hero"&&S.libro){
-   html+=`<div class="spellbar">`+hechizosDisponibles().map(id=>{
-     const h=HECHIZOS[id],motivo=motivoNoLanzar(id);
-     return `<button class="shop spell" onclick="elegirHechizo('${id}')" ${motivo?"disabled":""} title="${motivo||h.desc}"><b>${h.icon} ${h.name}</b><span>${h.texto(poderMagico())}</span><div class="price">🔷 ${h.coste}</div></button>`;
-   }).join("")+`</div>`;
+   const conocidos=hechizosDisponibles();
+   html+=Object.keys(ESCUELAS).map(esc=>{
+     const dela=conocidos.filter(id=>HECHIZOS[id].escuela===esc);
+     if(!dela.length)return "";
+     const e=ESCUELAS[esc];
+     return `<div class="escuela" style="--ec:${e.color}"><span class="escnom">${e.icon} ${e.name}</span><div class="spellbar">`+dela.map(id=>{
+       const h=HECHIZOS[id],motivo=motivoNoLanzar(id);
+       return `<button class="shop spell" onclick="elegirHechizo('${id}')" ${motivo?"disabled":""} title="${motivo||h.desc}"><b>${h.icon} ${h.name}</b><span>${h.texto(poderMagico())}</span><div class="price">🔷 ${h.coste}</div></button>`;
+     }).join("")+`</div></div>`;
+   }).join("");
  }
  const order=S.queue.slice(S.turnIndex,S.turnIndex+8).map((id,idx)=>{
    const u=findId(id);if(!u)return "";
