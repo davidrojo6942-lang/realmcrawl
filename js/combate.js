@@ -22,6 +22,7 @@ function startCombat(){
  formation(S.enemy,7);
  formation([S.hero,...S.units.filter(u=>u.alive)],1);
  S.shots={};
+ [S.hero,...S.units,...S.enemy].forEach(limpiarEfectos);
  [...S.units.filter(u=>u.alive),...S.enemy].forEach(u=>{if(T[u.type]&&T[u.type].ranged)S.shots[u.id]=8;});
  log(`⚔️ Combate ${S.stage}: ${S.enemy.map(e=>e.n+" "+T[e.type].name).join(" y ")}.`);
  resetFx();startRound();processTurns();render();
@@ -69,6 +70,12 @@ function pierdeTurnoPorMoral(u){
  return cae;
 }
 function startRound(){
+ // El veneno actua antes de repartir turnos, y puede decidir el combate.
+ if(S.round>0&&tickEfectos()){
+   if(S.hero.hp<=0){defeat();return}
+   if(S.enemy.length&&S.enemy.every(e=>!e.alive)){victory();return}
+   if(S.units.length&&S.units.every(u=>!u.alive)&&S.hero.alive===false){defeat();return}
+ }
  const combatants=[S.hero,...S.units.filter(u=>u.alive),...S.enemy.filter(e=>e.alive)];
  S.queue=combatants.map(u=>u.id).sort((ida,idb)=>{
    const ua=findId(ida),ub=findId(idb);
@@ -161,7 +168,7 @@ function estimateAttack(attacker,defender){
  const dist=d(attacker,defender);
  const ranged=!isHeroAtk&&aInfo.ranged;
  const hasShot=ranged&&(S.shots[attacker.id]||0)>0;
- const atkSkill=(isHeroAtk?T.hero.atk+S.buffs.heroAtk:aInfo.atk+(attacker.type==="unidad_prov_1"?S.buffs.soldierAtk:0)+(attacker.type==="unidad_prov_2"?S.buffs.archerAtk:0))+S.buffs.allAtk;
+ const atkSkill=(isHeroAtk?T.hero.atk+S.buffs.heroAtk:aInfo.atk+(attacker.type==="unidad_prov_1"?S.buffs.soldierAtk:0)+(attacker.type==="unidad_prov_2"?S.buffs.archerAtk:0))+S.buffs.allAtk+modAtaque(attacker);
  const dInfo2=unitInfo(defender);
  const defSkill=(defender.id==="hero"?T.hero.def+S.buffs.heroDef:dInfo2.def)+S.buffs.allDef+(defender.defending?2:0);
  const dmgMin=Math.max(1,Math.round(aInfo.atk*0.7)),dmgMax=Math.max(dmgMin,Math.round(aInfo.atk*1.3));
@@ -200,7 +207,7 @@ function performAttack(attacker,defender,isRetaliation,esSegundoGolpe){
  let usedShot=false;
  if(ranged&&(S.shots[attacker.id]||0)>0)usedShot=true;
  if(isHeroDef&&S.heroDodge&&rand(100)<S.heroDodge){log(`${aInfo.icon} ataca pero el héroe esquiva.`);return}
- const atkSkill=(isHeroAtk?T.hero.atk+S.buffs.heroAtk:aInfo.atk+(attacker.type==="unidad_prov_1"?S.buffs.soldierAtk:0)+(attacker.type==="unidad_prov_2"?S.buffs.archerAtk:0))+S.buffs.allAtk;
+ const atkSkill=(isHeroAtk?T.hero.atk+S.buffs.heroAtk:aInfo.atk+(attacker.type==="unidad_prov_1"?S.buffs.soldierAtk:0)+(attacker.type==="unidad_prov_2"?S.buffs.archerAtk:0))+S.buffs.allAtk+modAtaque(attacker);
  const defSkill=(isHeroDef?T.hero.def+S.buffs.heroDef:dInfo.def)+S.buffs.allDef+(defender.defending?2:0);
  const dmgMin=Math.max(1,Math.round(aInfo.atk*0.7)),dmgMax=Math.max(dmgMin,Math.round(aInfo.atk*1.3));
  let perUnit=dmgMin+rand(dmgMax-dmgMin+1);
@@ -242,6 +249,12 @@ function performAttack(attacker,defender,isRetaliation,esSegundoGolpe){
      log(`💥 Salpicadura: ${dmg} a ${vInfo.icon} ${v.id==="hero"?S.heroName:vInfo.name}.`);
      if(!v.alive)log(`💥 ${vInfo.icon} ${vInfo.name} destruida.`);
    });
+ }
+ const golpeCon=tieneHab(attacker,"alGolpear");
+ if(golpeCon&&defender.alive!==false){
+   aplicarEfecto(defender,golpeCon.efecto,golpeCon.rondas,golpeCon.valor);
+   const e=EFECTOS[golpeCon.efecto];
+   if(e)log(`${e.icon} ${dInfo.icon} ${isHeroDef?S.heroName:dInfo.name}: ${e.name} (${golpeCon.rondas} ronda${golpeCon.rondas>1?"s":""}).`);
  }
  const drena=tieneHab(attacker,"drenaje");
  if(drena&&attacker.id!=="hero"&&attacker.alive!==false){
@@ -320,6 +333,7 @@ function bossFight(){
  formation(S.enemy,7);
  formation([S.hero,...S.units.filter(u=>u.alive)],1);
  S.shots={};
+ [S.hero,...S.units,...S.enemy].forEach(limpiarEfectos);
  [...S.units.filter(u=>u.alive),...S.enemy].forEach(u=>{if(T[u.type]&&T[u.type].ranged)S.shots[u.id]=8;});
  log("👑 EL SEÑOR DEL REINO entra en combate.");
  resetFx();startRound();processTurns();render();

@@ -11,15 +11,15 @@
 const UNIDADES=[
  {id:"unidad_prov_1",faccion:"prov",nivel:1,hp:18,atk:5,def:3,mv:3,rarity:"Común",mejora:"unidad_prov_1_mej",precioMejora:150},
  {id:"unidad_prov_2",faccion:"prov",nivel:2,hp:11,atk:6,def:1,mv:3,ranged:true,rarity:"Común",mejora:"unidad_prov_2_mej",precioMejora:150},
- {id:"unidad_prov_3",faccion:"prov",nivel:3,hp:10,atk:7,def:1,mv:5,rarity:"Poco Común",mejora:"unidad_prov_3_mej",precioMejora:220,hab:{dobleAtaque:true}},
+ {id:"unidad_prov_3",faccion:"prov",nivel:3,hp:10,atk:7,def:1,mv:5,rarity:"Poco Común",mejora:"unidad_prov_3_mej",precioMejora:220,hab:{dobleAtaque:true,alGolpear:{efecto:"ralentiza",rondas:1,valor:2}}},
  {id:"unidad_prov_4",faccion:"prov",nivel:4,hp:28,atk:9,def:5,mv:4,rarity:"Poco Común",mejora:"unidad_prov_4_mej",precioMejora:240},
  {id:"unidad_prov_5",faccion:"prov",nivel:5,hp:10,atk:10,def:2,mv:3,ranged:true,rarity:"Raro",mejora:"unidad_prov_5_mej",precioMejora:300},
  {id:"unidad_prov_1_mej",faccion:"prov",nivel:1,mejorada:true,hp:26,atk:7,def:5,mv:3,rarity:"Raro"},
  {id:"unidad_prov_2_mej",faccion:"prov",nivel:2,mejorada:true,hp:15,atk:9,def:2,mv:3,ranged:true,rarity:"Raro"},
- {id:"unidad_prov_3_mej",faccion:"prov",nivel:3,mejorada:true,hp:17,atk:11,def:2,mv:6,rarity:"Épico",hab:{dobleAtaque:true}},
+ {id:"unidad_prov_3_mej",faccion:"prov",nivel:3,mejorada:true,hp:17,atk:11,def:2,mv:6,rarity:"Épico",hab:{dobleAtaque:true,alGolpear:{efecto:"ralentiza",rondas:1,valor:2}}},
  {id:"unidad_prov_4_mej",faccion:"prov",nivel:4,mejorada:true,hp:38,atk:12,def:7,mv:4,rarity:"Épico",hab:{sinRespuesta:true}},
  {id:"unidad_prov_5_mej",faccion:"prov",nivel:5,mejorada:true,hp:16,atk:15,def:3,mv:3,ranged:true,rarity:"Legendario",hab:{area:true}},
- {id:"unidad_neutral_1",faccion:"neutral",nivel:1,hp:12,atk:4,def:1,mv:3},
+ {id:"unidad_neutral_1",faccion:"neutral",nivel:1,hp:12,atk:4,def:1,mv:3,hab:{alGolpear:{efecto:"veneno",rondas:3,valor:8}}},
  {id:"unidad_neutral_2",faccion:"neutral",nivel:2,hp:35,atk:8,def:5,mv:2},
  {id:"unidad_neutral_3",faccion:"neutral",nivel:3,hp:15,atk:5,def:2,mv:3,hab:{drenaje:50,sinMoral:true}}
 ];

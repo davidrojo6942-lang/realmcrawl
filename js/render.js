@@ -14,8 +14,18 @@ function habsHTML(ficha){
  return habsDe(ficha).map(k=>{
    const h=HABILIDADES[k];
    const valor=ficha.hab[k];
-   const detalle=valor===true?"":" "+valor+"%";
+   let detalle="";
+   if(typeof valor==="number")detalle=" "+valor+"%";
+   else if(valor&&valor.efecto&&EFECTOS[valor.efecto])detalle=" ("+EFECTOS[valor.efecto].name+")";
    return `<span class="hab" title="${h.name}${detalle}: ${h.desc}">${h.icon}</span>`;
+ }).join("");
+}
+
+// Efectos activos de una unidad concreta, para el tablero y el panel.
+function efectosHTML(u){
+ return efectosDe(u).map(e=>{
+   const info=EFECTOS[e.tipo];
+   return `<span class="efecto" title="${info.name}: ${info.desc} (${e.rondas} ronda${e.rondas>1?"s":""})">${info.icon}</span>`;
  }).join("");
 }
 
@@ -91,7 +101,7 @@ function render(){
    const t=T[u.type];
    const atk=t.atk+(u.type==="unidad_prov_1"?S.buffs.soldierAtk:0)+(u.type==="unidad_prov_2"?S.buffs.archerAtk:0)+S.buffs.allAtk;
    const def=t.def+S.buffs.allDef;
-   return `<div class="armyrow"><span>${t.icon} ${t.name} ${t.rarity?`<span class="raritypill" style="--rc:${RARITY_COLORS[t.rarity]}">${t.rarity}</span>`:""}<div class="small">⚔️${atk} 🛡️${def} ❤️${t.hp}${t.ranged?" 🏹":""}${habsHTML(t)}</div></span><b>${u.n}</b></div>`;
+   return `<div class="armyrow"><span>${t.icon} ${t.name} ${t.rarity?`<span class="raritypill" style="--rc:${RARITY_COLORS[t.rarity]}">${t.rarity}</span>`:""}<div class="small">⚔️${atk} 🛡️${def} ❤️${t.hp}${t.ranged?" 🏹":""}${habsHTML(t)}${efectosHTML(u)}</div></span><b>${u.n}</b></div>`;
  }).join("")||"<span class='lose'>Sin tropas</span>";
  document.getElementById("items").innerHTML=S.items.length?S.items.map(x=>"• "+x).join("<br>"):"Ninguno";
  renderBoard();renderActions();
@@ -124,7 +134,7 @@ function renderBoard(){
     const hpColor=hpPct>60?"#5fd88f":hpPct>30?"#e8c15a":"#e2585c";
     let medalStyle=`--dx:${(fxDir[u.id]&&fxDir[u.id].dx)||0};--dy:${(fxDir[u.id]&&fxDir[u.id].dy)||0}`;
     if(side==="hero"&&S.heroColor)medalStyle+=`;box-shadow:0 0 12px ${S.heroColor}aa,0 3px 6px #0009,inset 0 2px 3px #ffffff2e`;
-    content=`<div class="token"><div class="tokshadow"></div><div class="medal ${side}" style="${medalStyle}">${spriteHTML(u.id==="hero"?"hero":u.type,info.icon)}</div></div>${u.n?`<span class="seal">${u.n}</span>`:""}<span class="hpbar"><i style="width:${hpPct}%;background:${hpColor}"></i></span>`;
+    content=`<div class="token"><div class="tokshadow"></div><div class="medal ${side}" style="${medalStyle}">${spriteHTML(u.id==="hero"?"hero":u.type,info.icon)}</div></div>${u.n?`<span class="seal">${u.n}</span>`:""}${efectosDe(u).length?`<span class="efectos">${efectosHTML(u)}</span>`:""}<span class="hpbar"><i style="width:${hpPct}%;background:${hpColor}"></i></span>`;
   }
   let left=x*cw+(y%2?cw/2:0),top=y*rh;
   out+=`<div class="${cls}" style="left:${left}%;top:${top}%;width:${cw}%;height:${ch}%" onclick="cell(${x},${y})">${content}</div>`;

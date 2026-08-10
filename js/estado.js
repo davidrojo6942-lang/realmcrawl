@@ -17,4 +17,7 @@ function unitAt(x,y){return allPlayer().find(u=>u.x===x&&u.y===y)||S.enemy.find(
 function addUnit(type,n){let u=S.units.find(u=>u.type===type&&u.alive);if(u)u.n+=n,u.maxHp+=n*T[type].hp,u.hp+=n*T[type].hp;else S.units.push(makeUnit(type,n,1,4));}
 function findId(id){return allPlayer().find(u=>u.id===id)||S.enemy.find(u=>u.id===id)}
 function unitInfo(u){return u.id==="hero"?T.hero:T[u.type]}
-function unitMove(u){return u.id==="hero"?T.hero.mv:T[u.type].mv}
+function unitMove(u){
+ const base=u.id==="hero"?T.hero.mv:T[u.type].mv;
+ return Math.max(1,base-valorEfecto(u,"ralentiza"));
+}
