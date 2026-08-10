@@ -131,5 +131,6 @@ Estilo objetivo: **Drakantos** — pixel art 2D, vista oblicua, paleta oscura me
 ## Estado técnico
 
 - El juego está troceado en `index.html` + `styles.css` + `js/` (util, datos, estado, combate, ia, render, tienda, main). Scripts clásicos con rutas relativas: sin bundler, se abre con doble clic y funciona en GitHub Pages. Nació como un único archivo de ~700 líneas.
+- En `js/datos.js`: `UNIDADES` es una fila por unidad (id neutro `unidad_<faccion>_<nivel>[_mej]`, facción, nivel, stats, mejora y precio), `NOMBRES` es la tabla de nombres visibles e iconos, y `T` y `UNIT_UPGRADES` se construyen a partir de ambas. Las filas `prov` y `neutral` son el contenido provisional del prototipo: se borran cuando entren las facciones reales.
 - Nació como prototipo roto de ChatGPT; se corrigió (funciones inexistentes, crash del héroe en el tablero, retaliación, scroll de la tienda, orden de animaciones) y se amplió.
 - El simulador de pruebas (Node.js, juega partidas completas sin navegador) existió pero no se conservó. **Recrearlo es la Fase 1** y es innegociable: con el alcance actual, un cambio en el motor puede romper 112 unidades a la vez y a mano no se detecta.
