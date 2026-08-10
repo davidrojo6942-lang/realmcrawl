@@ -8,7 +8,8 @@
 - [x] Entrevista corta completada (prioridades, sensación de la run, estilo gráfico)
 - [x] `docs/GDD.md` actualizado con lo decidido
 - [x] Roadmap confirmado por el usuario ("aprobado el rumbo")
-- [ ] Pendiente menor: decidir dónde se publica (no bloquea; se decide antes de la Fase 6)
+- [x] Decidido dónde se publica: **GitHub Pages**, repositorio público, web y doble clic
+- [x] Decidido el tema de derechos: **criaturas y facciones renombradas**, mecánicas de HOMM3
 
 ## Fase 1 — Cimientos
 
@@ -17,7 +18,8 @@
 - [x] Repo git con el HTML 0.8 tal cual y primer commit
 - [ ] Recrear el simulador: `tests/sim.js` juega partidas completas sin errores (`node tests/sim.js`)
 - [ ] Trocear el HTML en módulos: `index.html` + `styles.css` + `js/` (datos, estado, combate, IA, tienda, render) — sin bundler, se sigue abriendo con doble clic
-- [ ] El módulo de datos separa **definiciones de unidad** de la lógica, listo para recibir 112 filas
+- [ ] El módulo de datos separa **definiciones de unidad** de la lógica, listo para recibir 112 filas, con identificadores neutros y nombres visibles en tabla aparte
+- [ ] Rutas relativas y `<script>` clásicos: el mismo `index.html` funciona en GitHub Pages y con doble clic
 - [ ] El módulo de render dibuja por **sprites**, no por formas CSS (aunque de momento el sprite sea un cuadrado de color)
 - [ ] Simulador en verde tras el troceo y juego idéntico a ojo
 - [ ] Commit "0.8 modular"
@@ -72,7 +74,7 @@
 
 ## Fase 6 — Salida
 
-- [ ] Decidir destino (amigos / itch.io / móvil) y con ello el tema de derechos de HOMM3
+- [ ] Repositorio en GitHub y GitHub Pages activado (se puede adelantar en cuanto apetezca: son 10 min y deja el juego en línea con cada commit)
 - [ ] Jugable en móvil (táctil, tamaños de pantalla)
 - [ ] Sonido básico (golpes, hechizos, compra, victoria y derrota)
 - [ ] Publicación

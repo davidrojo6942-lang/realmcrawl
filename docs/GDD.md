@@ -18,7 +18,11 @@ Corre en navegador: HTML + CSS + JS sin dependencias ni bundler. Se abre con dob
 3. **Run corta (15–25 min) con meta-progresión** entre partidas.
 4. **Gráficos pixel art estilo Drakantos** (2D, vista oblicua, paleta oscura medieval), a partir de packs de arte con licencia libre adaptados a una paleta común.
 
-**Pendiente de decidir:** dónde se publica. Aviso relevante: los nombres y criaturas de HOMM3 son propiedad de Ubisoft. Para uso personal o entre amigos da igual; para una publicación pública (itch.io) es un fan-game, con el riesgo que eso conlleva. El arte no es problema porque será de packs libres, no extraído del juego original.
+5. **Se publica en GitHub Pages**, con dirección propia y actualización automática en cada commit. El repositorio es público.
+6. **El juego se abre de las dos formas**: desde su dirección web y con doble clic en el archivo local. Esto obliga a `<script>` clásicos (nada de módulos ES, que `file://` bloquea) y a sprites incrustados en el propio proyecto.
+7. **Nombres propios, mecánicas de HOMM3.** Las criaturas y facciones se renombran: mismas mecánicas, mismos roles, mismos siete niveles, nombres originales. Las mecánicas de juego no son propiedad de nadie; los nombres y criaturas de HOMM3 sí son de Ubisoft. Con esto el proyecto deja de ser un fan-game y pasa a ser un juego propio con una influencia declarada.
+
+**Consecuencia técnica de la decisión 7:** el código usa **identificadores neutros** desde el primer día (`unidad_castillo_7`, no `angel`). Los nombres visibles viven en una tabla aparte y se pueden cambiar sin tocar nada más. En este documento las facciones aparecen con su nombre de HOMM3 **como referencia de diseño**; el nombre definitivo de cada una se decide cuando entra, en la Fase 3.
 
 ## La tensión central y cómo se resuelve
 
@@ -78,6 +82,8 @@ Las 112 unidades dejan de ser un menú y pasan a ser **ocho juegos dentro del ju
 
 Cada facción son 7 niveles de criatura, cada uno con su versión mejorada, más 2 clases de héroe.
 
+> Los nombres de esta tabla son los de HOMM3 y sirven **solo de referencia**: identifican el rol y la identidad que buscamos. Los nombres definitivos se inventan facción a facción en la Fase 3 (decisión 7). Las criaturas citadas indican el arquetipo del nivel 7, 6 y 5, no el nombre final.
+
 | Facción | Clases de héroe | Identidad de juego |
 |---|---|---|
 | **Castillo** | Caballero, Clérigo | Equilibrada y resistente. Ángeles, Cruzados, Ballesteros. La facción de entrada. |
@@ -119,7 +125,8 @@ Estilo objetivo: **Drakantos** — pixel art 2D, vista oblicua, paleta oscura me
 
 - Los sprites salen de **packs de arte con licencia libre** (itch.io, OpenGameArt, LPC), adaptados a una paleta común para que 112 criaturas de fuentes distintas parezcan del mismo juego. La unificación de paleta es el trabajo de verdad, no la búsqueda.
 - Las licencias de cada pack se registran en `docs/CREDITOS.md`. No se usa arte extraído de HOMM3.
-- Consecuencia técnica que condiciona la Fase 1: **el módulo de render se construye desde el principio pensando en sprites**, no en formas CSS. Sprites incrustados en base64 o en una carpeta `assets/` — se decidirá si el juego debe seguir siendo un archivo único.
+- Consecuencia técnica que condiciona la Fase 1: **el módulo de render se construye desde el principio pensando en sprites**, no en formas CSS.
+- Los sprites van **incrustados en base64** dentro de un archivo de datos, no en una carpeta `assets/`. Es la única forma de que el juego siga abriéndose con doble clic (decisión 6): `file://` bloquea la carga de archivos externos por `fetch`. Coste: el proyecto pesará más y los sprites no se pueden editar sin reconvertirlos.
 
 ## Estado técnico
 
