@@ -131,6 +131,8 @@ function estimateAttack(attacker,defender){
  lowTotal=Math.max(1,lowTotal+bonus);highTotal=Math.max(1,highTotal+bonus);
  let critHigh=(isHeroAtk&&S.heroCrit)?highTotal*2:highTotal;
  if(defender.id==="hero")critHigh=Math.min(critHigh,Math.max(1,Math.ceil(defender.maxHp*0.4))),highTotal=Math.min(highTotal,Math.max(1,Math.ceil(defender.maxHp*0.4))),lowTotal=Math.min(lowTotal,Math.max(1,Math.ceil(defender.maxHp*0.4)));
+ // Dos golpes: el tope por golpe contra el heroe ya esta aplicado arriba.
+ if(tieneHab(attacker,"dobleAtaque")){lowTotal*=2;highTotal*=2;critHigh*=2}
  let killsLow=0,killsHigh=0;
  if(defender.id!=="hero"){
    const perHp=T[defender.type].hp;
@@ -138,9 +140,11 @@ function estimateAttack(attacker,defender){
    const nHighRemain=Math.max(0,Math.ceil(Math.max(0,defender.hp-critHigh)/perHp));
    killsLow=Math.max(0,defender.n-nLowRemain);killsHigh=Math.max(0,defender.n-nHighRemain);
  }
- return{lowTotal,highTotal,critHigh,killsLow,killsHigh,hasCrit:isHeroAtk&&!!S.heroCrit,critChance:S.heroCrit||0};
+ return{lowTotal,highTotal,critHigh,killsLow,killsHigh,hasCrit:isHeroAtk&&!!S.heroCrit,critChance:S.heroCrit||0,
+        habs:habsDe(aInfo),sinRespuesta:!!tieneHab(attacker,"sinRespuesta")};
 }
-function performAttack(attacker,defender,isRetaliation){
+// esSegundoGolpe: marca el golpe extra de dobleAtaque, para que no encadene.
+function performAttack(attacker,defender,isRetaliation,esSegundoGolpe){
  if(!attacker||!defender||attacker.alive===false||defender.alive===false)return;
  const isHeroAtk=attacker.id==="hero",isHeroDef=defender.id==="hero";
  const aInfo=unitInfo(attacker),dInfo=unitInfo(defender);
@@ -175,6 +179,32 @@ function performAttack(attacker,defender,isRetaliation){
  S.fxDir[attacker.id]={dx:Math.sign(defender.x-attacker.x),dy:Math.sign(defender.y-attacker.y)};
  if(ranged&&usedShot)S.fxProj.push({x1:attacker.x,y1:attacker.y,x2:defender.x,y2:defender.y,color:isHeroAtk?(S.heroColor||"#e8bd55"):(S.enemy.includes(attacker)?"#d1495b":"#4f9dde")});
  log(`${aInfo.icon} ${isHeroAtk?S.heroName:aInfo.name} ataca a ${dInfo.icon} ${isHeroDef?S.heroName:dInfo.name}${crit?" (¡CRÍTICO!)":""}${ranged&&usedShot?" 🏹":""}.`);
+ let danoCausado=totalDamage;
+ if(tieneHab(attacker,"area")){
+   const salpica=Math.max(1,Math.round(totalDamage*0.5));
+   const bando=S.enemy.includes(defender)?S.enemy:allPlayer();
+   bando.filter(v=>v.alive!==false&&v.id!==defender.id&&v.id!==attacker.id&&d(v,defender)===1).forEach(v=>{
+     const vInfo=unitInfo(v);
+     const dmg=v.id==="hero"?Math.min(salpica,Math.max(1,Math.ceil(v.maxHp*0.4))):salpica;
+     applyDamage(v,dmg);danoCausado+=dmg;
+     if(!S.fxHurt.includes(v.id))S.fxHurt.push(v.id);
+     log(`💥 Salpicadura: ${dmg} a ${vInfo.icon} ${v.id==="hero"?S.heroName:vInfo.name}.`);
+     if(!v.alive)log(`💥 ${vInfo.icon} ${vInfo.name} destruida.`);
+   });
+ }
+ const drena=tieneHab(attacker,"drenaje");
+ if(drena&&attacker.id!=="hero"&&attacker.alive!==false){
+   // Como en HOMM3: la vida drenada rellena la pila y puede devolver tropas
+   // caidas, nunca por encima de su maximo.
+   const perHp=T[attacker.type].hp;
+   const cura=Math.min(Math.round(danoCausado*drena/100),Math.max(0,attacker.maxHp-attacker.hp));
+   if(cura>0){
+     attacker.hp+=cura;
+     const recuperadas=Math.max(0,Math.ceil(attacker.hp/perHp)-attacker.n);
+     attacker.n=Math.max(attacker.n,Math.ceil(attacker.hp/perHp));
+     log(`🩸 ${aInfo.name} drena ${cura} de vida${recuperadas>0?` y recupera ${recuperadas} tropa${recuperadas>1?"s":""}`:""}.`);
+   }
+ }
  if(isHeroAtk&&S.heroLifesteal){const heal=Math.round(totalDamage*S.heroLifesteal/100);if(heal>0){S.hero.hp=Math.min(S.hero.maxHp,S.hero.hp+heal);log(`🩸 El héroe drena ${heal} HP.`)}}
  if(!defender.alive){
    log(`💥 ${dInfo.icon} ${isHeroDef?S.heroName:dInfo.name} destruida.`);
@@ -187,14 +217,20 @@ function performAttack(attacker,defender,isRetaliation){
    log(`🗿 Contragolpe: ${refl} daño de espinas.`);
    if(!attacker.alive)log(`💥 ${aInfo.icon} unidad destruida por las espinas.`);
  }
- if(isHeroDef&&defender.hp<=0){defeat();return}
+ if(S.hero.hp<=0){defeat();return}
  if(S.enemy.length&&S.enemy.every(e=>!e.alive)){victory();return}
- if(!isRetaliation&&defender.alive!==false&&dist<=1&&attacker.alive!==false){
+ if(!isRetaliation&&defender.alive!==false&&dist<=1&&attacker.alive!==false&&!tieneHab(attacker,"sinRespuesta")){
    S.retaliated=S.retaliated||{};
    if(!S.retaliated[defender.id]){
      S.retaliated[defender.id]=true;
      performAttack(defender,attacker,true);
    }
+ }
+ // El golpe extra llega tras la respuesta, y S.retaliated impide que el
+ // defensor conteste dos veces.
+ if(!isRetaliation&&!esSegundoGolpe&&tieneHab(attacker,"dobleAtaque")&&S.phase==="combat"&&attacker.alive!==false&&defender.alive!==false){
+   log(`⚡ ${aInfo.name} golpea de nuevo.`);
+   performAttack(attacker,defender,false,true);
  }
 }
 function victory(){

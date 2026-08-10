@@ -9,6 +9,16 @@ function spriteHTML(id,marcador){
           :`<span class="sprite marcador">${marcador}</span>`;
 }
 
+// Iconos de habilidad de una ficha, con el nombre en el tooltip.
+function habsHTML(ficha){
+ return habsDe(ficha).map(k=>{
+   const h=HABILIDADES[k];
+   const valor=ficha.hab[k];
+   const detalle=valor===true?"":" "+valor+"%";
+   return `<span class="hab" title="${h.name}${detalle}: ${h.desc}">${h.icon}</span>`;
+ }).join("");
+}
+
 function pick3Heroes(){
  const pool=HEROES.map((h,i)=>i);
  const picks=[];for(let k=0;k<3&&pool.length;k++)picks.push(pool.splice(rand(pool.length),1)[0]);
@@ -79,7 +89,7 @@ function render(){
    const t=T[u.type];
    const atk=t.atk+(u.type==="unidad_prov_1"?S.buffs.soldierAtk:0)+(u.type==="unidad_prov_2"?S.buffs.archerAtk:0)+S.buffs.allAtk;
    const def=t.def+S.buffs.allDef;
-   return `<div class="armyrow"><span>${t.icon} ${t.name} ${t.rarity?`<span class="raritypill" style="--rc:${RARITY_COLORS[t.rarity]}">${t.rarity}</span>`:""}<div class="small">⚔️${atk} 🛡️${def} ❤️${t.hp}${t.ranged?" 🏹":""}</div></span><b>${u.n}</b></div>`;
+   return `<div class="armyrow"><span>${t.icon} ${t.name} ${t.rarity?`<span class="raritypill" style="--rc:${RARITY_COLORS[t.rarity]}">${t.rarity}</span>`:""}<div class="small">⚔️${atk} 🛡️${def} ❤️${t.hp}${t.ranged?" 🏹":""}${habsHTML(t)}</div></span><b>${u.n}</b></div>`;
  }).join("")||"<span class='lose'>Sin tropas</span>";
  document.getElementById("items").innerHTML=S.items.length?S.items.map(x=>"• "+x).join("<br>"):"Ninguno";
  renderBoard();renderActions();
@@ -138,7 +148,8 @@ function renderActions(){
      const est=estimateAttack(actor,tgt);
      const tInfo=unitInfo(tgt);
      const dmgTxt=est.critHigh>est.lowTotal?`${est.lowTotal}–${est.critHigh}`:`${est.lowTotal}`;
-     html+=`<div class="preview"><b>${tInfo.icon} ${tgt.id==="hero"?"":tInfo.name}</b><div class="small">Daño estimado: <b>${dmgTxt}</b>${est.hasCrit?` (crítico ${est.critChance}%)`:""}</div>${tgt.n?`<div class="small">Bajas estimadas: <b>${est.killsLow===est.killsHigh?est.killsLow:est.killsLow+"–"+est.killsHigh}</b> de ${tgt.n}</div>`:""}<div class="small">Vuelve a hacer clic sobre el objetivo para confirmar el ataque.</div></div>`;
+     const habTxt=[est.habs.includes("dobleAtaque")?"golpea dos veces":"",est.habs.includes("area")?"salpica a los de al lado":"",est.sinRespuesta?"no habrá contraataque":"",est.habs.includes("drenaje")?"drena vida":""].filter(Boolean).join(" · ");
+     html+=`<div class="preview"><b>${tInfo.icon} ${tgt.id==="hero"?"":tInfo.name} ${habsHTML(tInfo)}</b><div class="small">Daño estimado: <b>${dmgTxt}</b>${est.hasCrit?` (crítico ${est.critChance}%)`:""}</div>${habTxt?`<div class="small">Tu ataque: ${habTxt}.</div>`:""}${tgt.n?`<div class="small">Bajas estimadas: <b>${est.killsLow===est.killsHigh?est.killsLow:est.killsLow+"–"+est.killsHigh}</b> de ${tgt.n}</div>`:""}<div class="small">Vuelve a hacer clic sobre el objetivo para confirmar el ataque.</div></div>`;
    }else{S.pendingTarget=null;}
  }
  html+=`<div class="actions">`;

@@ -32,9 +32,9 @@ function renderShop(){
  const upgSection=S.shopUpgrades.length?S.shopUpgrades.map((slot,i)=>{
    const base=T[slot.type],upg=T[UNIT_UPGRADES[slot.type].to];
    const price=slot.price;
-   return `<button class="shop" onclick="buyUpgrade(${i})" ${slot.sold?"disabled":""}><b>${base.icon}➜${upg.icon} ${upg.name}</b><span>Mejora tus ${base.name} <span class="raritypill" style="--rc:${RARITY_COLORS[upg.rarity]}">${upg.rarity}</span></span><div class="price">🪙 ${slot.sold?"Vendido":price}</div></button>`;
+   return `<button class="shop" onclick="buyUpgrade(${i})" ${slot.sold?"disabled":""}><b>${base.icon}➜${upg.icon} ${upg.name} ${habsHTML(upg)}</b><span>Mejora tus ${base.name} <span class="raritypill" style="--rc:${RARITY_COLORS[upg.rarity]}">${upg.rarity}</span></span><div class="price">🪙 ${slot.sold?"Vendido":price}</div></button>`;
  }).join(""):`<p class="hint">No tienes tropas mejorables ahora mismo.</p>`;
- const recruitSection=S.shopRecruits.map((c,i)=>`<button class="shop" onclick="buyRecruit(${i})" ${c.sold?"disabled":""}><b>${c.name}</b><span>${c.desc}</span><div class="price">🪙 ${c.sold?"Vendido":c.price}</div></button>`).join("");
+ const recruitSection=S.shopRecruits.map((c,i)=>`<button class="shop" onclick="buyRecruit(${i})" ${c.sold?"disabled":""}><b>${c.name} ${c.tipo?habsHTML(T[c.tipo]):""}</b><span>${c.desc}</span><div class="price">🪙 ${c.sold?"Vendido":c.price}</div></button>`).join("");
  const artifactSection=S.shopArtifacts.map((c,i)=>`<button class="shop" onclick="buyArtifact(${i})" ${c.sold?"disabled":""}><b>${c.name}</b><span>${c.desc}</span><div class="price">🪙 ${c.sold?"Vendido":c.price}</div></button>`).join("");
  const b=document.getElementById("modalBox");
  b.className="modalbox wide";
