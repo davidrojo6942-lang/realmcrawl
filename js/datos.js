@@ -7,7 +7,7 @@
 // `contenido:false` marca las que todavia no tienen unidades escritas.
 const FACCIONES={
  prov:{name:"Compañía Libre",icon:"🏳️",color:"#9aa5b1",contenido:true},
- castillo:{name:"Castillo",icon:"🏰",color:"#e8bd55",contenido:false},
+ castillo:{name:"Castillo",icon:"🏰",color:"#e8bd55",contenido:true},
  necropolis:{name:"Necrópolis",icon:"💀",color:"#8a3b6b",contenido:false},
  fortaleza:{name:"Fortaleza",icon:"🪓",color:"#d98a3d",contenido:false},
  bastion:{name:"Bastión",icon:"🌲",color:"#6fae5a",contenido:false},
@@ -41,6 +41,25 @@ const UNIDADES=[
  {id:"unidad_prov_3_mej",faccion:"prov",nivel:3,mejorada:true,hp:17,atk:11,def:2,mv:6,rarity:"Épico",hab:{dobleAtaque:true,alGolpear:{efecto:"ralentiza",rondas:1,valor:2}}},
  {id:"unidad_prov_4_mej",faccion:"prov",nivel:4,mejorada:true,hp:38,atk:12,def:7,mv:4,rarity:"Épico",hab:{sinRespuesta:true}},
  {id:"unidad_prov_5_mej",faccion:"prov",nivel:5,mejorada:true,hp:16,atk:15,def:3,mv:3,ranged:true,rarity:"Legendario",hab:{area:true}},
+
+ // --- Castillo: el reino de Arn. Equilibrada y resistente (GDD) -------------
+ // Siete niveles con su version mejorada. Infanteria dura, tiradores,
+ // voladores y caballeria de carga.
+ {id:"unidad_castillo_1",faccion:"castillo",nivel:1,hp:11,atk:4,def:5,mv:3,rarity:"Común",precio:70,lote:8,mejora:"unidad_castillo_1_mej",precioMejora:110},
+ {id:"unidad_castillo_2",faccion:"castillo",nivel:2,hp:10,atk:6,def:3,mv:3,ranged:true,rarity:"Común",precio:110,lote:6,mejora:"unidad_castillo_2_mej",precioMejora:150},
+ {id:"unidad_castillo_3",faccion:"castillo",nivel:3,hp:25,atk:8,def:8,mv:6,rarity:"Poco Común",precio:190,lote:4,mejora:"unidad_castillo_3_mej",precioMejora:220,hab:{vuelo:true}},
+ {id:"unidad_castillo_4",faccion:"castillo",nivel:4,hp:35,atk:10,def:9,mv:4,rarity:"Poco Común",precio:250,lote:3,mejora:"unidad_castillo_4_mej",precioMejora:260},
+ {id:"unidad_castillo_5",faccion:"castillo",nivel:5,hp:30,atk:12,def:7,mv:4,ranged:true,rarity:"Raro",precio:320,lote:3,mejora:"unidad_castillo_5_mej",precioMejora:300},
+ {id:"unidad_castillo_6",faccion:"castillo",nivel:6,hp:100,atk:15,def:15,mv:7,rarity:"Épico",precio:520,lote:2,mejora:"unidad_castillo_6_mej",precioMejora:420,hab:{sinRespuesta:true}},
+ {id:"unidad_castillo_7",faccion:"castillo",nivel:7,hp:180,atk:20,def:20,mv:6,rarity:"Legendario",precio:900,lote:1,mejora:"unidad_castillo_7_mej",precioMejora:700,hab:{vuelo:true}},
+ {id:"unidad_castillo_1_mej",faccion:"castillo",nivel:1,mejorada:true,hp:13,atk:5,def:7,mv:4,rarity:"Poco Común"},
+ {id:"unidad_castillo_2_mej",faccion:"castillo",nivel:2,mejorada:true,hp:11,atk:7,def:4,mv:4,ranged:true,rarity:"Raro",hab:{dobleAtaque:true}},
+ {id:"unidad_castillo_3_mej",faccion:"castillo",nivel:3,mejorada:true,hp:30,atk:10,def:10,mv:7,rarity:"Raro",hab:{vuelo:true,sinRespuesta:true}},
+ {id:"unidad_castillo_4_mej",faccion:"castillo",nivel:4,mejorada:true,hp:42,atk:13,def:11,mv:5,rarity:"Épico",hab:{dobleAtaque:true}},
+ {id:"unidad_castillo_5_mej",faccion:"castillo",nivel:5,mejorada:true,hp:33,atk:14,def:8,mv:5,ranged:true,rarity:"Épico",hab:{alGolpear:{efecto:"debilita",rondas:2,valor:2}}},
+ {id:"unidad_castillo_6_mej",faccion:"castillo",nivel:6,mejorada:true,hp:110,atk:17,def:17,mv:9,rarity:"Legendario",hab:{sinRespuesta:true,dobleAtaque:true}},
+ {id:"unidad_castillo_7_mej",faccion:"castillo",nivel:7,mejorada:true,hp:210,atk:24,def:24,mv:9,rarity:"Ancestral",hab:{vuelo:true,area:true}},
+
  {id:"unidad_neutral_1",faccion:"neutral",nivel:1,hp:12,atk:4,def:1,mv:3,hab:{alGolpear:{efecto:"veneno",rondas:3,valor:8}}},
  {id:"unidad_neutral_2",faccion:"neutral",nivel:2,hp:35,atk:8,def:5,mv:2},
  {id:"unidad_neutral_3",faccion:"neutral",nivel:3,hp:15,atk:5,def:2,mv:3,hab:{drenaje:50,sinMoral:true}}
@@ -60,6 +79,21 @@ const NOMBRES={
  unidad_prov_3_mej:{name:"Lobos Alfa",icon:"🐺"},
  unidad_prov_4_mej:{name:"Caballeros Reales",icon:"🐎"},
  unidad_prov_5_mej:{name:"Archimagos",icon:"🔮"},
+ // Castillo: reino de Arn, con el Vado por frontera y la orden del Alba.
+ unidad_castillo_1:{name:"Piqueros del Vado",icon:"🔱"},
+ unidad_castillo_2:{name:"Ballesteros de Arn",icon:"🏹"},
+ unidad_castillo_3:{name:"Grifos de Arn",icon:"🦅"},
+ unidad_castillo_4:{name:"Espadas Juradas",icon:"⚔️"},
+ unidad_castillo_5:{name:"Monjes del Silencio",icon:"📿"},
+ unidad_castillo_6:{name:"Jinetes de Arn",icon:"🐎"},
+ unidad_castillo_7:{name:"Serafines",icon:"👼"},
+ unidad_castillo_1_mej:{name:"Alabarderos del Vado",icon:"🔱"},
+ unidad_castillo_2_mej:{name:"Saeteros de Arn",icon:"🎯"},
+ unidad_castillo_3_mej:{name:"Grifos de Tormenta",icon:"🦅"},
+ unidad_castillo_4_mej:{name:"Cruzados del Alba",icon:"🗡️"},
+ unidad_castillo_5_mej:{name:"Fanáticos del Alba",icon:"📿"},
+ unidad_castillo_6_mej:{name:"Campeones de Arn",icon:"🐎"},
+ unidad_castillo_7_mej:{name:"Serafines Ardientes",icon:"👼"},
  unidad_neutral_1:{name:"Goblins",icon:"👺"},
  unidad_neutral_2:{name:"Ogros",icon:"👹"},
  unidad_neutral_3:{name:"No muertos",icon:"💀"}
@@ -95,6 +129,10 @@ function buffMoral(v){S.buffs.moral=Math.max(-3,Math.min(3,S.buffs.moral+v))}
 function buffSuerte(v){S.buffs.suerte=Math.max(-3,Math.min(3,S.buffs.suerte+v))}
 
 const HEROES=[
+ // --- Castillo: las dos clases del GDD -------------------------------------
+ {faccion:"castillo",n:"Sir Aldemar",cls:"Caballero",startArmy:[["unidad_castillo_1",10],["unidad_castillo_2",6]],ic:"🏰",hp:88,atk:9,def:6,mv:4,pt:"Ejército: +2 ataque y +1 defensa.",color:"#e8bd55",quote:"Arn no cayó ayer. Tampoco caerá hoy.",apply:()=>{buffAllAtk(2);buffAllDef(1)}},
+ {faccion:"castillo",n:"Hermana Veyla",cls:"Clériga",startArmy:[["unidad_castillo_1",9],["unidad_castillo_2",6]],ic:"📿",hp:75,atk:6,def:5,mv:4,pt:"+1 moral y el héroe cura 8 HP tras cada victoria.",color:"#f0d98c",quote:"El Alba no llega para todos, pero llega.",apply:()=>{buffMoral(1);buffVitality(8)}},
+
  {faccion:"prov",n:"Aldric",cls:"Guerrero de Castillo",startArmy:[["unidad_prov_1",6],["unidad_prov_2",4]],ic:"⚔️",hp:84,atk:8,def:4,mv:4,pt:"Ejército: +2 ataque.",color:"#d1495b",quote:"El honor se defiende con el filo, no con palabras.",apply:()=>buffAllAtk(2)},
  {faccion:"prov",n:"Seraphiel",cls:"Paladín",startArmy:[["unidad_prov_1",7],["unidad_prov_2",5]],ic:"✝️",hp:79,atk:7,def:6,mv:4,pt:"Ejército: +2 defensa.",color:"#f0d98c",quote:"Donde caiga la luz, ahí estaré yo.",apply:()=>buffAllDef(2)},
  {faccion:"prov",n:"Mirena",cls:"Clériga de Guerra",startArmy:[["unidad_prov_1",7],["unidad_prov_2",5]],ic:"🕊️",hp:70,atk:6,def:4,mv:4,pt:"El grupo cura 6 HP del héroe tras cada victoria.",color:"#f0d98c",quote:"Ninguna herida es más fuerte que mi fe.",apply:()=>buffVitality(6)},

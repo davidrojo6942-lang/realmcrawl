@@ -46,6 +46,29 @@ function casillasAlcanzables(u){
 }
 function puedeIr(u,x,y){return casillasAlcanzables(u).has(key(x,y))}
 
+// Distancia real de camino desde una casilla a todas las demas, rodeando lo que
+// bloquea. Las unidades no cuentan como muro: se apartan con el tiempo, y si
+// contaran, un objetivo rodeado de tropas seria inalcanzable.
+//
+// Hace falta porque la distancia en linea recta miente con obstaculos de por
+// medio: rodear obliga a alejarse primero, y quien solo mire la linea recta se
+// queda plantado delante de la roca para siempre.
+function distanciasDesde(origen){
+ const dist=new Map([[key(origen.x,origen.y),0]]);
+ let frontera=[{x:origen.x,y:origen.y}];
+ let paso=0;
+ while(frontera.length&&paso++<W*H){
+   const siguiente=[];
+   for(const c of frontera)for(const v of vecinos(c.x,c.y)){
+     const k=key(v.x,v.y);
+     if(dist.has(k)||bloqueado(v.x,v.y))continue;
+     dist.set(k,paso);siguiente.push(v);
+   }
+   frontera=siguiente;
+ }
+ return dist;
+}
+
 function obstaculoAlto(x,y){return (S.obstaculos||[]).some(o=>o.x===x&&o.y===y&&o.alto)}
 
 // Linea de tiro entre dos casillas: solo la cortan los obstaculos altos, no las

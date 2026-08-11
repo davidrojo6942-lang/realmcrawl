@@ -686,6 +686,64 @@ function conAsedio() {
   comprobar('faccion: el panel del heroe la muestra',
     panel.includes(api.FACCIONES[api.S.faccion].name), '');
 }
+// 49) Cada faccion con contenido esta completa y bien formada.
+{
+  const api = cargar();
+  for (const faccion of api.faccionesJugables()) {
+    const suyas = api.UNIDADES.filter(u => u.faccion === faccion);
+    const base = suyas.filter(u => !u.mejorada);
+    const sinNombre = suyas.filter(u => !api.T[u.id].name);
+    const mejoraFuera = suyas.filter(u => u.mejora && api.T[u.mejora].faccion !== faccion);
+    const idMalo = suyas.filter(u => !u.id.startsWith('unidad_' + faccion + '_'));
+    comprobar(faccion + ': todas las unidades tienen nombre visible', sinNombre.length === 0,
+      sinNombre.map(u => u.id).join(',') || suyas.length + ' unidades');
+    comprobar(faccion + ': ninguna mejora salta a otra faccion', mejoraFuera.length === 0,
+      mejoraFuera.map(u => u.id).join(',') || 'arbol coherente');
+    comprobar(faccion + ': los ids siguen el esquema de la faccion', idMalo.length === 0,
+      idMalo.map(u => u.id).join(',') || 'ids correctos');
+    comprobar(faccion + ': cada unidad base tiene su version mejorada',
+      base.every(u => u.mejora && api.T[u.mejora]), base.length + ' unidades base');
+  }
+}
+// 50) Castillo tiene los siete niveles del GDD y sus dos clases.
+{
+  const api = cargar();
+  const base = api.UNIDADES.filter(u => u.faccion === 'castillo' && !u.mejorada);
+  const niveles = base.map(u => u.nivel).sort((a, b) => a - b);
+  comprobar('castillo: siete niveles, del 1 al 7',
+    niveles.join(',') === '1,2,3,4,5,6,7', 'niveles ' + niveles.join(','));
+  comprobar('castillo: catorce unidades en total',
+    api.UNIDADES.filter(u => u.faccion === 'castillo').length === 14,
+    api.UNIDADES.filter(u => u.faccion === 'castillo').length + ' unidades');
+  const clases = api.HEROES.filter(h => h.faccion === 'castillo');
+  comprobar('castillo: dos clases de heroe', clases.length === 2,
+    clases.map(h => h.cls).join(' y '));
+  comprobar('castillo: sus heroes empiezan con tropas de Castillo',
+    clases.every(h => h.startArmy.every(([tipo]) => api.T[tipo].faccion === 'castillo')), '');
+  comprobar('castillo: el vuelo ya tiene quien lo lleve',
+    api.UNIDADES.some(u => u.faccion === 'castillo' && u.hab && u.hab.vuelo), '');
+}
+// 51) La IA rodea un obstaculo en vez de quedarse plantada delante.
+// Regresion: con distancia en linea recta se quedaba quieta para siempre y el
+// combate acababa en tablas tras 300 rondas.
+{
+  const api = escenario('unidad_prov_1', 'unidad_neutral_2');
+  const e = api.S.enemy[0];
+  api.S.enemy = [e];
+  const presa = api.S.units[0];
+  presa.x = 2; presa.y = 0;
+  api.S.hero.x = 0; api.S.hero.y = 6;
+  e.x = 4; e.y = 0;
+  // Muro que separa a los dos: la linea recta pasa por el, el camino no.
+  api.S.obstaculos = [{ x: 3, y: 0, icon: '🪨', name: 'Roca', alto: true },
+                      { x: 3, y: 1, icon: '🪵', name: 'Tronco', alto: false },
+                      { x: 4, y: 1, icon: '🌲', name: 'Arbol', alto: true }];
+  const antes = { x: e.x, y: e.y };
+  api.aiAct(e);
+  comprobar('IA: rodea el obstaculo en vez de quedarse plantada',
+    e.x !== antes.x || e.y !== antes.y,
+    'de ' + antes.x + ',' + antes.y + ' a ' + e.x + ',' + e.y);
+}
 
 // ------------------------------------------------------------------ informe
 

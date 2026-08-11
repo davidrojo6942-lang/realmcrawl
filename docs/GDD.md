@@ -84,6 +84,8 @@ Las 112 unidades dejan de ser un menú y pasan a ser **ocho juegos dentro del ju
 
 Cada facción son 7 niveles de criatura, cada uno con su versión mejorada, más 2 clases de héroe.
 
+**Criterio de nombres (decidido al escribir Castillo):** nombre genérico que dice el rol + apellido del mundo. Castillo es el **reino de Arn**, con *el Vado* por frontera y la orden *del Alba* por brazo religioso: Piqueros del Vado, Ballesteros de Arn, Cruzados del Alba. Cada facción que entre trae su propia toponimia con el mismo patrón.
+
 > Los nombres de esta tabla son los de HOMM3 y sirven **solo de referencia**: identifican el rol y la identidad que buscamos. Los nombres definitivos se inventan facción a facción en la Fase 3 (decisión 7). Las criaturas citadas indican el arquetipo del nivel 7, 6 y 5, no el nombre final.
 
 | Facción | Clases de héroe | Identidad de juego |

@@ -24,7 +24,7 @@ const NOMBRES_API = [
   'T','HEROES','W','H','d','unitAt','unitInfo','unitMove','currentActor',
   'isPlayerActor','cell','waitAction','defendAction','choose','selectHero',
   'HECHIZOS','hechizosDisponibles','puedeLanzar','elegirHechizo',
-  'casillasAlcanzables','lineaDeTiro','pos','hayObstaculo',
+  'casillasAlcanzables','lineaDeTiro','pos','key','hayObstaculo','distanciasDesde',
   'murosEnPie','torresEnPie','hayAsedio',
   'buyUpgrade','buyRecruit','buyArtifact','rerollShop','leaveShop'
 ];
@@ -58,9 +58,17 @@ function objetivoAtacable(api, actor) {
   return mejor;
 }
 
-function distanciaAlEnemigoMasCercano(api, casilla, enemigos) {
+// Distancia de camino al enemigo mas cercano: con obstaculos, la linea recta
+// engana y deja a las tropas plantadas delante de una roca.
+function distanciaAlEnemigoMasCercano(api, casilla, enemigos, mapas) {
   let min = Infinity;
-  for (const e of enemigos) min = Math.min(min, api.d(casilla, e));
+  for (let i = 0; i < enemigos.length; i++) {
+    const mapa = mapas ? mapas[i] : null;
+    const dist = mapa
+      ? (mapa.has(api.key(casilla.x, casilla.y)) ? mapa.get(api.key(casilla.x, casilla.y)) : Infinity)
+      : api.d(casilla, enemigos[i]);
+    min = Math.min(min, dist);
+  }
   return min;
 }
 
@@ -70,12 +78,13 @@ function distanciaAlEnemigoMasCercano(api, casilla, enemigos) {
 function mejorCasilla(api, actor, direccion) {
   const enemigos = enemigosVivos(api);
   if (!enemigos.length) return null;
-  const actual = distanciaAlEnemigoMasCercano(api, actor, enemigos);
+  const mapas = enemigos.map(e => api.distanciasDesde(e));
+  const actual = distanciaAlEnemigoMasCercano(api, actor, enemigos, mapas);
   let mejor = null;
   let mejorDist = actual;
   for (const k of api.casillasAlcanzables(actor)) {
     const c = api.pos(k);
-    const dist = distanciaAlEnemigoMasCercano(api, c, enemigos);
+    const dist = distanciaAlEnemigoMasCercano(api, c, enemigos, mapas);
     if (direccion < 0 ? dist < mejorDist : dist > mejorDist) { mejorDist = dist; mejor = c; }
   }
   return mejor;
@@ -200,6 +209,20 @@ function comprobarInvariantes(api) {
 
 // -------------------------------------------------------------------- partida
 
+// Foto del tablero para depurar: quien esta donde y que le corta el paso.
+function fotoDelTablero(api) {
+  const S = api.S;
+  const lineas = [];
+  const dibuja = (u) => u.id + '@' + u.x + ',' + u.y + ' hp' + u.hp +
+    (u.n ? ' n' + u.n : '') + ' mv' + api.unitMove(u) +
+    ' alcanza:' + api.casillasAlcanzables(u).size;
+  lineas.push('jugador: ' + [S.hero, ...S.units.filter(u => u.alive)].map(dibuja).join(' | '));
+  lineas.push('enemigo: ' + S.enemy.filter(e => e.alive).map(dibuja).join(' | '));
+  lineas.push('obstaculos: ' + (S.obstaculos || []).map(o => o.icon + '(' + o.x + ',' + o.y + ')').join(' '));
+  lineas.push('tiros restantes: ' + JSON.stringify(S.shots || {}));
+  return lineas;
+}
+
 function jugarPartida(codigo, indiceHeroe, semilla) {
   const aleatorio = generadorAleatorio(semilla);
   const api = cargarJuego(codigo, aleatorio);
@@ -262,7 +285,12 @@ function jugarPartida(codigo, indiceHeroe, semilla) {
     informe.registro = (api.S.log || []).slice(0, 60);
   } catch (e) {
     informe.error = e;
-    try { informe.resultado = api.S.phase; } catch (_) { informe.resultado = 'desconocida'; }
+    // El registro y la foto del tablero son justo lo que hace falta al fallar.
+    try {
+      informe.resultado = api.S.phase;
+      informe.registro = (api.S.log || []).slice(0, 60);
+      informe.tablero = fotoDelTablero(api);
+    } catch (_) { informe.resultado = 'desconocida'; }
   }
 
   return informe;
@@ -325,6 +353,10 @@ function main() {
     const i0 = informes[0];
     console.log('\nREGISTRO de la primera partida (' + i0.nombre + ', semilla ' + i0.semilla +
                 ', ' + i0.resultado + ', combates ' + i0.combates + ')');
+    if (i0.tablero) {
+      console.log('  TABLERO al terminar:');
+      for (const l of i0.tablero) console.log('    ' + l);
+    }
     console.log((i0.registro || []).map(l => '  ' + l).join('\n'));
     console.log('');
   }
@@ -383,7 +415,10 @@ function main() {
       console.log('');
       console.log('  ' + mensaje);
       console.log('    ' + casos.length + ' partidas. Repetir la primera:');
-      console.log('    node tests/sim.js --heroe=' + casos[0].heroe + ' --partidas=1 --semilla=' + casos[0].semilla);
+      // La semilla efectiva incluye el indice del heroe; al repetir hay que dar
+      // la base, o el comando sugerido juega otra partida distinta.
+      const base = casos[0].semilla - casos[0].heroe * 1000;
+      console.log('    node tests/sim.js --heroe=' + casos[0].heroe + ' --partidas=1 --semilla=' + base);
       if (casos[0].error.stack) {
         const linea = casos[0].error.stack.split('\n').find(l => l.includes('juego.js'));
         if (linea) console.log('    en el juego:' + linea.trim().replace(/^at\s*/, ' '));

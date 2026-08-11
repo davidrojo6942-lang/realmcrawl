@@ -30,14 +30,18 @@ function aiAct(e){
  const alAlcance=objetivoAlAlcance(e,objetivos);
  if(alAlcance){performAttack(e,alAlcance);return}
 
- // Nadie a tiro: acercarse al mas cercano usando todo el movimiento.
+ // Nadie a tiro: acercarse al mas cercano usando todo el movimiento. La
+ // distancia es de camino, no en linea recta: con obstaculos de por medio,
+ // acercarse puede exigir alejarse primero.
  let presa=objetivos[0],mejorDist=d(e,presa);
  for(const t of objetivos){const dist=d(e,t);if(dist<mejorDist){mejorDist=dist;presa=t}}
 
- let destino=null,distDestino=mejorDist;
+ const mapa=distanciasDesde(presa);
+ const distDe=(c)=>mapa.has(key(c.x,c.y))?mapa.get(key(c.x,c.y)):Infinity;
+ let destino=null,distDestino=distDe(e);
  for(const k of casillasAlcanzables(e)){
    const c=pos(k);
-   const dist=d(c,presa);
+   const dist=distDe(c);
    if(dist<distDestino){distDestino=dist;destino=c}
  }
  if(destino){e.x=destino.x;e.y=destino.y;return}
