@@ -26,7 +26,8 @@ const NOMBRES_API = [
   'renderBoard','montarAsedio','murosEnPie','torresEnPie','muroEn',
   'dispararCatapulta','dispararTorres','hayAsedio','danarMuro',
   'FACCIONES','UNIDADES','HEROES','faccionesJugables','ofertasDeRecluta',
-  'unidadesReclutables','generateShopOffers','renderHeroSelection','showHeroSelection'
+  'unidadesReclutables','generateShopOffers','renderHeroSelection','showHeroSelection',
+  'reanimarCaidos','addUnit'
 ];
 
 // Cada prueba estrena juego: el estado global se ensucia entre unas y otras.
@@ -743,6 +744,67 @@ function conAsedio() {
   comprobar('IA: rodea el obstaculo en vez de quedarse plantada',
     e.x !== antes.x || e.y !== antes.y,
     'de ' + antes.x + ',' + antes.y + ' a ' + e.x + ',' + e.y);
+}
+// --- Necropolis y la reanimacion -------------------------------------------
+
+// 52) Los muertos no sienten moral: toda Necropolis lleva sinMoral.
+{
+  const api = cargar();
+  const suyas = api.UNIDADES.filter(u => u.faccion === 'necropolis');
+  const sinLa = suyas.filter(u => !u.hab || !u.hab.sinMoral);
+  comprobar('necropolis: todas sus unidades son inmunes a la moral',
+    suyas.length === 14 && sinLa.length === 0,
+    sinLa.map(u => u.id).join(',') || suyas.length + ' unidades');
+}
+// 53) La reanimacion levanta tropas tras una victoria.
+{
+  const api = cargar();
+  // El porcentaje sale del heroe, no de un numero escrito aqui: asi ajustar el
+  // balance no rompe la prueba.
+  const nigromante = api.HEROES.findIndex(h => h.faccion === 'necropolis' && h.reanima > 0);
+  api.selectHero(nigromante);
+  const S = api.S;
+  const pct = api.HEROES[nigromante].reanima;
+  const tipo = api.FACCIONES.necropolis.unidadReanimada;
+  const antes = S.units.filter(u => u.type === tipo).reduce((n, u) => n + u.n, 0);
+  S.tropasEnemigas = 20;
+  S.enemy = [];
+  api.reanimarCaidos();
+  const despues = S.units.filter(u => u.type === tipo).reduce((n, u) => n + u.n, 0);
+  const esperadas = Math.floor(20 * pct / 100);
+  comprobar('reanimacion: los caidos del enemigo se levantan de tu lado',
+    despues === antes + esperadas,
+    antes + ' -> ' + despues + ' (' + pct + '% de 20 = ' + esperadas + ')');
+}
+// 54) Nunca se reanima mas de lo que cayo, ni sin bajas.
+{
+  const api = cargar();
+  const nigromante = api.HEROES.findIndex(h => h.faccion === 'necropolis' && h.reanima >= 25);
+  api.selectHero(nigromante);
+  const S = api.S;
+  const tipo = api.FACCIONES.necropolis.unidadReanimada;
+  const cuenta = () => S.units.filter(u => u.type === tipo).reduce((n, u) => n + u.n, 0);
+  S.tropasEnemigas = 0;
+  const antes = cuenta();
+  api.reanimarCaidos();
+  comprobar('reanimacion: sin bajas enemigas no se levanta nadie', cuenta() === antes,
+    'siguen ' + cuenta());
+  S.tropasEnemigas = 3;
+  api.reanimarCaidos();
+  comprobar('reanimacion: nunca levanta mas tropas de las que cayeron',
+    cuenta() - antes <= 3, 'levantadas ' + (cuenta() - antes) + ' de 3 bajas');
+}
+// 55) Quien no tiene la mecanica no reanima nada.
+{
+  const api = cargar();
+  const caballero = api.HEROES.findIndex(h => h.faccion === 'castillo');
+  api.selectHero(caballero);
+  const S = api.S;
+  S.tropasEnemigas = 40;
+  const antes = S.units.reduce((n, u) => n + u.n, 0);
+  api.reanimarCaidos();
+  comprobar('reanimacion: una faccion sin la mecanica no gana tropas',
+    S.units.reduce((n, u) => n + u.n, 0) === antes, 'ejercito intacto');
 }
 
 // ------------------------------------------------------------------ informe

@@ -61,6 +61,7 @@ function selectHero(i){
  // La clase fija la faccion de toda la run: a partir de aqui solo se recluta
  // y se mejora dentro de ella.
  S.faccion=h.faccion;
+ S.reanima=h.reanima||0;
  S.units=[];
  (h.startArmy||[]).forEach(([type,n])=>S.units.push(makeUnit(type,n,1,4)));
  document.getElementById("modalBox").className="modalbox";

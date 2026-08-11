@@ -21,6 +21,9 @@ function startCombat(){
  S.manaMax=manaMaximo();S.mana=S.manaMax;S.hechizoPendiente=null;
  [S.hero,...S.units,...S.enemy].forEach(limpiarEfectos);
  [...S.units.filter(u=>u.alive),...S.enemy].forEach(u=>{if(T[u.type]&&T[u.type].ranged)S.shots[u.id]=8;});
+ // Cuantas tropas trae el enemigo: al ganar, las caidas son la materia prima
+ // de la reanimacion.
+ S.tropasEnemigas=S.enemy.reduce((n,e)=>n+e.n,0);
  log(`⚔️ Combate ${S.stage}: ${S.enemy.map(e=>e.n+" "+T[e.type].name).join(" y ")}.`);
  resetFx();startRound();processTurns();render();
 }
@@ -319,6 +322,22 @@ function performAttack(attacker,defender,isRetaliation,esSegundoGolpe){
    performAttack(attacker,defender,false,true);
  }
 }
+// Parte de las tropas enemigas caidas se levanta de tu lado. El porcentaje es
+// un dato del heroe (`reanima`) y la unidad que se levanta, uno de la faccion:
+// asi cualquier facción o artefacto futuro puede conceder reanimacion sin que
+// el combate sepa nada de Necropolis.
+function reanimarCaidos(){
+ const pct=S.reanima||0;
+ if(pct<=0)return;
+ const faccion=FACCIONES[S.faccion];
+ const tipo=faccion&&faccion.unidadReanimada;
+ if(!tipo||!T[tipo])return;
+ const caidas=S.tropasEnemigas||0;
+ const cuantas=Math.floor(caidas*pct/100);
+ if(cuantas<=0)return;
+ addUnit(tipo,cuantas);
+ log(`💀 Se levantan ${cuantas} ${T[tipo].name} de entre los caídos.`);
+}
 function victory(){
  S.phase="reward";
  let goldGain=70+S.stage*15,xpGain=12;
@@ -327,6 +346,7 @@ function victory(){
  S.gold+=goldGain;S.xp+=xpGain;S.score+=100;
  if(S.buffs.heal){S.hero.hp=Math.min(S.hero.maxHp,S.hero.hp+S.buffs.heal);log(`💚 El héroe recupera ${S.buffs.heal} HP.`)}
  log(`🏆 Victoria. Obtienes ${goldGain} oro y ${xpGain} XP.`);
+ reanimarCaidos();
  if(checkLevel())return;
  abrirTienda();
 }

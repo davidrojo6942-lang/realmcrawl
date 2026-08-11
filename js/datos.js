@@ -8,7 +8,9 @@
 const FACCIONES={
  prov:{name:"Compañía Libre",icon:"🏳️",color:"#9aa5b1",contenido:true},
  castillo:{name:"Castillo",icon:"🏰",color:"#e8bd55",contenido:true},
- necropolis:{name:"Necrópolis",icon:"💀",color:"#8a3b6b",contenido:false},
+ // unidadReanimada: en que se levantan los caidos del enemigo. Es dato de la
+ // faccion, no una constante escondida en el combate.
+ necropolis:{name:"Necrópolis",icon:"💀",color:"#8a3b6b",contenido:true,unidadReanimada:"unidad_necropolis_1"},
  fortaleza:{name:"Fortaleza",icon:"🪓",color:"#d98a3d",contenido:false},
  bastion:{name:"Bastión",icon:"🌲",color:"#6fae5a",contenido:false},
  torre:{name:"Torre",icon:"🔮",color:"#9b6fd1",contenido:false},
@@ -60,6 +62,25 @@ const UNIDADES=[
  {id:"unidad_castillo_6_mej",faccion:"castillo",nivel:6,mejorada:true,hp:110,atk:17,def:17,mv:9,rarity:"Legendario",hab:{sinRespuesta:true,dobleAtaque:true}},
  {id:"unidad_castillo_7_mej",faccion:"castillo",nivel:7,mejorada:true,hp:210,atk:24,def:24,mv:9,rarity:"Ancestral",hab:{vuelo:true,area:true}},
 
+
+ // --- Necropolis: el Osario de Vhal. Repone sus bajas con las del enemigo ---
+ // Todas llevan sinMoral: los muertos ni se animan ni se acobardan. Pierden
+ // los turnos extra por moral, que es lo que paga la reanimacion.
+ {id:"unidad_necropolis_1",faccion:"necropolis",nivel:1,hp:9,atk:4,def:4,mv:3,rarity:"Común",precio:60,lote:10,mejora:"unidad_necropolis_1_mej",precioMejora:100,hab:{sinMoral:true}},
+ {id:"unidad_necropolis_2",faccion:"necropolis",nivel:2,hp:20,atk:6,def:5,mv:3,rarity:"Común",precio:100,lote:6,mejora:"unidad_necropolis_2_mej",precioMejora:140,hab:{sinMoral:true}},
+ {id:"unidad_necropolis_3",faccion:"necropolis",nivel:3,hp:19,atk:7,def:7,mv:5,rarity:"Poco Común",precio:170,lote:4,mejora:"unidad_necropolis_3_mej",precioMejora:200,hab:{sinMoral:true,vuelo:true}},
+ {id:"unidad_necropolis_4",faccion:"necropolis",nivel:4,hp:32,atk:11,def:9,mv:6,rarity:"Poco Común",precio:270,lote:3,mejora:"unidad_necropolis_4_mej",precioMejora:280,hab:{sinMoral:true,drenaje:50}},
+ {id:"unidad_necropolis_5",faccion:"necropolis",nivel:5,hp:28,atk:13,def:10,mv:4,ranged:true,rarity:"Raro",precio:240,lote:4,mejora:"unidad_necropolis_5_mej",precioMejora:320,hab:{sinMoral:true,area:true}},
+ {id:"unidad_necropolis_6",faccion:"necropolis",nivel:6,hp:95,atk:16,def:16,mv:7,rarity:"Épico",precio:540,lote:2,mejora:"unidad_necropolis_6_mej",precioMejora:440,hab:{sinMoral:true,sinRespuesta:true}},
+ {id:"unidad_necropolis_7",faccion:"necropolis",nivel:7,hp:150,atk:19,def:17,mv:7,rarity:"Legendario",precio:820,lote:1,mejora:"unidad_necropolis_7_mej",precioMejora:650,hab:{sinMoral:true,vuelo:true}},
+ {id:"unidad_necropolis_1_mej",faccion:"necropolis",nivel:1,mejorada:true,hp:11,atk:5,def:5,mv:4,rarity:"Poco Común",hab:{sinMoral:true}},
+ {id:"unidad_necropolis_2_mej",faccion:"necropolis",nivel:2,mejorada:true,hp:22,atk:6,def:6,mv:3,rarity:"Raro",hab:{sinMoral:true,alGolpear:{efecto:"veneno",rondas:2,valor:5}}},
+ {id:"unidad_necropolis_3_mej",faccion:"necropolis",nivel:3,mejorada:true,hp:22,atk:9,def:8,mv:7,rarity:"Raro",hab:{sinMoral:true,vuelo:true,alGolpear:{efecto:"debilita",rondas:2,valor:2}}},
+ {id:"unidad_necropolis_4_mej",faccion:"necropolis",nivel:4,mejorada:true,hp:40,atk:13,def:11,mv:7,rarity:"Épico",hab:{sinMoral:true,drenaje:100}},
+ {id:"unidad_necropolis_5_mej",faccion:"necropolis",nivel:5,mejorada:true,hp:32,atk:15,def:11,mv:5,ranged:true,rarity:"Épico",hab:{sinMoral:true,area:true}},
+ {id:"unidad_necropolis_6_mej",faccion:"necropolis",nivel:6,mejorada:true,hp:105,atk:18,def:18,mv:9,rarity:"Legendario",hab:{sinMoral:true,sinRespuesta:true,alGolpear:{efecto:"debilita",rondas:2,valor:3}}},
+ {id:"unidad_necropolis_7_mej",faccion:"necropolis",nivel:7,mejorada:true,hp:170,atk:22,def:19,mv:9,rarity:"Ancestral",hab:{sinMoral:true,vuelo:true,area:true}},
+
  {id:"unidad_neutral_1",faccion:"neutral",nivel:1,hp:12,atk:4,def:1,mv:3,hab:{alGolpear:{efecto:"veneno",rondas:3,valor:8}}},
  {id:"unidad_neutral_2",faccion:"neutral",nivel:2,hp:35,atk:8,def:5,mv:2},
  {id:"unidad_neutral_3",faccion:"neutral",nivel:3,hp:15,atk:5,def:2,mv:3,hab:{drenaje:50,sinMoral:true}}
@@ -94,6 +115,21 @@ const NOMBRES={
  unidad_castillo_5_mej:{name:"Fanáticos del Alba",icon:"📿"},
  unidad_castillo_6_mej:{name:"Campeones de Arn",icon:"🐎"},
  unidad_castillo_7_mej:{name:"Serafines Ardientes",icon:"👼"},
+ // Necropolis: el Osario de Vhal, con el Sudario y la Ceniza.
+ unidad_necropolis_1:{name:"Huesos de Vhal",icon:"🦴"},
+ unidad_necropolis_2:{name:"Cadáveres del Sudario",icon:"🧟"},
+ unidad_necropolis_3:{name:"Sombras del Sudario",icon:"👻"},
+ unidad_necropolis_4:{name:"Vampiros de Vhal",icon:"🧛"},
+ unidad_necropolis_5:{name:"Liches de la Ceniza",icon:"☠️"},
+ unidad_necropolis_6:{name:"Jinetes de la Ceniza",icon:"🐴"},
+ unidad_necropolis_7:{name:"Dragón de Osario",icon:"🐉"},
+ unidad_necropolis_1_mej:{name:"Huesos Armados",icon:"🦴"},
+ unidad_necropolis_2_mej:{name:"Podridos del Sudario",icon:"🧟"},
+ unidad_necropolis_3_mej:{name:"Almas en Pena",icon:"👻"},
+ unidad_necropolis_4_mej:{name:"Señores de Vhal",icon:"🧛"},
+ unidad_necropolis_5_mej:{name:"Archiliches de la Ceniza",icon:"☠️"},
+ unidad_necropolis_6_mej:{name:"Verdugos de la Ceniza",icon:"🐴"},
+ unidad_necropolis_7_mej:{name:"Dragón de Sudario",icon:"🐉"},
  unidad_neutral_1:{name:"Goblins",icon:"👺"},
  unidad_neutral_2:{name:"Ogros",icon:"👹"},
  unidad_neutral_3:{name:"No muertos",icon:"💀"}
@@ -132,6 +168,10 @@ const HEROES=[
  // --- Castillo: las dos clases del GDD -------------------------------------
  {faccion:"castillo",n:"Sir Aldemar",cls:"Caballero",startArmy:[["unidad_castillo_1",10],["unidad_castillo_2",6]],ic:"🏰",hp:88,atk:9,def:6,mv:4,pt:"Ejército: +2 ataque y +1 defensa.",color:"#e8bd55",quote:"Arn no cayó ayer. Tampoco caerá hoy.",apply:()=>{buffAllAtk(2);buffAllDef(1)}},
  {faccion:"castillo",n:"Hermana Veyla",cls:"Clériga",startArmy:[["unidad_castillo_1",9],["unidad_castillo_2",6]],ic:"📿",hp:75,atk:6,def:5,mv:4,pt:"+1 moral y el héroe cura 8 HP tras cada victoria.",color:"#f0d98c",quote:"El Alba no llega para todos, pero llega.",apply:()=>{buffMoral(1);buffVitality(8)}},
+
+ // --- Necropolis: reanima parte de las bajas del enemigo tras cada victoria --
+ {faccion:"necropolis",n:"Lord Karv",cls:"Caballero de la Muerte",startArmy:[["unidad_necropolis_1",20],["unidad_necropolis_2",8]],ic:"🐴",hp:84,atk:9,def:6,mv:4,reanima:15,pt:"Reanima el 15% de las bajas enemigas y el ejército gana +1 ataque.",color:"#8a3b6b",quote:"Los míos no descansan. Yo tampoco.",apply:()=>buffAllAtk(1)},
+ {faccion:"necropolis",n:"Nerath",cls:"Nigromante",startArmy:[["unidad_necropolis_1",18],["unidad_necropolis_2",7]],ic:"💀",hp:66,atk:7,def:4,mv:4,reanima:30,pt:"Reanima el 30% de las bajas enemigas.",color:"#8a3b6b",quote:"Cada batalla me deja más ejército del que traía.",apply:null},
 
  {faccion:"prov",n:"Aldric",cls:"Guerrero de Castillo",startArmy:[["unidad_prov_1",6],["unidad_prov_2",4]],ic:"⚔️",hp:84,atk:8,def:4,mv:4,pt:"Ejército: +2 ataque.",color:"#d1495b",quote:"El honor se defiende con el filo, no con palabras.",apply:()=>buffAllAtk(2)},
  {faccion:"prov",n:"Seraphiel",cls:"Paladín",startArmy:[["unidad_prov_1",7],["unidad_prov_2",5]],ic:"✝️",hp:79,atk:7,def:6,mv:4,pt:"Ejército: +2 defensa.",color:"#f0d98c",quote:"Donde caiga la luz, ahí estaré yo.",apply:()=>buffAllDef(2)},

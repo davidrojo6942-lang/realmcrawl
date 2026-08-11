@@ -47,7 +47,7 @@
 
 - [x] Sistema de facción: `FACCIONES` en `js/datos.js` con las ocho declaradas, `S.faccion` fijada por la clase del héroe, y la tienda generando ofertas solo de esa facción (`ofertasDeRecluta`). Las unidades ganan `precio` y `lote`
 - [x] **Castillo** — 14 unidades (reino de Arn), 2 clases (Caballero, Clériga). La Compañía Libre provisional se conserva como segunda facción jugable hasta que entren Necrópolis y Fortaleza
-- [ ] **Necrópolis** — 14 unidades, 2 clases (Caballero de la Muerte, Nigromante) + reanimación
+- [x] **Necrópolis** — 14 unidades (Osario de Vhal), 2 clases (Caballero de la Muerte, Nigromante) + reanimación (`reanima` en el héroe, `unidadReanimada` en la facción). Pendiente de balance: ver `IDEAS.md`
 - [ ] **Fortaleza** — 14 unidades, 2 clases (Bárbaro, Chamán)
 - [ ] Balance con datos: el simulador mide la tasa de victoria de las 3 facciones y se ajustan
 - [ ] **Bastión**, **Torre**, **Mazmorra**, **Inferno**, **Ciudadela** — una por sesión
