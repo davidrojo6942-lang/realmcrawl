@@ -806,6 +806,54 @@ function conAsedio() {
   comprobar('reanimacion: una faccion sin la mecanica no gana tropas',
     S.units.reduce((n, u) => n + u.n, 0) === antes, 'ejercito intacto');
 }
+// 56) La moral propia de una unidad se suma a la del heroe, sin pasarse de 3.
+{
+  const api = cargar();
+  const conMoral = api.UNIDADES.find(u => u.moral > 0);
+  comprobar('moral: alguna unidad lleva moral propia', !!conMoral,
+    conMoral ? conMoral.id + ' con +' + conMoral.moral : 'ninguna');
+  if (conMoral) {
+    const api2 = escenario(conMoral.id, 'unidad_neutral_2');
+    const u = api2.S.units[0];
+    api2.S.buffs.moral = 0;
+    const sola = api2.moralDe(u);
+    api2.S.buffs.moral = 1;
+    const sumada = api2.moralDe(u);
+    api2.S.buffs.moral = 3;
+    const tope = api2.moralDe(u);
+    comprobar('moral: la propia de la unidad cuenta sin heroe que la de',
+      sola === conMoral.moral, 'moral ' + sola);
+    comprobar('moral: se suma a la del heroe', sumada === conMoral.moral + 1,
+      'moral ' + sumada);
+    comprobar('moral: la suma sigue sin pasar de 3', tope === 3, 'moral ' + tope);
+  }
+}
+// 57) Las tres facciones del GDD estan completas y son distintas entre si.
+{
+  const api = cargar();
+  const esperadas = ['castillo', 'necropolis', 'fortaleza'];
+  const jugables = api.faccionesJugables();
+  comprobar('facciones: las tres primeras del GDD estan puestas',
+    esperadas.every(f => jugables.includes(f)), jugables.join(', '));
+  for (const f of esperadas) {
+    comprobar(f + ': catorce unidades',
+      api.UNIDADES.filter(u => u.faccion === f).length === 14,
+      api.UNIDADES.filter(u => u.faccion === f).length + '');
+    comprobar(f + ': dos clases de heroe',
+      api.HEROES.filter(h => h.faccion === f).length === 2, '');
+  }
+  // Castillo aguanta, Fortaleza pega: los numeros tienen que decirlo.
+  const medio = (f, campo) => {
+    const suyas = api.UNIDADES.filter(u => u.faccion === f && !u.mejorada);
+    return suyas.reduce((s, u) => s + u[campo], 0) / suyas.length;
+  };
+  comprobar('facciones: Fortaleza pega mas que Castillo',
+    medio('fortaleza', 'atk') > medio('castillo', 'atk'),
+    'atk medio ' + medio('fortaleza', 'atk').toFixed(1) + ' vs ' + medio('castillo', 'atk').toFixed(1));
+  comprobar('facciones: Castillo aguanta mas que Fortaleza',
+    medio('castillo', 'def') > medio('fortaleza', 'def'),
+    'def media ' + medio('castillo', 'def').toFixed(1) + ' vs ' + medio('fortaleza', 'def').toFixed(1));
+}
 
 // ------------------------------------------------------------------ informe
 

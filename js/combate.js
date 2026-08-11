@@ -31,12 +31,14 @@ function isPlayerActor(u){return u&&(u.id==="hero"||S.units.some(x=>x.id===u.id)
 
 // --- Moral y suerte ---------------------------------------------------------
 // De -3 a +3, y cada punto vale un 8% de probabilidad. Las tropas del jugador
-// heredan las del heroe; los enemigos llevan lo que diga su ficha.
+// heredan la del heroe, y a eso se suma la moral propia de la unidad si la
+// tiene: asi una faccion furiosa se distingue por datos, sin casos especiales.
 function acotar(v){return Math.max(-3,Math.min(3,v||0))}
 function moralDe(u){
  if(!u||tieneHab(u,"sinMoral"))return 0;
  const ficha=unitInfo(u);
- return acotar(isPlayerActor(u)?S.buffs.moral:(ficha&&ficha.moral)||0);
+ const propia=(ficha&&ficha.moral)||0;
+ return acotar((isPlayerActor(u)?S.buffs.moral:0)+propia);
 }
 function suerteDe(u){
  if(!u)return 0;

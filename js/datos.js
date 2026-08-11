@@ -11,7 +11,7 @@ const FACCIONES={
  // unidadReanimada: en que se levantan los caidos del enemigo. Es dato de la
  // faccion, no una constante escondida en el combate.
  necropolis:{name:"Necrópolis",icon:"💀",color:"#8a3b6b",contenido:true,unidadReanimada:"unidad_necropolis_1"},
- fortaleza:{name:"Fortaleza",icon:"🪓",color:"#d98a3d",contenido:false},
+ fortaleza:{name:"Fortaleza",icon:"🪓",color:"#d98a3d",contenido:true},
  bastion:{name:"Bastión",icon:"🌲",color:"#6fae5a",contenido:false},
  torre:{name:"Torre",icon:"🔮",color:"#9b6fd1",contenido:false},
  mazmorra:{name:"Mazmorra",icon:"🕷️",color:"#5b4b8a",contenido:false},
@@ -81,6 +81,25 @@ const UNIDADES=[
  {id:"unidad_necropolis_6_mej",faccion:"necropolis",nivel:6,mejorada:true,hp:105,atk:18,def:18,mv:9,rarity:"Legendario",hab:{sinMoral:true,sinRespuesta:true,alGolpear:{efecto:"debilita",rondas:2,valor:3}}},
  {id:"unidad_necropolis_7_mej",faccion:"necropolis",nivel:7,mejorada:true,hp:170,atk:22,def:19,mv:9,rarity:"Ancestral",hab:{sinMoral:true,vuelo:true,area:true}},
 
+
+ // --- Fortaleza: las Estepas de Gorr. Pega fuerte y aguanta poco -----------
+ // Ataque alto y defensa baja frente a Castillo, y moral propia en algunas:
+ // la furia son turnos extra.
+ {id:"unidad_fortaleza_1",faccion:"fortaleza",nivel:1,hp:10,atk:6,def:2,mv:4,rarity:"Común",precio:65,lote:9,mejora:"unidad_fortaleza_1_mej",precioMejora:100},
+ {id:"unidad_fortaleza_2",faccion:"fortaleza",nivel:2,hp:16,atk:8,def:3,mv:6,rarity:"Común",precio:120,lote:6,mejora:"unidad_fortaleza_2_mej",precioMejora:160,hab:{dobleAtaque:true}},
+ {id:"unidad_fortaleza_3",faccion:"fortaleza",nivel:3,hp:18,atk:9,def:4,mv:3,ranged:true,rarity:"Poco Común",precio:180,lote:5,mejora:"unidad_fortaleza_3_mej",precioMejora:200},
+ {id:"unidad_fortaleza_4",faccion:"fortaleza",nivel:4,hp:45,atk:12,def:6,mv:4,rarity:"Poco Común",precio:280,lote:3,mejora:"unidad_fortaleza_4_mej",precioMejora:260,moral:1},
+ {id:"unidad_fortaleza_5",faccion:"fortaleza",nivel:5,hp:38,atk:14,def:8,mv:7,rarity:"Raro",precio:330,lote:3,mejora:"unidad_fortaleza_5_mej",precioMejora:300,hab:{vuelo:true}},
+ {id:"unidad_fortaleza_6",faccion:"fortaleza",nivel:6,hp:80,atk:18,def:12,mv:6,ranged:true,rarity:"Épico",precio:500,lote:2,mejora:"unidad_fortaleza_6_mej",precioMejora:400,hab:{area:true}},
+ {id:"unidad_fortaleza_7",faccion:"fortaleza",nivel:7,hp:160,atk:25,def:15,mv:6,rarity:"Legendario",precio:850,lote:1,mejora:"unidad_fortaleza_7_mej",precioMejora:680,moral:1},
+ {id:"unidad_fortaleza_1_mej",faccion:"fortaleza",nivel:1,mejorada:true,hp:12,atk:7,def:3,mv:5,rarity:"Poco Común"},
+ {id:"unidad_fortaleza_2_mej",faccion:"fortaleza",nivel:2,mejorada:true,hp:18,atk:10,def:3,mv:8,rarity:"Raro",hab:{dobleAtaque:true,sinRespuesta:true}},
+ {id:"unidad_fortaleza_3_mej",faccion:"fortaleza",nivel:3,mejorada:true,hp:20,atk:11,def:5,mv:4,ranged:true,rarity:"Raro"},
+ {id:"unidad_fortaleza_4_mej",faccion:"fortaleza",nivel:4,mejorada:true,hp:50,atk:14,def:7,mv:5,rarity:"Épico",moral:2},
+ {id:"unidad_fortaleza_5_mej",faccion:"fortaleza",nivel:5,mejorada:true,hp:42,atk:16,def:9,mv:9,rarity:"Épico",hab:{vuelo:true,alGolpear:{efecto:"aturde",rondas:1,valor:1}}},
+ {id:"unidad_fortaleza_6_mej",faccion:"fortaleza",nivel:6,mejorada:true,hp:90,atk:21,def:13,mv:7,ranged:true,rarity:"Legendario",hab:{area:true}},
+ {id:"unidad_fortaleza_7_mej",faccion:"fortaleza",nivel:7,mejorada:true,hp:190,atk:29,def:17,mv:7,rarity:"Ancestral",moral:2,hab:{dobleAtaque:true}},
+
  {id:"unidad_neutral_1",faccion:"neutral",nivel:1,hp:12,atk:4,def:1,mv:3,hab:{alGolpear:{efecto:"veneno",rondas:3,valor:8}}},
  {id:"unidad_neutral_2",faccion:"neutral",nivel:2,hp:35,atk:8,def:5,mv:2},
  {id:"unidad_neutral_3",faccion:"neutral",nivel:3,hp:15,atk:5,def:2,mv:3,hab:{drenaje:50,sinMoral:true}}
@@ -130,6 +149,21 @@ const NOMBRES={
  unidad_necropolis_5_mej:{name:"Archiliches de la Ceniza",icon:"☠️"},
  unidad_necropolis_6_mej:{name:"Verdugos de la Ceniza",icon:"🐴"},
  unidad_necropolis_7_mej:{name:"Dragón de Sudario",icon:"🐉"},
+ // Fortaleza: las Estepas de Gorr, con el Yunque y la Sangre.
+ unidad_fortaleza_1:{name:"Trasgos de Gorr",icon:"👺"},
+ unidad_fortaleza_2:{name:"Jinetes de Lobo",icon:"🐺"},
+ unidad_fortaleza_3:{name:"Orcos del Yunque",icon:"🏹"},
+ unidad_fortaleza_4:{name:"Ogros de Gorr",icon:"👹"},
+ unidad_fortaleza_5:{name:"Aves del Trueno",icon:"🦅"},
+ unidad_fortaleza_6:{name:"Cíclopes del Yunque",icon:"👁️"},
+ unidad_fortaleza_7:{name:"Colosos de Gorr",icon:"🦣"},
+ unidad_fortaleza_1_mej:{name:"Trasgos Curtidos",icon:"👺"},
+ unidad_fortaleza_2_mej:{name:"Jinetes de la Sangre",icon:"🐺"},
+ unidad_fortaleza_3_mej:{name:"Orcos Veteranos",icon:"🎯"},
+ unidad_fortaleza_4_mej:{name:"Ogros del Yunque",icon:"👹"},
+ unidad_fortaleza_5_mej:{name:"Señores del Trueno",icon:"🦅"},
+ unidad_fortaleza_6_mej:{name:"Reyes Cíclopes",icon:"👁️"},
+ unidad_fortaleza_7_mej:{name:"Colosos Ancestrales",icon:"🦣"},
  unidad_neutral_1:{name:"Goblins",icon:"👺"},
  unidad_neutral_2:{name:"Ogros",icon:"👹"},
  unidad_neutral_3:{name:"No muertos",icon:"💀"}
@@ -172,6 +206,10 @@ const HEROES=[
  // --- Necropolis: reanima parte de las bajas del enemigo tras cada victoria --
  {faccion:"necropolis",n:"Lord Karv",cls:"Caballero de la Muerte",startArmy:[["unidad_necropolis_1",20],["unidad_necropolis_2",8]],ic:"🐴",hp:84,atk:9,def:6,mv:4,reanima:15,pt:"Reanima el 15% de las bajas enemigas y el ejército gana +1 ataque.",color:"#8a3b6b",quote:"Los míos no descansan. Yo tampoco.",apply:()=>buffAllAtk(1)},
  {faccion:"necropolis",n:"Nerath",cls:"Nigromante",startArmy:[["unidad_necropolis_1",18],["unidad_necropolis_2",7]],ic:"💀",hp:66,atk:7,def:4,mv:4,reanima:30,pt:"Reanima el 30% de las bajas enemigas.",color:"#8a3b6b",quote:"Cada batalla me deja más ejército del que traía.",apply:null},
+
+ // --- Fortaleza: la furia como pasiva ---------------------------------------
+ {faccion:"fortaleza",n:"Gorak",cls:"Bárbaro",startArmy:[["unidad_fortaleza_1",10],["unidad_fortaleza_2",4],["unidad_fortaleza_3",3]],ic:"🪓",hp:92,atk:11,def:3,mv:5,pt:"+2 moral: tus tropas repiten turno a menudo.",color:"#d98a3d",quote:"Gorr no reza. Gorr golpea.",apply:()=>buffMoral(2)},
+ {faccion:"fortaleza",n:"Ysha",cls:"Chamana",startArmy:[["unidad_fortaleza_1",10],["unidad_fortaleza_3",4]],ic:"🌀",hp:75,atk:8,def:4,mv:4,pt:"+1 moral y +1 Poder mágico.",color:"#d98a3d",quote:"Los espíritus de la estepa gritan conmigo.",apply:()=>{buffMoral(1);S.buffs.poder++}},
 
  {faccion:"prov",n:"Aldric",cls:"Guerrero de Castillo",startArmy:[["unidad_prov_1",6],["unidad_prov_2",4]],ic:"⚔️",hp:84,atk:8,def:4,mv:4,pt:"Ejército: +2 ataque.",color:"#d1495b",quote:"El honor se defiende con el filo, no con palabras.",apply:()=>buffAllAtk(2)},
  {faccion:"prov",n:"Seraphiel",cls:"Paladín",startArmy:[["unidad_prov_1",7],["unidad_prov_2",5]],ic:"✝️",hp:79,atk:7,def:6,mv:4,pt:"Ejército: +2 defensa.",color:"#f0d98c",quote:"Donde caiga la luz, ahí estaré yo.",apply:()=>buffAllDef(2)},
