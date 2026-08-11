@@ -1,6 +1,6 @@
 # ROADMAP — Realmcrawl
 
-> Fase actual: **2 — El motor de HOMM3**
+> Fase actual: **3 — Las facciones**
 > Regla: no se abre una fase sin cerrar la anterior. Toda idea nueva va a `IDEAS.md`, no aquí.
 
 ## Fase 0 — Rumbo ✅ CERRADA
@@ -26,7 +26,7 @@
 
 **Criterio de cierre:** `node tests/sim.js` pasa y el juego se juega exactamente igual que antes.
 
-## Fase 2 — El motor de HOMM3
+## Fase 2 — El motor de HOMM3 ✅ CERRADA
 
 *Las capas de combate que faltan, con el contenido actual todavía puesto. Primero el motor, luego las 112 unidades: al revés obligaría a revisar 112 filas cada vez que cambie una regla.*
 
@@ -37,9 +37,9 @@
 - [x] **Escuelas y hechizos**: Aire, Tierra, Fuego, Agua — 12 hechizos (daño, bendiciones, maldiciones, utilidad), efectos nuevos (acelerar, proteger, aturdir) y pergaminos en la tienda para aprender. Los niveles de dominio de escuela quedan en `IDEAS.md`
 - [x] **Obstáculos** en el tablero (`js/tablero.js`): bloquean el paso, y los altos también la línea de tiro. Movimiento por búsqueda en anchura, vuelo ya operativo, IA rehecha (usa todo su movimiento y rodea). Obligó a recalibrar `ENCUENTROS`
 - [x] **Asedio** para el jefe (`js/asedio.js`): siete tramos de muralla con puerta, dos torres que disparan entre rondas y catapulta automática. La muralla corta el paso, no el tiro; el vuelo la cruza
-- [ ] Simulador ampliado: valida hechizos y habilidades, no solo golpes
+- [x] Simulador ampliado: `tests/reglas.js` con 73 comprobaciones de reglas (habilidades, moral y suerte, efectos, magia, obstáculos, asedio) y `tests/entorno.js` como andamiaje común con `tests/sim.js`
 
-**Criterio de cierre:** un combate se juega con hechizos, moral y habilidades, y el simulador lo valida.
+**Criterio de cierre:** un combate se juega con hechizos, moral y habilidades, y el simulador lo valida. ✅
 
 ## Fase 3 — Las facciones
 

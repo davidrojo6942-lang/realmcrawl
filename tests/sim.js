@@ -11,124 +11,26 @@
 //   node tests/sim.js --semilla=42       repite exactamente una tanda anterior
 //   node tests/sim.js --detalle          imprime la tabla por heroe
 
-const fs = require('fs');
-const path = require('path');
-const vm = require('vm');
-
-const RAIZ = path.join(__dirname, '..');
-const ARCHIVO_JUEGO = path.join(RAIZ, 'index.html');
+const entorno = require('./entorno');
+const { generadorAleatorio, leerCodigo } = entorno;
+const ARCHIVO_JUEGO = entorno.ARCHIVO_JUEGO;
 
 const LIMITE_ACCIONES = 5000;   // acciones por partida antes de declarar bucle
 const LIMITE_RONDAS = 300;      // rondas por combate antes de declarar tablas
 const LIMITE_ATASCO = 6;        // veces que se repite el mismo turno sin avanzar
 
-// ---------------------------------------------------------------- aleatoriedad
+// Lo que el simulador necesita del juego para jugar una partida.
+const NOMBRES_API = [
+  'T','HEROES','W','H','d','unitAt','unitInfo','unitMove','currentActor',
+  'isPlayerActor','cell','waitAction','defendAction','choose','selectHero',
+  'HECHIZOS','hechizosDisponibles','puedeLanzar','elegirHechizo',
+  'casillasAlcanzables','lineaDeTiro','pos','hayObstaculo',
+  'murosEnPie','torresEnPie','hayAsedio',
+  'buyUpgrade','buyRecruit','buyArtifact','rerollShop','leaveShop'
+];
 
-function generadorAleatorio(semilla) {
-  let a = semilla >>> 0;
-  return function () {
-    a = (a + 0x6D2B79F5) >>> 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-// ------------------------------------------------------------------ DOM falso
-
-function crearElemento(id) {
-  const estilo = {
-    display: '', width: '',
-    setProperty(prop, valor) { estilo[prop] = valor; },
-    removeProperty(prop) { delete estilo[prop]; },
-    getPropertyValue(prop) { return estilo[prop] || ''; }
-  };
-  return {
-    id, innerHTML: '', textContent: '', className: '', value: '',
-    style: estilo,
-    classList: { add() {}, remove() {}, toggle() {}, contains() { return false; } },
-    appendChild(hijo) { return hijo; },
-    removeChild(hijo) { return hijo; },
-    remove() {},
-    setAttribute() {}, getAttribute() { return null; },
-    addEventListener() {}, removeEventListener() {},
-    querySelector() { return null; }, querySelectorAll() { return []; },
-    focus() {}, blur() {}, scrollTo() {},
-    getBoundingClientRect() { return { top: 0, left: 0, width: 0, height: 0 }; }
-  };
-}
-
-function crearDocumento() {
-  const cache = new Map();
-  return {
-    getElementById(id) {
-      if (!cache.has(id)) cache.set(id, crearElemento(id));
-      return cache.get(id);
-    },
-    createElement(etiqueta) { return crearElemento('creado:' + etiqueta); },
-    querySelector() { return null; },
-    querySelectorAll() { return []; },
-    addEventListener() {},
-    body: crearElemento('body'),
-    documentElement: crearElemento('html')
-  };
-}
-
-// -------------------------------------------------------------- carga del juego
-
-// Junta los modulos en el mismo orden en que los carga el navegador. Tambien
-// admite bloques <script> escritos dentro del HTML, por si vuelve a haberlos.
-function extraerScript(html) {
-  const bloques = [];
-  const re = /<script\b([^>]*)>([\s\S]*?)<\/script>/gi;
-  let m;
-  while ((m = re.exec(html)) !== null) {
-    const src = /\bsrc\s*=\s*["']([^"']+)["']/i.exec(m[1]);
-    if (src) bloques.push(fs.readFileSync(path.join(RAIZ, src[1]), 'utf8'));
-    else bloques.push(m[2]);
-  }
-  if (!bloques.length) throw new Error('No se encontro ningun <script> en ' + ARCHIVO_JUEGO);
-  return bloques.join('\n');
-}
-
-const EXPORTADOR = `
-globalThis.__api = {
-  get S() { return S; },
-  T: T, HEROES: HEROES, W: W, H: H,
-  d: d, unitAt: unitAt, unitInfo: unitInfo, unitMove: unitMove,
-  currentActor: currentActor, isPlayerActor: isPlayerActor,
-  cell: cell, waitAction: waitAction, defendAction: defendAction,
-  choose: choose, selectHero: selectHero,
-  HECHIZOS: HECHIZOS, hechizosDisponibles: hechizosDisponibles,
-  puedeLanzar: puedeLanzar, elegirHechizo: elegirHechizo,
-  casillasAlcanzables: casillasAlcanzables, lineaDeTiro: lineaDeTiro,
-  pos: pos, hayObstaculo: hayObstaculo,
-  murosEnPie: murosEnPie, torresEnPie: torresEnPie, hayAsedio: hayAsedio,
-  buyUpgrade: buyUpgrade, buyRecruit: buyRecruit, buyArtifact: buyArtifact,
-  rerollShop: rerollShop, leaveShop: leaveShop
-};
-`;
-
-// El juego muta objetos globales (T.hero, por ejemplo) que en el navegador se
-// reinician al recargar la pagina. Aqui cada partida necesita un contexto nuevo.
 function cargarJuego(codigo, aleatorio) {
-  const documento = crearDocumento();
-  const contexto = vm.createContext({
-    document: documento,
-    console,
-    location: { reload() {}, href: 'file:///realmcrawl' },
-    setTimeout: (fn) => { if (typeof fn === 'function') fn(); return 0; },
-    clearTimeout() {},
-    requestAnimationFrame: (fn) => { if (typeof fn === 'function') fn(0); return 0; },
-    __random: aleatorio
-  });
-  contexto.window = contexto;
-  contexto.globalThis = contexto;
-
-  vm.runInContext('Math.random = globalThis.__random;', contexto, { filename: 'prelude.js' });
-  vm.runInContext(codigo + EXPORTADOR, contexto, { filename: 'juego.js' });
-
-  return contexto.__api;
+  return entorno.cargarJuego(codigo, aleatorio, NOMBRES_API);
 }
 
 // ------------------------------------------------------------------ decisiones
@@ -386,8 +288,7 @@ function leerArgumentos() {
 
 function main() {
   const opciones = leerArgumentos();
-  const html = fs.readFileSync(ARCHIVO_JUEGO, 'utf8');
-  const codigo = extraerScript(html);
+  const codigo = leerCodigo();
 
   // Un contexto de sondeo solo para saber cuantos heroes hay.
   const total = cargarJuego(codigo, generadorAleatorio(1)).HEROES.length;

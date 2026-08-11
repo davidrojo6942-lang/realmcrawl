@@ -34,7 +34,10 @@ Con las respuestas: actualiza `docs/GDD.md` y concreta las Fases 2–3 del roadm
 La fase termina cuando el usuario escriba: **"aprobado el rumbo"**.
 
 ## Reglas de ingeniería
-- El simulador (`tests/sim.js`, se crea en Fase 1) es la red de seguridad: ejecútalo tras cada cambio de lógica de juego. Si falla, arreglarlo va antes que nada. Para cambios puramente visuales o de texto, no hace falta.
+- La red de seguridad son dos comandos, y van juntos tras cada cambio de lógica de juego. Si fallan, arreglarlo va antes que nada. Para cambios puramente visuales o de texto, no hace falta.
+  - `node tests/sim.js` — juega 120 partidas completas: comprueba que nada revienta, se atasca ni queda en tablas.
+  - `node tests/reglas.js` — comprueba que las reglas hacen lo que dicen (habilidades, moral y suerte, efectos, magia, obstáculos, asedio). Al añadir una regla nueva, se añade aquí su comprobación.
+- `tests/entorno.js` es el andamiaje común de las dos: DOM falso y carga del juego sin navegador.
 - Datos y lógica separados: héroes, unidades, artefactos y precios viven en el módulo de datos; el balance se ajusta ahí sin rozar la lógica.
 - Tras la modularización, abre solo el módulo que toque la tarea. El archivo monolítico original no se vuelve a leer entero.
 

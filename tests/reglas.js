@@ -1,0 +1,633 @@
+#!/usr/bin/env node
+'use strict';
+
+// Pruebas de reglas de Realmcrawl.
+//
+// tests/sim.js juega partidas y comprueba que nada revienta; esto comprueba
+// que las reglas hacen lo que dicen: habilidades, moral y suerte, efectos
+// temporales, magia, obstaculos y asedio. Sin esto, el drenaje podria curar el
+// doble o la linea de tiro atravesar rocas y las 120 partidas seguirian verdes.
+//
+//   node tests/reglas.js
+
+const entorno = require('./entorno');
+
+// Todo lo que las pruebas necesitan mirar por dentro del juego.
+const NOMBRES_API = [
+  'selectHero','performAttack','estimateAttack','findId','log','render',
+  'T','HABILIDADES','EFECTOS','HECHIZOS','ESCUELAS',
+  'moralDe','suerteDe','pideTurnoExtra','pierdeTurnoPorMoral',
+  'aplicarEfecto','valorEfecto','efectosDe','tickEfectos','curarPila',
+  'lanzarHechizo','puedeLanzar','motivoNoLanzar','hechizosDisponibles',
+  'manaMaximo','elegirHechizo','ofertaPergamino',
+  'unitMove','unitAt','d','key','pos','libre','vecinos',
+  'casillasAlcanzables','lineaDeTiro','hayObstaculo','obstaculoAlto',
+  'generarObstaculos','aiAct','cell','startCombat','startRound','processTurns',
+  'renderBoard','montarAsedio','murosEnPie','torresEnPie','muroEn',
+  'dispararCatapulta','dispararTorres','hayAsedio','danarMuro'
+];
+
+// Cada prueba estrena juego: el estado global se ensucia entre unas y otras.
+let SEMILLA = 1;
+const CODIGO = entorno.leerCodigo();
+function cargar() {
+  return entorno.cargarJuego(CODIGO, entorno.generadorAleatorio(SEMILLA++), NOMBRES_API);
+}
+
+// Los elementos del DOM falso, para comprobar lo que se dibuja.
+function elemento(api, id) { return api.__documento.getElementById(id); }
+const casos = [];
+function comprobar(nombre, ok, detalle) { casos.push({ nombre, ok, detalle }); }
+
+// --- montaje: un combate controlado, sin azar en el dano -------------------
+function escenario(tipoAtacante, tipoDefensor) {
+  const api = cargar();
+  api.selectHero(0);
+  const S = api.S;
+  S.phase = 'combat';
+  S.round = 1; S.shots = {}; S.retaliated = {}; S.queue = []; S.turnIndex = 0;
+  S.units = [{ id: 'a1', type: tipoAtacante, n: 10, x: 1, y: 3, alive: true,
+               hp: 10 * api.T[tipoAtacante].hp, maxHp: 10 * api.T[tipoAtacante].hp }];
+  const mk = (id, tipo, x, y) => ({ id, type: tipo, n: 20, x, y, alive: true,
+    hp: 20 * api.T[tipo].hp, maxHp: 20 * api.T[tipo].hp });
+  S.enemy = [mk('e1', tipoDefensor, 2, 3), mk('e2', tipoDefensor, 2, 4), mk('e3', tipoDefensor, 3, 3)];
+  S.hero.x = 0; S.hero.y = 0;
+  return api;
+}
+
+// 1) Sin respuesta: el defensor no devuelve el golpe.
+{
+  const api = escenario('unidad_prov_4_mej', 'unidad_neutral_2'); // Caballeros Reales
+  const atacante = api.S.units[0], objetivo = api.S.enemy[0];
+  const vidaAntes = atacante.hp;
+  api.performAttack(atacante, objetivo);
+  comprobar('sinRespuesta: el atacante no recibe contragolpe',
+    atacante.hp === vidaAntes, 'vida ' + vidaAntes + ' -> ' + atacante.hp);
+}
+// ...y sin la habilidad si lo recibe (control del caso anterior).
+{
+  const api = escenario('unidad_prov_4', 'unidad_neutral_2'); // Caballeros normales
+  const atacante = api.S.units[0], objetivo = api.S.enemy[0];
+  const vidaAntes = atacante.hp;
+  api.performAttack(atacante, objetivo);
+  comprobar('control: sin la habilidad si hay contragolpe',
+    atacante.hp < vidaAntes, 'vida ' + vidaAntes + ' -> ' + atacante.hp);
+}
+// 2) Doble ataque: dos golpes en el mismo turno. La pila atacante tiene que
+// sobrevivir al contragolpe o no hay segundo golpe (y eso es correcto).
+{
+  const api = escenario('unidad_prov_3', 'unidad_neutral_1'); // Lobos vs goblins
+  const atacante = api.S.units[0], objetivo = api.S.enemy[0];
+  // Los dos tienen que sobrevivir: si el objetivo cae con el primer golpe no
+  // hay segundo, y eso es correcto.
+  atacante.n = 30; atacante.hp = atacante.maxHp = 30 * api.T['unidad_prov_3'].hp;
+  objetivo.n = 40; objetivo.hp = objetivo.maxHp = 40 * api.T['unidad_neutral_1'].hp;
+  api.performAttack(atacante, objetivo);
+  const golpes = (api.S.log || []).filter(l => /golpea de nuevo/.test(l)).length;
+  comprobar('dobleAtaque: se registra el golpe extra', golpes === 1, golpes + ' golpes extra');
+  comprobar('dobleAtaque: el atacante sigue vivo para el segundo golpe',
+    atacante.alive !== false, 'vida ' + atacante.hp);
+}
+// 3) Area: salpica a los enemigos pegados al objetivo, no al resto.
+{
+  const api = escenario('unidad_prov_5_mej', 'unidad_neutral_2'); // Archimagos
+  const atacante = api.S.units[0];
+  const [obj, vecino, lejano] = api.S.enemy;
+  lejano.x = 7; lejano.y = 6; // fuera del alcance del salpicado
+  const vidaVecino = vecino.hp, vidaLejano = lejano.hp;
+  api.performAttack(atacante, obj);
+  comprobar('area: el vecino del objetivo recibe dano', vecino.hp < vidaVecino,
+    'vecino ' + vidaVecino + ' -> ' + vecino.hp);
+  comprobar('area: el que esta lejos no recibe nada', lejano.hp === vidaLejano,
+    'lejano ' + vidaLejano + ' -> ' + lejano.hp);
+}
+// 4) Drenaje: cura sin revivir bajas ni pasar del maximo.
+{
+  const api = escenario('unidad_prov_1', 'unidad_neutral_3'); // No muertos drenan
+  const drenador = api.S.enemy[0];
+  const objetivo = api.S.units[0];
+  drenador.hp = Math.round(drenador.maxHp * 0.5);
+  drenador.n = Math.ceil(drenador.hp / api.T['unidad_neutral_3'].hp);
+  // El objetivo cae con el golpe: asi no hay contragolpe que enturbie la medida.
+  objetivo.n = 1; objetivo.hp = 1;
+  const vidaAntes = drenador.hp, tropasAntes = drenador.n;
+  api.performAttack(drenador, objetivo);
+  comprobar('drenaje: el drenador recupera vida', drenador.hp > vidaAntes,
+    'vida ' + vidaAntes + ' -> ' + drenador.hp);
+  comprobar('drenaje: puede devolver tropas caidas, sin pasar del inicio',
+    drenador.n >= tropasAntes && drenador.n <= 20,
+    'tropas ' + tropasAntes + ' -> ' + drenador.n);
+  comprobar('drenaje: no pasa del maximo', drenador.hp <= drenador.maxHp,
+    drenador.hp + '/' + drenador.maxHp);
+}
+// 5) La prevision de dano refleja el doble ataque.
+{
+  const api = escenario('unidad_prov_3', 'unidad_neutral_2');
+  const est = api.estimateAttack(api.S.units[0], api.S.enemy[0]);
+  const apiSimple = escenario('unidad_prov_3', 'unidad_neutral_2');
+  apiSimple.T['unidad_prov_3'].hab = {}; // misma unidad sin la habilidad
+  const estSimple = apiSimple.estimateAttack(apiSimple.S.units[0], apiSimple.S.enemy[0]);
+  comprobar('prevision: con doble ataque estima el doble de dano',
+    est.lowTotal === estSimple.lowTotal * 2, est.lowTotal + ' vs ' + estSimple.lowTotal);
+}
+
+// --- moral y suerte --------------------------------------------------------
+// Con el dado amanado (siempre saca lo minimo) las tiradas son deterministas:
+// toda probabilidad mayor que cero sale, y el dano no varia entre pruebas.
+const SIEMPRE = () => 0.0001;
+
+// 6) Moral alta: turno extra, pero una sola vez por ronda.
+{
+  const api = escenario('unidad_prov_1', 'unidad_neutral_1');
+  api.__dado(SIEMPRE);
+  api.S.buffs.moral = 3;
+  const u = api.S.units[0];
+  const primera = api.pideTurnoExtra(u);
+  const segunda = api.pideTurnoExtra(u);
+  comprobar('moral alta: da turno extra', primera === true, 'primera tirada');
+  comprobar('moral alta: no encadena en la misma ronda', segunda === false, 'segunda tirada');
+}
+// 7) Moral baja: pierde el turno.
+{
+  const api = escenario('unidad_prov_1', 'unidad_neutral_1');
+  api.__dado(SIEMPRE);
+  api.S.buffs.moral = -3;
+  comprobar('moral baja: pierde el turno',
+    api.pierdeTurnoPorMoral(api.S.units[0]) === true, '');
+}
+// 8) Los no muertos no sienten moral.
+{
+  const api = escenario('unidad_prov_1', 'unidad_neutral_3');
+  api.S.buffs.moral = 3;
+  api.T['unidad_prov_1'].hab = { sinMoral: true };
+  comprobar('sinMoral: la moral del ejercito no le llega',
+    api.moralDe(api.S.units[0]) === 0, 'moral ' + api.moralDe(api.S.units[0]));
+}
+// 9) Suerte: el golpe hace exactamente el doble.
+{
+  const base = escenario('unidad_prov_1', 'unidad_neutral_2');
+  base.__dado(SIEMPRE);
+  base.S.buffs.suerte = 0;
+  const vidaBase = base.S.enemy[0].hp;
+  base.performAttack(base.S.units[0], base.S.enemy[0]);
+  const danoNormal = vidaBase - base.S.enemy[0].hp;
+
+  const conSuerte = escenario('unidad_prov_1', 'unidad_neutral_2');
+  conSuerte.__dado(SIEMPRE);
+  conSuerte.S.buffs.suerte = 3;
+  const vidaSuerte = conSuerte.S.enemy[0].hp;
+  conSuerte.performAttack(conSuerte.S.units[0], conSuerte.S.enemy[0]);
+  const danoSuerte = vidaSuerte - conSuerte.S.enemy[0].hp;
+
+  comprobar('suerte: el golpe afortunado hace el doble de dano',
+    danoSuerte === danoNormal * 2, danoNormal + ' -> ' + danoSuerte);
+}
+
+// 10) El panel del heroe muestra moral y suerte con su signo.
+{
+  const api = escenario('unidad_prov_1', 'unidad_neutral_1');
+  api.S.buffs.moral = 2; api.S.buffs.suerte = -1;
+  api.render();
+  const txt = elemento(api, 'hanimo') ? elemento(api, 'hanimo').textContent : '(sin elemento)';
+  comprobar('panel: muestra moral y suerte con signo',
+    txt.includes('+2') && txt.includes('-1'), txt);
+}
+
+// --- efectos temporales ----------------------------------------------------
+
+// 11) Veneno: quita vida cada ronda y caduca al agotar su duracion.
+{
+  const api = escenario('unidad_prov_1', 'unidad_neutral_2');
+  const u = api.S.units[0];
+  api.aplicarEfecto(u, 'veneno', 3, 10);
+  const vidas = [u.hp];
+  for (let r = 0; r < 4; r++) { api.tickEfectos(); vidas.push(u.hp); }
+  const bajo3 = vidas[1] < vidas[0] && vidas[2] < vidas[1] && vidas[3] < vidas[2];
+  comprobar('veneno: quita vida en cada una de sus 3 rondas', bajo3, vidas.join(' -> '));
+  comprobar('veneno: caduca y deja de doler', vidas[4] === vidas[3],
+    'cuarta ronda ' + vidas[3] + ' -> ' + vidas[4]);
+}
+// 12) Ralentizar: menos movimiento, con minimo de 1.
+{
+  const api = escenario('unidad_prov_3', 'unidad_neutral_2'); // Lobos, mv 5
+  const u = api.S.units[0];
+  const antes = api.unitMove(u);
+  api.aplicarEfecto(u, 'ralentiza', 1, 2);
+  const despues = api.unitMove(u);
+  api.aplicarEfecto(u, 'ralentiza', 1, 99);
+  comprobar('ralentiza: resta movimiento', despues === antes - 2, antes + ' -> ' + despues);
+  comprobar('ralentiza: nunca baja de 1', api.unitMove(u) === 1, 'mv ' + api.unitMove(u));
+}
+// 13) Bendecir y debilitar cambian el dano.
+{
+  const medir = (efecto, valor) => {
+    const api = escenario('unidad_prov_1', 'unidad_neutral_2');
+    api.__dado(SIEMPRE);
+    if (efecto) api.aplicarEfecto(api.S.units[0], efecto, 2, valor);
+    const antes = api.S.enemy[0].hp;
+    api.performAttack(api.S.units[0], api.S.enemy[0]);
+    return antes - api.S.enemy[0].hp;
+  };
+  const normal = medir(null), bendito = medir('bendice', 3), debil = medir('debilita', 3);
+  comprobar('bendice: pega mas fuerte', bendito > normal, normal + ' -> ' + bendito);
+  comprobar('debilita: pega mas flojo', debil < normal, normal + ' -> ' + debil);
+}
+// 14) Los efectos no se arrastran de un combate al siguiente.
+{
+  const api = escenario('unidad_prov_1', 'unidad_neutral_2');
+  api.aplicarEfecto(api.S.units[0], 'veneno', 3, 10);
+  api.aplicarEfecto(api.S.hero, 'ralentiza', 3, 2);
+  api.startCombat();
+  comprobar('efectos: el combate nuevo empieza limpio',
+    api.efectosDe(api.S.units[0]).length === 0 && api.efectosDe(api.S.hero).length === 0,
+    'tropa ' + api.efectosDe(api.S.units[0]).length + ', heroe ' + api.efectosDe(api.S.hero).length);
+}
+// 15) Golpe con efecto: los goblins envenenan a quien muerden.
+{
+  const api = escenario('unidad_prov_1', 'unidad_neutral_1');
+  const goblins = api.S.enemy[0], victima = api.S.units[0];
+  api.performAttack(goblins, victima);
+  comprobar('alGolpear: el golpe deja el efecto en la victima',
+    api.valorEfecto(victima, 'veneno') === 8, 'veneno ' + api.valorEfecto(victima, 'veneno'));
+}
+
+// 16) El tablero marca a la unidad afectada.
+{
+  const api = escenario('unidad_prov_1', 'unidad_neutral_2');
+  api.renderBoard();
+  const limpio = elemento(api, 'board').innerHTML;
+  api.aplicarEfecto(api.S.units[0], 'veneno', 3, 8);
+  api.renderBoard();
+  const conVeneno = elemento(api, 'board').innerHTML;
+  comprobar('tablero: la unidad envenenada se marca con su icono',
+    !limpio.includes(api.EFECTOS.veneno.icon) && conVeneno.includes(api.EFECTOS.veneno.icon),
+    'icono ' + api.EFECTOS.veneno.icon);
+}
+
+// --- magia -----------------------------------------------------------------
+
+function conLibro(hechizos) {
+  const api = escenario('unidad_prov_1', 'unidad_neutral_2');
+  api.S.libro = true;
+  api.S.hechizos = hechizos;
+  api.S.mana = api.S.manaMax = 20;
+  api.S.hechizoRonda = false;
+  // cell() exige que haya un turno en curso: el del heroe, que es quien lanza.
+  api.S.queue = ['hero', ...api.S.units.map(u => u.id), ...api.S.enemy.map(e => e.id)];
+  api.S.turnIndex = 0;
+  return api;
+}
+
+// 17) Sin libro no hay magia.
+{
+  const api = escenario('unidad_prov_1', 'unidad_neutral_2');
+  api.S.libro = false;
+  comprobar('magia: sin libro no se puede lanzar',
+    api.puedeLanzar('hechizo_fuego_1') === false, api.motivoNoLanzar('hechizo_fuego_1'));
+}
+// 18) Hechizo de dano: quita vida y mana.
+{
+  const api = conLibro(['hechizo_fuego_1']);
+  const objetivo = api.S.enemy[0];
+  const vida = objetivo.hp, mana = api.S.mana;
+  const ok = api.lanzarHechizo('hechizo_fuego_1', objetivo);
+  comprobar('magia: el hechizo de dano resta vida', ok && objetivo.hp < vida,
+    vida + ' -> ' + objetivo.hp);
+  comprobar('magia: gasta el mana del coste',
+    api.S.mana === mana - api.HECHIZOS.hechizo_fuego_1.coste, mana + ' -> ' + api.S.mana);
+}
+// 19) Un hechizo por ronda.
+{
+  const api = conLibro(['hechizo_fuego_1']);
+  api.lanzarHechizo('hechizo_fuego_1', api.S.enemy[0]);
+  comprobar('magia: solo un hechizo por ronda',
+    api.puedeLanzar('hechizo_fuego_1') === false, api.motivoNoLanzar('hechizo_fuego_1'));
+}
+// 20) El Poder magico escala el dano.
+{
+  const medir = (poder) => {
+    const api = conLibro(['hechizo_fuego_1']);
+    api.S.buffs.poder = poder - 1; // la ficha del heroe ya trae 1
+    const objetivo = api.S.enemy[0];
+    const vida = objetivo.hp;
+    api.lanzarHechizo('hechizo_fuego_1', objetivo);
+    return vida - objetivo.hp;
+  };
+  const flojo = medir(1), fuerte = medir(3);
+  comprobar('magia: mas Poder magico, mas dano', fuerte > flojo, flojo + ' -> ' + fuerte);
+}
+// 21) La bendicion deja el efecto en la tropa propia, no en el enemigo.
+{
+  const api = conLibro(['hechizo_agua_1']);
+  const propia = api.S.units[0];
+  const ok = api.lanzarHechizo('hechizo_agua_1', propia);
+  comprobar('magia: la bendicion deja su efecto',
+    ok && api.valorEfecto(propia, 'bendice') > 0, 'bendice ' + api.valorEfecto(propia, 'bendice'));
+
+  const api2 = conLibro(['hechizo_agua_1']);
+  const enemigo = api2.S.enemy[0];
+  const rechazado = api2.lanzarHechizo('hechizo_agua_1', enemigo);
+  comprobar('magia: no puedes bendecir al enemigo', rechazado === false, '');
+}
+// 22) El mana se rellena al empezar el combate y sube con Conocimiento.
+{
+  const api = conLibro(['hechizo_fuego_1']);
+  api.S.mana = 1;
+  api.S.buffs.conocimiento = 2; // 1 de la ficha + 2 = 3 -> 30 de mana
+  api.startCombat();
+  comprobar('magia: el combate nuevo empieza con el mana lleno',
+    api.S.mana === api.S.manaMax && api.S.manaMax === api.manaMaximo(),
+    api.S.mana + '/' + api.S.manaMax);
+  comprobar('magia: Conocimiento fija el maximo', api.S.manaMax === 30, 'max ' + api.S.manaMax);
+}
+// 23) Flujo de la interfaz: elegir hechizo y hacer clic en el objetivo.
+{
+  const api = conLibro(['hechizo_fuego_1']);
+  const objetivo = api.S.enemy[0];
+  const vida = objetivo.hp;
+  api.elegirHechizo('hechizo_fuego_1');
+  comprobar('interfaz: el hechizo queda a la espera de objetivo',
+    api.S.hechizoPendiente === 'hechizo_fuego_1', '' + api.S.hechizoPendiente);
+  api.cell(objetivo.x, objetivo.y);
+  comprobar('interfaz: el clic en el enemigo lo lanza',
+    objetivo.hp < vida && api.S.hechizoPendiente === null, vida + ' -> ' + objetivo.hp);
+}
+
+// --- escuelas y catalogo ---------------------------------------------------
+
+// 24) Cada escuela tiene hechizos y todos declaran una escuela conocida.
+{
+  const api = conLibro([]);
+  const porEscuela = {};
+  for (const [id, h] of Object.entries(api.HECHIZOS)) {
+    porEscuela[h.escuela] = (porEscuela[h.escuela] || 0) + 1;
+  }
+  const escuelas = Object.keys(api.ESCUELAS);
+  const todasConHechizos = escuelas.every(e => porEscuela[e] > 0);
+  const sinHuerfanos = Object.values(api.HECHIZOS).every(h => api.ESCUELAS[h.escuela]);
+  comprobar('catalogo: las cuatro escuelas tienen hechizos', todasConHechizos,
+    escuelas.map(e => e + ':' + (porEscuela[e] || 0)).join(' '));
+  comprobar('catalogo: ningun hechizo con escuela inventada', sinHuerfanos, '');
+}
+// 25) Prisa: mas movimiento.
+{
+  const api = conLibro(['hechizo_aire_2']);
+  const u = api.S.units[0];
+  const antes = api.unitMove(u);
+  api.lanzarHechizo('hechizo_aire_2', u);
+  comprobar('prisa: sube el movimiento', api.unitMove(u) > antes,
+    antes + ' -> ' + api.unitMove(u));
+}
+// 26) Escudo: el mismo golpe hace menos dano.
+{
+  const medir = (protege) => {
+    const api = conLibro(['hechizo_agua_3']);
+    api.__dado(SIEMPRE);
+    const victima = api.S.units[0], atacante = api.S.enemy[0];
+    if (protege) api.lanzarHechizo('hechizo_agua_3', victima);
+    const vida = victima.hp;
+    api.performAttack(atacante, victima);
+    return vida - victima.hp;
+  };
+  const desnudo = medir(false), escudado = medir(true);
+  comprobar('escudo: reduce el dano recibido', escudado < desnudo,
+    desnudo + ' -> ' + escudado);
+}
+// 27) Vendaval: el aturdido pierde el turno.
+{
+  const api = conLibro(['hechizo_aire_3']);
+  const victima = api.S.enemy[0];
+  api.lanzarHechizo('hechizo_aire_3', victima);
+  comprobar('vendaval: deja aturdido al enemigo',
+    api.valorEfecto(victima, 'aturde') > 0, 'aturde ' + api.valorEfecto(victima, 'aturde'));
+  // Le toca el turno: processTurns debe saltarselo y registrarlo.
+  api.S.queue = [victima.id];
+  api.S.turnIndex = 0;
+  api.processTurns();
+  comprobar('vendaval: el aturdido pierde su turno',
+    (api.S.log || []).some(l => /aturdida/.test(l)), '');
+}
+// 28) Curacion: devuelve vida y bajas, sin pasar del maximo.
+{
+  const api = conLibro(['hechizo_agua_2']);
+  const u = api.S.units[0];
+  u.hp = Math.round(u.maxHp * 0.4);
+  u.n = Math.ceil(u.hp / api.T[u.type].hp);
+  const vida = u.hp, tropas = u.n;
+  api.lanzarHechizo('hechizo_agua_2', u);
+  comprobar('curacion: sube la vida', u.hp > vida, vida + ' -> ' + u.hp);
+  comprobar('curacion: no pasa del maximo', u.hp <= u.maxHp, u.hp + '/' + u.maxHp);
+  comprobar('curacion: puede devolver tropas', u.n >= tropas, tropas + ' -> ' + u.n);
+}
+// 29) Llamarada: dana al objetivo y a sus vecinos.
+{
+  const api = conLibro(['hechizo_fuego_2']);
+  const [obj, vecino, lejano] = api.S.enemy;
+  lejano.x = 7; lejano.y = 6;
+  const vV = vecino.hp, vL = lejano.hp;
+  api.lanzarHechizo('hechizo_fuego_2', obj);
+  comprobar('llamarada: alcanza al vecino', vecino.hp < vV, vV + ' -> ' + vecino.hp);
+  comprobar('llamarada: no alcanza al lejano', lejano.hp === vL, vL + ' -> ' + lejano.hp);
+}
+// 30) El pergamino solo ofrece hechizos que no conoces.
+{
+  const api = conLibro([]);
+  api.S.hechizos = Object.keys(api.HECHIZOS).slice(0, -1); // conoce todos menos uno
+  const restante = Object.keys(api.HECHIZOS).slice(-1)[0];
+  const oferta = api.ofertaPergamino();
+  comprobar('pergamino: ofrece el hechizo que falta',
+    !!oferta && oferta.name.includes(api.HECHIZOS[restante].name),
+    oferta ? oferta.name : '(ninguna)');
+  api.S.hechizos = Object.keys(api.HECHIZOS);
+  comprobar('pergamino: sin nada que ensenar, no hay oferta',
+    api.ofertaPergamino() === null, '');
+}
+
+// 31) La lista de hechizos sale agrupada por escuelas.
+{
+  const api = conLibro(['hechizo_fuego_1', 'hechizo_agua_2', 'hechizo_aire_1']);
+  api.S.mostrandoHechizos = true;
+  api.render();
+  const html = elemento(api, 'actions').innerHTML;
+  const conEscuela = ['Fuego', 'Agua', 'Aire'].every(e => html.includes(e));
+  comprobar('interfaz: los hechizos salen agrupados por escuela',
+    conEscuela && !html.includes('Tierra'), 'escuelas con hechizos conocidos');
+}
+
+// 32) Diagnostico del movimiento: alcance sin obstaculos.
+{
+  const api = escenario('unidad_prov_1', 'unidad_neutral_2');
+  api.S.obstaculos = [];
+  const u = api.S.units[0];      // en 1,3 con movimiento 3
+  const alcanzables = api.casillasAlcanzables(u);
+  const mv = api.unitMove(u);
+  comprobar('BFS: una unidad libre tiene casillas a las que ir',
+    alcanzables.size > 0, 'mv ' + mv + ', ' + alcanzables.size + ' casillas');
+  const vecina = api.key(u.x - 1, u.y); // la de la derecha la ocupa un enemigo
+  comprobar('BFS: la casilla de al lado esta en el alcance',
+    alcanzables.has(vecina), 'clave ' + vecina);
+}
+
+// --- obstaculos ------------------------------------------------------------
+
+// 33) El BFS rodea los obstaculos en vez de atravesarlos.
+{
+  const api = escenario('unidad_prov_1', 'unidad_neutral_2');
+  const u = api.S.units[0];            // en 1,3
+  api.S.enemy = [];                    // tablero despejado de unidades
+  api.S.obstaculos = [];
+  const libreTotal = api.casillasAlcanzables(u).size;
+  // Muro vertical delante: columna 2 entera.
+  api.S.obstaculos = [0, 1, 2, 3, 4, 5, 6].map(y => ({ x: 2, y, icon: '🪨', name: 'Roca', alto: true }));
+  const conMuro = api.casillasAlcanzables(u);
+  const alOtroLado = [...conMuro].map(api.pos).filter(c => c.x > 2).length;
+  comprobar('BFS: un muro reduce las casillas alcanzables',
+    conMuro.size < libreTotal, libreTotal + ' -> ' + conMuro.size);
+  comprobar('BFS: no se cuela al otro lado del muro', alOtroLado === 0,
+    alOtroLado + ' casillas al otro lado');
+  comprobar('BFS: ninguna casilla alcanzable es un obstaculo',
+    [...conMuro].map(api.pos).every(c => !api.hayObstaculo(c.x, c.y)), '');
+}
+// 34) Volar sobrevuela el muro.
+{
+  const api = escenario('unidad_prov_1', 'unidad_neutral_2');
+  const u = api.S.units[0];
+  api.S.enemy = [];
+  api.S.obstaculos = [0, 1, 2, 3, 4, 5, 6].map(y => ({ x: 2, y, icon: '🪨', name: 'Roca', alto: true }));
+  const aPie = [...api.casillasAlcanzables(u)].map(api.pos).filter(c => c.x > 2).length;
+  api.T[u.type].hab = { vuelo: true };
+  const volando = [...api.casillasAlcanzables(u)].map(api.pos).filter(c => c.x > 2).length;
+  comprobar('vuelo: sobrevuela lo que a pie no se puede cruzar',
+    aPie === 0 && volando > 0, 'a pie ' + aPie + ', volando ' + volando);
+}
+// 35) Linea de tiro: la corta un obstaculo alto, no uno bajo ni una unidad.
+{
+  const api = escenario('unidad_prov_2', 'unidad_neutral_2');
+  const tirador = { x: 0, y: 3 }, blanco = { x: 6, y: 3 };
+  api.S.obstaculos = [];
+  comprobar('tiro: sin nada en medio hay linea', api.lineaDeTiro(tirador, blanco), '');
+  api.S.obstaculos = [{ x: 3, y: 3, icon: '🪨', name: 'Roca', alto: true }];
+  comprobar('tiro: un obstaculo alto la corta', !api.lineaDeTiro(tirador, blanco), '');
+  api.S.obstaculos = [{ x: 3, y: 3, icon: '🪵', name: 'Tronco', alto: false }];
+  comprobar('tiro: uno bajo no la corta', api.lineaDeTiro(tirador, blanco), '');
+  api.S.obstaculos = [];
+  api.S.enemy = [{ id: 'x', type: 'unidad_neutral_2', n: 1, x: 3, y: 3, alive: true, hp: 10, maxHp: 10 }];
+  comprobar('tiro: las unidades no tapan el tiro', api.lineaDeTiro(tirador, blanco), '');
+}
+// 36) Los obstaculos no caen sobre nadie ni fuera de la franja central.
+{
+  const api = escenario('unidad_prov_1', 'unidad_neutral_2');
+  let malos = 0, encima = 0;
+  for (let i = 0; i < 40; i++) {
+    api.generarObstaculos();
+    for (const o of api.S.obstaculos) {
+      if (o.x < 3 || o.x > 5) malos++;
+      if (api.unitAt(o.x, o.y)) encima++;
+    }
+  }
+  comprobar('obstaculos: siempre en la franja central', malos === 0, malos + ' fuera');
+  comprobar('obstaculos: nunca encima de una unidad', encima === 0, encima + ' encima');
+}
+// 37) La IA usa todo su movimiento, no una casilla (el fallo de IDEAS.md).
+{
+  const api = escenario('unidad_prov_1', 'unidad_neutral_2');
+  api.S.obstaculos = [];
+  const e = api.S.enemy[0];
+  e.x = 8; e.y = 3;                       // lejos de todo
+  api.S.enemy = [e];
+  api.S.units[0].x = 0; api.S.units[0].y = 3;
+  api.S.hero.x = 0; api.S.hero.y = 0;
+  const antes = api.d(e, api.S.units[0]);
+  api.aiAct(e);
+  const despues = api.d(e, api.S.units[0]);
+  comprobar('IA: se acerca mas de una casilla por turno',
+    antes - despues > 1, 'distancia ' + antes + ' -> ' + despues +
+    ' (movimiento ' + api.unitMove(e) + ')');
+}
+
+// --- asedio ----------------------------------------------------------------
+
+function conAsedio() {
+  const api = escenario('unidad_prov_1', 'unidad_neutral_2');
+  api.S.obstaculos = [];
+  api.S.enemy = [];
+  api.montarAsedio();
+  return api;
+}
+
+// 38) La muralla bloquea el paso pero no el tiro.
+{
+  const api = conAsedio();
+  const u = api.S.units[0];
+  u.x = 0; u.y = 3;
+  const alcanzables = [...api.casillasAlcanzables(u)].map(api.pos);
+  comprobar('asedio: no se cruza la muralla andando',
+    alcanzables.every(c => c.x < 6), alcanzables.filter(c => c.x >= 6).length + ' casillas pasadas');
+  comprobar('asedio: la muralla no tapa la linea de tiro',
+    api.lineaDeTiro({ x: 0, y: 3 }, { x: 8, y: 3 }), '');
+  comprobar('asedio: hay siete tramos, uno de ellos la puerta',
+    api.murosEnPie().length === 7 && api.murosEnPie().filter(m => m.puerta).length === 1,
+    api.murosEnPie().length + ' tramos');
+}
+// 39) Un volador cruza la muralla intacta.
+{
+  const api = conAsedio();
+  const u = api.S.units[0];
+  u.x = 5; u.y = 3;
+  api.T[u.type].hab = { vuelo: true };
+  api.T[u.type].mv = 4;
+  const alOtroLado = [...api.casillasAlcanzables(u)].map(api.pos).filter(c => c.x > 6).length;
+  comprobar('asedio: volando se pasa por encima de la muralla', alOtroLado > 0,
+    alOtroLado + ' casillas al otro lado');
+}
+// 40) La catapulta abre brecha sola en pocas rondas.
+{
+  const api = conAsedio();
+  let rondas = 0;
+  while (api.murosEnPie().length === 7 && rondas++ < 10) api.dispararCatapulta();
+  comprobar('asedio: la catapulta abre brecha sin ayuda', rondas <= 4,
+    'brecha en ' + rondas + ' disparos');
+  const caido = api.S.asedio.muros.find(m => m.hp <= 0);
+  comprobar('asedio: la primera en caer es la puerta', !!caido && caido.puerta,
+    caido ? (caido.puerta ? 'puerta' : 'tramo ' + caido.y) : 'ninguno');
+  comprobar('asedio: la casilla derribada queda libre',
+    api.libre(caido.x, caido.y), 'casilla ' + caido.x + ',' + caido.y);
+}
+// 41) Las torres disparan y se pueden destruir.
+{
+  const api = conAsedio();
+  const u = api.S.units[0];
+  u.x = 5; u.y = 1;
+  const vida = u.hp;
+  api.dispararTorres();
+  comprobar('asedio: las torres hacen dano', u.hp < vida, vida + ' -> ' + u.hp);
+
+  const torre = api.torresEnPie()[0];
+  while (api.torresEnPie().includes(torre)) api.danarMuro(torre, 30, 'prueba');
+  comprobar('asedio: una torre derribada deja de contar',
+    api.torresEnPie().length === 1, api.torresEnPie().length + ' torres en pie');
+}
+// 42) Fuera del combate del jefe no hay asedio que valga.
+{
+  const api = escenario('unidad_prov_1', 'unidad_neutral_2');
+  api.S.asedio = null;
+  comprobar('asedio: los combates normales no tienen muralla',
+    !api.hayAsedio() && api.murosEnPie().length === 0, '');
+}
+
+// ------------------------------------------------------------------ informe
+
+let fallos = 0;
+console.log('Realmcrawl — pruebas de reglas');
+console.log('');
+for (const c of casos) {
+  if (!c.ok) fallos++;
+  const marca = c.ok ? '  OK   ' : '  FALLA';
+  console.log(marca + '  ' + c.nombre + (c.detalle ? '   [' + c.detalle + ']' : ''));
+}
+console.log('');
+if (fallos) {
+  console.log('RESULTADO: FALLA (' + fallos + ' de ' + casos.length + ' comprobaciones)');
+  process.exit(1);
+}
+console.log('RESULTADO: OK (' + casos.length + ' comprobaciones)');
