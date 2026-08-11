@@ -1,6 +1,25 @@
 // Realmcrawl — datos: unidades, mejoras, heroes y ofertas de tienda.
 // Aqui se ajusta el balance; la logica vive en los otros modulos.
 
+// --- Facciones --------------------------------------------------------------
+// Una run se juega entera con una sola faccion: la clase del heroe la fija y
+// solo se recluta de ella (GDD). Las ocho estan declaradas para fijar los ids;
+// `contenido:false` marca las que todavia no tienen unidades escritas.
+const FACCIONES={
+ prov:{name:"Compañía Libre",icon:"🏳️",color:"#9aa5b1",contenido:true},
+ castillo:{name:"Castillo",icon:"🏰",color:"#e8bd55",contenido:false},
+ necropolis:{name:"Necrópolis",icon:"💀",color:"#8a3b6b",contenido:false},
+ fortaleza:{name:"Fortaleza",icon:"🪓",color:"#d98a3d",contenido:false},
+ bastion:{name:"Bastión",icon:"🌲",color:"#6fae5a",contenido:false},
+ torre:{name:"Torre",icon:"🔮",color:"#9b6fd1",contenido:false},
+ mazmorra:{name:"Mazmorra",icon:"🕷️",color:"#5b4b8a",contenido:false},
+ inferno:{name:"Inferno",icon:"🔥",color:"#d1495b",contenido:false},
+ ciudadela:{name:"Ciudadela",icon:"⚒️",color:"#7d8fa6",contenido:false},
+ // No es una faccion jugable: los enemigos que no pertenecen a ninguna.
+ neutral:{name:"Neutrales",icon:"🐾",color:"#7d8fa6",contenido:true,jugable:false}
+};
+function faccionesJugables(){return Object.keys(FACCIONES).filter(f=>FACCIONES[f].contenido&&FACCIONES[f].jugable!==false)}
+
 // --- Definiciones de unidad -------------------------------------------------
 // Una fila por unidad, lista para crecer hasta las 112. Identificadores
 // neutros (GDD, decision 7): el id no lleva nunca el nombre visible, que vive
@@ -8,12 +27,15 @@
 // Esquema de id: unidad_<faccion>_<nivel>, y _mej para la version mejorada.
 // Las filas "prov" son el contenido provisional del prototipo y se sustituyen
 // enteras cuando entren las facciones reales (Fase 3).
+// precio y lote: cuanto cuesta reclutar y cuantas vienen de golpe. Sin precio,
+// la unidad no se recluta en la tienda (las mejoradas solo se consiguen
+// mejorando, y las neutrales no se compran).
 const UNIDADES=[
- {id:"unidad_prov_1",faccion:"prov",nivel:1,hp:18,atk:5,def:3,mv:3,rarity:"Común",mejora:"unidad_prov_1_mej",precioMejora:150},
- {id:"unidad_prov_2",faccion:"prov",nivel:2,hp:11,atk:6,def:1,mv:3,ranged:true,rarity:"Común",mejora:"unidad_prov_2_mej",precioMejora:150},
- {id:"unidad_prov_3",faccion:"prov",nivel:3,hp:10,atk:7,def:1,mv:5,rarity:"Poco Común",mejora:"unidad_prov_3_mej",precioMejora:220,hab:{dobleAtaque:true,alGolpear:{efecto:"ralentiza",rondas:1,valor:2}}},
- {id:"unidad_prov_4",faccion:"prov",nivel:4,hp:28,atk:9,def:5,mv:4,rarity:"Poco Común",mejora:"unidad_prov_4_mej",precioMejora:240},
- {id:"unidad_prov_5",faccion:"prov",nivel:5,hp:10,atk:10,def:2,mv:3,ranged:true,rarity:"Raro",mejora:"unidad_prov_5_mej",precioMejora:300},
+ {id:"unidad_prov_1",faccion:"prov",nivel:1,hp:18,atk:5,def:3,mv:3,rarity:"Común",precio:90,lote:5,mejora:"unidad_prov_1_mej",precioMejora:150},
+ {id:"unidad_prov_2",faccion:"prov",nivel:2,hp:11,atk:6,def:1,mv:3,ranged:true,rarity:"Común",precio:100,lote:6,mejora:"unidad_prov_2_mej",precioMejora:150},
+ {id:"unidad_prov_3",faccion:"prov",nivel:3,hp:10,atk:7,def:1,mv:5,rarity:"Poco Común",precio:140,lote:6,mejora:"unidad_prov_3_mej",precioMejora:220,hab:{dobleAtaque:true,alGolpear:{efecto:"ralentiza",rondas:1,valor:2}}},
+ {id:"unidad_prov_4",faccion:"prov",nivel:4,hp:28,atk:9,def:5,mv:4,rarity:"Poco Común",precio:200,lote:3,mejora:"unidad_prov_4_mej",precioMejora:240},
+ {id:"unidad_prov_5",faccion:"prov",nivel:5,hp:10,atk:10,def:2,mv:3,ranged:true,rarity:"Raro",precio:220,lote:3,mejora:"unidad_prov_5_mej",precioMejora:300},
  {id:"unidad_prov_1_mej",faccion:"prov",nivel:1,mejorada:true,hp:26,atk:7,def:5,mv:3,rarity:"Raro"},
  {id:"unidad_prov_2_mej",faccion:"prov",nivel:2,mejorada:true,hp:15,atk:9,def:2,mv:3,ranged:true,rarity:"Raro"},
  {id:"unidad_prov_3_mej",faccion:"prov",nivel:3,mejorada:true,hp:17,atk:11,def:2,mv:6,rarity:"Épico",hab:{dobleAtaque:true,alGolpear:{efecto:"ralentiza",rondas:1,valor:2}}},
@@ -73,46 +95,46 @@ function buffMoral(v){S.buffs.moral=Math.max(-3,Math.min(3,S.buffs.moral+v))}
 function buffSuerte(v){S.buffs.suerte=Math.max(-3,Math.min(3,S.buffs.suerte+v))}
 
 const HEROES=[
- {n:"Aldric",cls:"Guerrero de Castillo",startArmy:[["unidad_prov_1",6],["unidad_prov_2",4]],ic:"⚔️",hp:84,atk:8,def:4,mv:4,pt:"Ejército: +2 ataque.",color:"#d1495b",quote:"El honor se defiende con el filo, no con palabras.",apply:()=>buffAllAtk(2)},
- {n:"Seraphiel",cls:"Paladín",startArmy:[["unidad_prov_1",7],["unidad_prov_2",5]],ic:"✝️",hp:79,atk:7,def:6,mv:4,pt:"Ejército: +2 defensa.",color:"#f0d98c",quote:"Donde caiga la luz, ahí estaré yo.",apply:()=>buffAllDef(2)},
- {n:"Mirena",cls:"Clériga de Guerra",startArmy:[["unidad_prov_1",7],["unidad_prov_2",5]],ic:"🕊️",hp:70,atk:6,def:4,mv:4,pt:"El grupo cura 6 HP del héroe tras cada victoria.",color:"#f0d98c",quote:"Ninguna herida es más fuerte que mi fe.",apply:()=>buffVitality(6)},
- {n:"Corwin",cls:"Jinete Grifo",startArmy:[["unidad_prov_1",7],["unidad_prov_2",5]],ic:"🦅",hp:75,atk:8,def:3,mv:6,pt:"Vuelo veloz: gran movimiento natural.",color:"#4fb8ae",quote:"El cielo es solo otro campo de batalla.",apply:null},
- {n:"Faelan",cls:"Arquero Élite",startArmy:[["unidad_prov_2",6],["unidad_prov_1",4]],ic:"🏹",hp:62,atk:8,def:2,mv:4,pt:"Arqueros: +2 ataque.",color:"#6fae5a",quote:"Un disparo, un silencio.",apply:()=>buffArcher(2)},
- {n:"Bran",cls:"Maestro de Armas",startArmy:[["unidad_prov_1",8],["unidad_prov_2",5]],ic:"🗡️",hp:75,atk:9,def:3,mv:4,pt:"Héroe: +2 ataque.",color:"#d1495b",quote:"He roto más espadas que promesas.",apply:()=>buffHeroAtk(2)},
- {n:"Godric",cls:"Templario",startArmy:[["unidad_prov_1",8],["unidad_prov_2",5]],ic:"🛡️",hp:88,atk:7,def:7,mv:3,pt:"Héroe: +3 defensa.",color:"#f0d98c",quote:"Mi escudo no conoce la fatiga.",apply:()=>buffHeroDef(3)},
- {n:"Lysandre",cls:"Trovador",startArmy:[["unidad_prov_1",6],["unidad_prov_2",4]],ic:"🎻",hp:66,atk:6,def:3,mv:5,pt:"Soldados: +2 ataque.",color:"#4fb8ae",quote:"Canto para los vivos, lloro por los caídos.",apply:()=>buffSoldier(2)},
- {n:"Yarrow",cls:"Druida",startArmy:[["unidad_prov_1",6],["unidad_prov_2",4]],ic:"🌿",hp:66,atk:6,def:3,mv:4,pt:"El grupo cura 5 HP del héroe tras cada victoria.",color:"#6fae5a",quote:"La tierra recuerda a quien la protege.",apply:()=>buffVitality(5)},
- {n:"Thistle",cls:"Arquero Silvano",startArmy:[["unidad_prov_2",6],["unidad_prov_1",4]],ic:"🌲",hp:57,atk:7,def:2,mv:5,pt:"Arqueros: +3 ataque.",color:"#6fae5a",quote:"El bosque nunca falla su blanco.",apply:()=>buffArcher(3)},
- {n:"Elowen",cls:"Domadora de Unicornios",startArmy:[["unidad_prov_1",6],["unidad_prov_2",4]],ic:"🦄",hp:70,atk:7,def:4,mv:5,pt:"Ejército: +1 defensa.",color:"#cfe3f0",quote:"La pureza también sabe morder.",apply:()=>buffAllDef(1)},
- {n:"Rowan",cls:"Guardabosques",startArmy:[["unidad_prov_2",7],["unidad_prov_1",5]],ic:"🦉",hp:66,atk:8,def:3,mv:5,pt:"14% de probabilidad de golpe crítico.",color:"#6fae5a",quote:"Veo el golpe antes de que exista.",apply:()=>buffCrit(14)},
- {n:"Wren",cls:"Sanadora del Bosque",startArmy:[["unidad_prov_1",6],["unidad_prov_2",4]],ic:"🍃",hp:66,atk:5,def:3,mv:4,pt:"El grupo cura 7 HP del héroe tras cada victoria.",color:"#f0d98c",quote:"Cada aliento que doy se lo regalo a otro.",apply:()=>buffVitality(7)},
- {n:"Zaltar",cls:"Mago de la Torre",startArmy:[["unidad_prov_5",4],["unidad_prov_2",5]],ic:"🔮",hp:53,atk:10,def:2,mv:4,pt:"+4 daño de fuego fijo por golpe del héroe.",color:"#9b6fd1",quote:"El fuego obedece a quien no le teme.",apply:()=>buffFire(4)},
- {n:"Ozmund",cls:"Genio del Saber",startArmy:[["unidad_prov_5",4],["unidad_prov_2",6]],ic:"🧞",hp:57,atk:8,def:2,mv:4,pt:"+28% de experiencia obtenida.",color:"#9b6fd1",quote:"Aprendo de cada batalla, incluso de las que gano.",apply:()=>buffWisdom(28)},
- {n:"Petra",cls:"Alquimista",startArmy:[["unidad_prov_5",3],["unidad_prov_2",4]],ic:"⚗️",hp:62,atk:6,def:2,mv:4,pt:"+25% de oro obtenido en victorias.",color:"#d9a53d",quote:"El oro también se destila.",apply:()=>buffGoldFind(25)},
- {n:"Tindel",cls:"Relojero Arcano",startArmy:[["unidad_prov_5",3],["unidad_prov_2",5]],ic:"⚙️",hp:62,atk:7,def:3,mv:4,pt:"Precios de la tienda 18% más baratos.",color:"#d9a53d",quote:"Cada segundo tiene un precio, y yo lo negocio.",apply:()=>buffDiscount(18)},
- {n:"Malachar",cls:"Nigromante",startArmy:[["unidad_prov_5",4],["unidad_prov_2",5]],ic:"💀",hp:57,atk:6,def:2,mv:4,pt:"Drena 22% del daño causado como vida.",color:"#8a3b6b",quote:"La muerte es solo otro recurso.",apply:()=>buffLifesteal(22)},
- {n:"Nyx",cls:"Señora de los Espectros",startArmy:[["unidad_prov_5",3],["unidad_prov_2",5]],ic:"👻",hp:53,atk:7,def:1,mv:5,pt:"14% de probabilidad de esquivar ataques.",color:"#8a3b6b",quote:"No me verás llegar, solo partir.",apply:()=>buffDodge(14)},
- {n:"Draven",cls:"Vampiro",startArmy:[["unidad_prov_5",4],["unidad_prov_2",6]],ic:"🧛",hp:66,atk:8,def:3,mv:4,pt:"Drena 28% del daño causado como vida.",color:"#8a3b6b",quote:"Tu fuerza será mi próxima comida.",apply:()=>buffLifesteal(28)},
- {n:"Voss",cls:"Liche",startArmy:[["unidad_prov_5",3],["unidad_prov_2",5]],ic:"☠️",hp:57,atk:9,def:2,mv:3,pt:"+3 daño frío fijo por golpe del héroe.",color:"#8a3b6b",quote:"He olvidado el miedo hace siglos.",apply:()=>buffFire(3)},
- {n:"Kessia",cls:"Bruja del Abismo",startArmy:[["unidad_prov_5",4],["unidad_prov_2",5]],ic:"🕯️",hp:57,atk:9,def:2,mv:4,pt:"+4 daño de fuego fijo por golpe del héroe.",color:"#9b6fd1",quote:"El abismo también sabe sonreír.",apply:()=>buffFire(4)},
- {n:"Harwin",cls:"Inquisidor",startArmy:[["unidad_prov_5",4],["unidad_prov_2",5]],ic:"⛓️",hp:70,atk:8,def:4,mv:4,pt:"+5 daño extra contra No Muertos.",color:"#d1495b",quote:"Ningún muerto vuelve a mentirme dos veces.",apply:()=>buffUndead(5)},
- {n:"Torvald",cls:"Cazador de Trolls",startArmy:[["unidad_prov_2",7],["unidad_prov_1",5]],ic:"🔱",hp:75,atk:8,def:3,mv:4,pt:"+4 daño extra contra bestias.",color:"#6fae5a",quote:"Las bestias grandes caen más fuerte.",apply:()=>buffBeast(4)},
- {n:"Morwenna",cls:"Hechicera Oscura",startArmy:[["unidad_prov_5",4],["unidad_prov_2",6]],ic:"🌑",hp:53,atk:9,def:2,mv:4,pt:"16% de probabilidad de golpe crítico.",color:"#9b6fd1",quote:"La suerte es solo magia sin nombre.",apply:()=>buffCrit(16)},
- {n:"Kaida",cls:"Asesina",startArmy:[["unidad_prov_2",10],["unidad_prov_1",7]],ic:"🥷",hp:57,atk:9,def:2,mv:6,pt:"17% de probabilidad de golpe crítico.",color:"#4fb8ae",quote:"Ya estás muerto, solo que aún no lo sabes.",apply:()=>buffCrit(17)},
- {n:"Brenna",cls:"Domadora de Minotauros",startArmy:[["unidad_prov_1",8],["unidad_prov_2",5]],ic:"🐂",hp:79,atk:8,def:4,mv:3,pt:"Ejército: +2 ataque.",color:"#d98a3d",quote:"Mando a quienes nadie más se atreve a mirar.",apply:()=>buffAllAtk(2)},
- {n:"Ragnar",cls:"Bárbaro",startArmy:[["unidad_prov_1",9],["unidad_prov_2",6]],ic:"🪓",hp:88,atk:9,def:3,mv:4,pt:"Héroe: +3 ataque.",color:"#d1495b",quote:"Grito primero, pregunto después.",apply:()=>buffHeroAtk(3)},
- {n:"Aska",cls:"Chamana del Clan",startArmy:[["unidad_prov_5",3],["unidad_prov_2",5]],ic:"🌀",hp:66,atk:6,def:3,mv:4,pt:"El grupo cura 6 HP del héroe tras cada victoria.",color:"#d98a3d",quote:"Los espíritus del clan pelean conmigo.",apply:()=>buffVitality(6)},
- {n:"Ulfric",cls:"Berserker",startArmy:[["unidad_prov_1",10],["unidad_prov_2",7]],ic:"😡",hp:79,atk:10,def:1,mv:5,pt:"16% de probabilidad de golpe crítico.",color:"#d1495b",quote:"El dolor es solo otra forma de furia.",apply:()=>buffCrit(16)},
- {n:"Doran",cls:"Guardián Pétreo",startArmy:[["unidad_prov_1",9],["unidad_prov_2",6]],ic:"🗿",hp:97,atk:6,def:7,mv:3,pt:"Refleja 18% del daño recibido al atacante.",color:"#7d8fa6",quote:"Ni el tiempo me ha movido de mi sitio.",apply:()=>buffThorns(18)},
- {n:"Sable",cls:"Domadora de Serpientes",startArmy:[["unidad_prov_1",6],["unidad_prov_2",4]],ic:"🐍",hp:66,atk:7,def:4,mv:4,pt:"+3 daño extra contra bestias.",color:"#6fae5a",quote:"El veneno también puede ser leal.",apply:()=>buffBeast(3)},
- {n:"Rourke",cls:"Corsario",startArmy:[["unidad_prov_1",7],["unidad_prov_2",5]],ic:"🏴‍☠️",hp:70,atk:7,def:3,mv:5,pt:"+22% de oro obtenido en victorias.",color:"#d98a3d",quote:"No hay tesoro que no valga un riesgo.",apply:()=>buffGoldFind(22)},
- {n:"Talia",cls:"Navegante",startArmy:[["unidad_prov_2",6],["unidad_prov_1",4]],ic:"🧭",hp:66,atk:6,def:3,mv:6,pt:"Gran movimiento natural.",color:"#4fb8ae",quote:"Conozco caminos que ni el viento recuerda.",apply:null},
- {n:"Finch",cls:"Exploradora",startArmy:[["unidad_prov_2",6],["unidad_prov_1",4]],ic:"🥾",hp:66,atk:6,def:3,mv:5,pt:"Precios de la tienda 14% más baratos.",color:"#4fb8ae",quote:"Cada ruina tiene una puerta trasera.",apply:()=>buffDiscount(14)},
- {n:"Jorin",cls:"Monje",startArmy:[["unidad_prov_1",6],["unidad_prov_2",4]],ic:"🥋",hp:70,atk:7,def:4,mv:4,pt:"10% de probabilidad de esquivar ataques.",color:"#cfe3f0",quote:"La calma también golpea fuerte.",apply:()=>buffDodge(10)},
- {n:"Marcus",cls:"Gladiador",startArmy:[["unidad_prov_1",9],["unidad_prov_2",6]],ic:"🏛️",hp:84,atk:9,def:4,mv:3,pt:"+7 oro por cada unidad enemiga eliminada.",color:"#d1495b",quote:"Vine a que me aplaudan, no a que me lloren.",apply:()=>buffPlunder(7)},
- {n:"Sylas",cls:"Cazarrecompensas",startArmy:[["unidad_prov_2",8],["unidad_prov_1",5]],ic:"🎯",hp:62,atk:8,def:2,mv:5,pt:"+9 oro por cada unidad enemiga eliminada.",color:"#4fb8ae",quote:"Tu cabeza ya tiene precio.",apply:()=>buffPlunder(9)},
- {n:"Aldwin",cls:"Comandante de Guerra",startArmy:[["unidad_prov_1",10],["unidad_prov_2",7]],ic:"🎖️",hp:75,atk:7,def:4,mv:4,pt:"Ejército: +1 ataque y +1 defensa.",color:"#d1495b",quote:"Un ejército sin orden es solo una multitud asustada.",apply:()=>{buffAllAtk(1);buffAllDef(1)}},
- {n:"Kordath",cls:"Señor de la Guerra",startArmy:[["unidad_prov_1",12],["unidad_prov_2",8]],ic:"👑",hp:88,atk:9,def:5,mv:4,pt:"Héroe: +2 ataque y +1 defensa.",color:"#e8bd55",quote:"Los reinos caen, mi nombre permanece.",apply:()=>{buffHeroAtk(2);buffHeroDef(1)}}
+ {faccion:"prov",n:"Aldric",cls:"Guerrero de Castillo",startArmy:[["unidad_prov_1",6],["unidad_prov_2",4]],ic:"⚔️",hp:84,atk:8,def:4,mv:4,pt:"Ejército: +2 ataque.",color:"#d1495b",quote:"El honor se defiende con el filo, no con palabras.",apply:()=>buffAllAtk(2)},
+ {faccion:"prov",n:"Seraphiel",cls:"Paladín",startArmy:[["unidad_prov_1",7],["unidad_prov_2",5]],ic:"✝️",hp:79,atk:7,def:6,mv:4,pt:"Ejército: +2 defensa.",color:"#f0d98c",quote:"Donde caiga la luz, ahí estaré yo.",apply:()=>buffAllDef(2)},
+ {faccion:"prov",n:"Mirena",cls:"Clériga de Guerra",startArmy:[["unidad_prov_1",7],["unidad_prov_2",5]],ic:"🕊️",hp:70,atk:6,def:4,mv:4,pt:"El grupo cura 6 HP del héroe tras cada victoria.",color:"#f0d98c",quote:"Ninguna herida es más fuerte que mi fe.",apply:()=>buffVitality(6)},
+ {faccion:"prov",n:"Corwin",cls:"Jinete Grifo",startArmy:[["unidad_prov_1",7],["unidad_prov_2",5]],ic:"🦅",hp:75,atk:8,def:3,mv:6,pt:"Vuelo veloz: gran movimiento natural.",color:"#4fb8ae",quote:"El cielo es solo otro campo de batalla.",apply:null},
+ {faccion:"prov",n:"Faelan",cls:"Arquero Élite",startArmy:[["unidad_prov_2",6],["unidad_prov_1",4]],ic:"🏹",hp:62,atk:8,def:2,mv:4,pt:"Arqueros: +2 ataque.",color:"#6fae5a",quote:"Un disparo, un silencio.",apply:()=>buffArcher(2)},
+ {faccion:"prov",n:"Bran",cls:"Maestro de Armas",startArmy:[["unidad_prov_1",8],["unidad_prov_2",5]],ic:"🗡️",hp:75,atk:9,def:3,mv:4,pt:"Héroe: +2 ataque.",color:"#d1495b",quote:"He roto más espadas que promesas.",apply:()=>buffHeroAtk(2)},
+ {faccion:"prov",n:"Godric",cls:"Templario",startArmy:[["unidad_prov_1",8],["unidad_prov_2",5]],ic:"🛡️",hp:88,atk:7,def:7,mv:3,pt:"Héroe: +3 defensa.",color:"#f0d98c",quote:"Mi escudo no conoce la fatiga.",apply:()=>buffHeroDef(3)},
+ {faccion:"prov",n:"Lysandre",cls:"Trovador",startArmy:[["unidad_prov_1",6],["unidad_prov_2",4]],ic:"🎻",hp:66,atk:6,def:3,mv:5,pt:"Soldados: +2 ataque.",color:"#4fb8ae",quote:"Canto para los vivos, lloro por los caídos.",apply:()=>buffSoldier(2)},
+ {faccion:"prov",n:"Yarrow",cls:"Druida",startArmy:[["unidad_prov_1",6],["unidad_prov_2",4]],ic:"🌿",hp:66,atk:6,def:3,mv:4,pt:"El grupo cura 5 HP del héroe tras cada victoria.",color:"#6fae5a",quote:"La tierra recuerda a quien la protege.",apply:()=>buffVitality(5)},
+ {faccion:"prov",n:"Thistle",cls:"Arquero Silvano",startArmy:[["unidad_prov_2",6],["unidad_prov_1",4]],ic:"🌲",hp:57,atk:7,def:2,mv:5,pt:"Arqueros: +3 ataque.",color:"#6fae5a",quote:"El bosque nunca falla su blanco.",apply:()=>buffArcher(3)},
+ {faccion:"prov",n:"Elowen",cls:"Domadora de Unicornios",startArmy:[["unidad_prov_1",6],["unidad_prov_2",4]],ic:"🦄",hp:70,atk:7,def:4,mv:5,pt:"Ejército: +1 defensa.",color:"#cfe3f0",quote:"La pureza también sabe morder.",apply:()=>buffAllDef(1)},
+ {faccion:"prov",n:"Rowan",cls:"Guardabosques",startArmy:[["unidad_prov_2",7],["unidad_prov_1",5]],ic:"🦉",hp:66,atk:8,def:3,mv:5,pt:"14% de probabilidad de golpe crítico.",color:"#6fae5a",quote:"Veo el golpe antes de que exista.",apply:()=>buffCrit(14)},
+ {faccion:"prov",n:"Wren",cls:"Sanadora del Bosque",startArmy:[["unidad_prov_1",6],["unidad_prov_2",4]],ic:"🍃",hp:66,atk:5,def:3,mv:4,pt:"El grupo cura 7 HP del héroe tras cada victoria.",color:"#f0d98c",quote:"Cada aliento que doy se lo regalo a otro.",apply:()=>buffVitality(7)},
+ {faccion:"prov",n:"Zaltar",cls:"Mago de la Torre",startArmy:[["unidad_prov_5",4],["unidad_prov_2",5]],ic:"🔮",hp:53,atk:10,def:2,mv:4,pt:"+4 daño de fuego fijo por golpe del héroe.",color:"#9b6fd1",quote:"El fuego obedece a quien no le teme.",apply:()=>buffFire(4)},
+ {faccion:"prov",n:"Ozmund",cls:"Genio del Saber",startArmy:[["unidad_prov_5",4],["unidad_prov_2",6]],ic:"🧞",hp:57,atk:8,def:2,mv:4,pt:"+28% de experiencia obtenida.",color:"#9b6fd1",quote:"Aprendo de cada batalla, incluso de las que gano.",apply:()=>buffWisdom(28)},
+ {faccion:"prov",n:"Petra",cls:"Alquimista",startArmy:[["unidad_prov_5",3],["unidad_prov_2",4]],ic:"⚗️",hp:62,atk:6,def:2,mv:4,pt:"+25% de oro obtenido en victorias.",color:"#d9a53d",quote:"El oro también se destila.",apply:()=>buffGoldFind(25)},
+ {faccion:"prov",n:"Tindel",cls:"Relojero Arcano",startArmy:[["unidad_prov_5",3],["unidad_prov_2",5]],ic:"⚙️",hp:62,atk:7,def:3,mv:4,pt:"Precios de la tienda 18% más baratos.",color:"#d9a53d",quote:"Cada segundo tiene un precio, y yo lo negocio.",apply:()=>buffDiscount(18)},
+ {faccion:"prov",n:"Malachar",cls:"Nigromante",startArmy:[["unidad_prov_5",4],["unidad_prov_2",5]],ic:"💀",hp:57,atk:6,def:2,mv:4,pt:"Drena 22% del daño causado como vida.",color:"#8a3b6b",quote:"La muerte es solo otro recurso.",apply:()=>buffLifesteal(22)},
+ {faccion:"prov",n:"Nyx",cls:"Señora de los Espectros",startArmy:[["unidad_prov_5",3],["unidad_prov_2",5]],ic:"👻",hp:53,atk:7,def:1,mv:5,pt:"14% de probabilidad de esquivar ataques.",color:"#8a3b6b",quote:"No me verás llegar, solo partir.",apply:()=>buffDodge(14)},
+ {faccion:"prov",n:"Draven",cls:"Vampiro",startArmy:[["unidad_prov_5",4],["unidad_prov_2",6]],ic:"🧛",hp:66,atk:8,def:3,mv:4,pt:"Drena 28% del daño causado como vida.",color:"#8a3b6b",quote:"Tu fuerza será mi próxima comida.",apply:()=>buffLifesteal(28)},
+ {faccion:"prov",n:"Voss",cls:"Liche",startArmy:[["unidad_prov_5",3],["unidad_prov_2",5]],ic:"☠️",hp:57,atk:9,def:2,mv:3,pt:"+3 daño frío fijo por golpe del héroe.",color:"#8a3b6b",quote:"He olvidado el miedo hace siglos.",apply:()=>buffFire(3)},
+ {faccion:"prov",n:"Kessia",cls:"Bruja del Abismo",startArmy:[["unidad_prov_5",4],["unidad_prov_2",5]],ic:"🕯️",hp:57,atk:9,def:2,mv:4,pt:"+4 daño de fuego fijo por golpe del héroe.",color:"#9b6fd1",quote:"El abismo también sabe sonreír.",apply:()=>buffFire(4)},
+ {faccion:"prov",n:"Harwin",cls:"Inquisidor",startArmy:[["unidad_prov_5",4],["unidad_prov_2",5]],ic:"⛓️",hp:70,atk:8,def:4,mv:4,pt:"+5 daño extra contra No Muertos.",color:"#d1495b",quote:"Ningún muerto vuelve a mentirme dos veces.",apply:()=>buffUndead(5)},
+ {faccion:"prov",n:"Torvald",cls:"Cazador de Trolls",startArmy:[["unidad_prov_2",7],["unidad_prov_1",5]],ic:"🔱",hp:75,atk:8,def:3,mv:4,pt:"+4 daño extra contra bestias.",color:"#6fae5a",quote:"Las bestias grandes caen más fuerte.",apply:()=>buffBeast(4)},
+ {faccion:"prov",n:"Morwenna",cls:"Hechicera Oscura",startArmy:[["unidad_prov_5",4],["unidad_prov_2",6]],ic:"🌑",hp:53,atk:9,def:2,mv:4,pt:"16% de probabilidad de golpe crítico.",color:"#9b6fd1",quote:"La suerte es solo magia sin nombre.",apply:()=>buffCrit(16)},
+ {faccion:"prov",n:"Kaida",cls:"Asesina",startArmy:[["unidad_prov_2",10],["unidad_prov_1",7]],ic:"🥷",hp:57,atk:9,def:2,mv:6,pt:"17% de probabilidad de golpe crítico.",color:"#4fb8ae",quote:"Ya estás muerto, solo que aún no lo sabes.",apply:()=>buffCrit(17)},
+ {faccion:"prov",n:"Brenna",cls:"Domadora de Minotauros",startArmy:[["unidad_prov_1",8],["unidad_prov_2",5]],ic:"🐂",hp:79,atk:8,def:4,mv:3,pt:"Ejército: +2 ataque.",color:"#d98a3d",quote:"Mando a quienes nadie más se atreve a mirar.",apply:()=>buffAllAtk(2)},
+ {faccion:"prov",n:"Ragnar",cls:"Bárbaro",startArmy:[["unidad_prov_1",9],["unidad_prov_2",6]],ic:"🪓",hp:88,atk:9,def:3,mv:4,pt:"Héroe: +3 ataque.",color:"#d1495b",quote:"Grito primero, pregunto después.",apply:()=>buffHeroAtk(3)},
+ {faccion:"prov",n:"Aska",cls:"Chamana del Clan",startArmy:[["unidad_prov_5",3],["unidad_prov_2",5]],ic:"🌀",hp:66,atk:6,def:3,mv:4,pt:"El grupo cura 6 HP del héroe tras cada victoria.",color:"#d98a3d",quote:"Los espíritus del clan pelean conmigo.",apply:()=>buffVitality(6)},
+ {faccion:"prov",n:"Ulfric",cls:"Berserker",startArmy:[["unidad_prov_1",10],["unidad_prov_2",7]],ic:"😡",hp:79,atk:10,def:1,mv:5,pt:"16% de probabilidad de golpe crítico.",color:"#d1495b",quote:"El dolor es solo otra forma de furia.",apply:()=>buffCrit(16)},
+ {faccion:"prov",n:"Doran",cls:"Guardián Pétreo",startArmy:[["unidad_prov_1",9],["unidad_prov_2",6]],ic:"🗿",hp:97,atk:6,def:7,mv:3,pt:"Refleja 18% del daño recibido al atacante.",color:"#7d8fa6",quote:"Ni el tiempo me ha movido de mi sitio.",apply:()=>buffThorns(18)},
+ {faccion:"prov",n:"Sable",cls:"Domadora de Serpientes",startArmy:[["unidad_prov_1",6],["unidad_prov_2",4]],ic:"🐍",hp:66,atk:7,def:4,mv:4,pt:"+3 daño extra contra bestias.",color:"#6fae5a",quote:"El veneno también puede ser leal.",apply:()=>buffBeast(3)},
+ {faccion:"prov",n:"Rourke",cls:"Corsario",startArmy:[["unidad_prov_1",7],["unidad_prov_2",5]],ic:"🏴‍☠️",hp:70,atk:7,def:3,mv:5,pt:"+22% de oro obtenido en victorias.",color:"#d98a3d",quote:"No hay tesoro que no valga un riesgo.",apply:()=>buffGoldFind(22)},
+ {faccion:"prov",n:"Talia",cls:"Navegante",startArmy:[["unidad_prov_2",6],["unidad_prov_1",4]],ic:"🧭",hp:66,atk:6,def:3,mv:6,pt:"Gran movimiento natural.",color:"#4fb8ae",quote:"Conozco caminos que ni el viento recuerda.",apply:null},
+ {faccion:"prov",n:"Finch",cls:"Exploradora",startArmy:[["unidad_prov_2",6],["unidad_prov_1",4]],ic:"🥾",hp:66,atk:6,def:3,mv:5,pt:"Precios de la tienda 14% más baratos.",color:"#4fb8ae",quote:"Cada ruina tiene una puerta trasera.",apply:()=>buffDiscount(14)},
+ {faccion:"prov",n:"Jorin",cls:"Monje",startArmy:[["unidad_prov_1",6],["unidad_prov_2",4]],ic:"🥋",hp:70,atk:7,def:4,mv:4,pt:"10% de probabilidad de esquivar ataques.",color:"#cfe3f0",quote:"La calma también golpea fuerte.",apply:()=>buffDodge(10)},
+ {faccion:"prov",n:"Marcus",cls:"Gladiador",startArmy:[["unidad_prov_1",9],["unidad_prov_2",6]],ic:"🏛️",hp:84,atk:9,def:4,mv:3,pt:"+7 oro por cada unidad enemiga eliminada.",color:"#d1495b",quote:"Vine a que me aplaudan, no a que me lloren.",apply:()=>buffPlunder(7)},
+ {faccion:"prov",n:"Sylas",cls:"Cazarrecompensas",startArmy:[["unidad_prov_2",8],["unidad_prov_1",5]],ic:"🎯",hp:62,atk:8,def:2,mv:5,pt:"+9 oro por cada unidad enemiga eliminada.",color:"#4fb8ae",quote:"Tu cabeza ya tiene precio.",apply:()=>buffPlunder(9)},
+ {faccion:"prov",n:"Aldwin",cls:"Comandante de Guerra",startArmy:[["unidad_prov_1",10],["unidad_prov_2",7]],ic:"🎖️",hp:75,atk:7,def:4,mv:4,pt:"Ejército: +1 ataque y +1 defensa.",color:"#d1495b",quote:"Un ejército sin orden es solo una multitud asustada.",apply:()=>{buffAllAtk(1);buffAllDef(1)}},
+ {faccion:"prov",n:"Kordath",cls:"Señor de la Guerra",startArmy:[["unidad_prov_1",12],["unidad_prov_2",8]],ic:"👑",hp:88,atk:9,def:5,mv:4,pt:"Héroe: +2 ataque y +1 defensa.",color:"#e8bd55",quote:"Los reinos caen, mi nombre permanece.",apply:()=>{buffHeroAtk(2);buffHeroDef(1)}}
 ];
 const RARITY_COLORS={"Común":"#9aa5b1","Poco Común":"#6bd18b","Raro":"#4f9dde","Épico":"#b16fe0","Legendario":"#e8bd55","Ancestral":"#ff4d6d"};
 // --- Encuentros -------------------------------------------------------------
@@ -133,14 +155,20 @@ const ENCUENTROS=[
  [["unidad_neutral_3",7],["unidad_prov_2",3]]
 ];
 
-// El nombre de la oferta es texto propio; el de la unidad sale de NOMBRES.
-const RECRUIT_POOL=[
- {name:"🏹 Refuerzos de Arqueros",tipo:"unidad_prov_2",cant:6,price:100},
- {name:"⚔️ Refuerzos de Soldados",tipo:"unidad_prov_1",cant:5,price:90},
- {name:"🐎 Jinetes",tipo:"unidad_prov_4",cant:3,price:200},
- {name:"🐺 Manada de Lobos",tipo:"unidad_prov_3",cant:6,price:140},
- {name:"🔮 Círculo de Magos",tipo:"unidad_prov_5",cant:3,price:220}
-].map(o=>({...o,desc:"+"+o.cant+" "+NOMBRES[o.tipo].name,fn:()=>addUnit(o.tipo,o.cant)}));
+// Las ofertas de recluta se generan a partir de las unidades de la faccion de
+// la run: con 112 unidades no se escriben a mano, y asi nadie puede comprar
+// tropas de una faccion que no es la suya.
+function unidadesReclutables(faccion){
+ return UNIDADES.filter(u=>u.faccion===faccion&&u.precio&&u.lote);
+}
+function ofertasDeRecluta(faccion){
+ return unidadesReclutables(faccion).map(u=>({
+   name:`${NOMBRES[u.id].icon} ${NOMBRES[u.id].name}`,
+   desc:`+${u.lote} · nivel ${u.nivel}`,
+   price:u.precio,tipo:u.id,cant:u.lote,
+   fn:()=>addUnit(u.id,u.lote)
+ }));
+}
 const ARTIFACT_POOL=[
  {name:"💎 Estandarte de Guerra",desc:"Tus tropas +1 ataque",price:180,fn:()=>{S.buffs.allAtk+=1;S.items.push("Estandarte de Guerra")}},
  {name:"🩸 Reliquia de Sangre",desc:"El héroe recupera 3 vida tras cada combate",price:200,fn:()=>{S.buffs.heal+=3;S.items.push("Reliquia de Sangre")}},

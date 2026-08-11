@@ -45,7 +45,7 @@
 
 *Trabajo de datos, no de motor. Una facción por sesión.*
 
-- [ ] Sistema de facción: la clase de héroe fija la facción y la run recluta solo de ella
+- [x] Sistema de facción: `FACCIONES` en `js/datos.js` con las ocho declaradas, `S.faccion` fijada por la clase del héroe, y la tienda generando ofertas solo de esa facción (`ofertasDeRecluta`). Las unidades ganan `precio` y `lote`
 - [ ] **Castillo** — 14 unidades, 2 clases (Caballero, Clérigo)
 - [ ] **Necrópolis** — 14 unidades, 2 clases (Caballero de la Muerte, Nigromante) + reanimación
 - [ ] **Fortaleza** — 14 unidades, 2 clases (Bárbaro, Chamán)

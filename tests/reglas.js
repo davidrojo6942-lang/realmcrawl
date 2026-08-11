@@ -24,7 +24,9 @@ const NOMBRES_API = [
   'casillasAlcanzables','lineaDeTiro','hayObstaculo','obstaculoAlto',
   'generarObstaculos','aiAct','cell','startCombat','startRound','processTurns',
   'renderBoard','montarAsedio','murosEnPie','torresEnPie','muroEn',
-  'dispararCatapulta','dispararTorres','hayAsedio','danarMuro'
+  'dispararCatapulta','dispararTorres','hayAsedio','danarMuro',
+  'FACCIONES','UNIDADES','HEROES','faccionesJugables','ofertasDeRecluta',
+  'unidadesReclutables','generateShopOffers','renderHeroSelection','showHeroSelection'
 ];
 
 // Cada prueba estrena juego: el estado global se ensucia entre unas y otras.
@@ -613,6 +615,76 @@ function conAsedio() {
   api.S.asedio = null;
   comprobar('asedio: los combates normales no tienen muralla',
     !api.hayAsedio() && api.murosEnPie().length === 0, '');
+}
+// --- facciones -------------------------------------------------------------
+
+// 43) Todo heroe pertenece a una faccion jugable que existe.
+{
+  const api = cargar();
+  const huerfanos = api.HEROES.filter(h => !h.faccion || !api.FACCIONES[h.faccion]);
+  const noJugables = api.HEROES.filter(h => api.FACCIONES[h.faccion] &&
+    api.FACCIONES[h.faccion].jugable === false);
+  comprobar('faccion: ningun heroe sin faccion conocida', huerfanos.length === 0,
+    huerfanos.length + ' huerfanos de ' + api.HEROES.length);
+  comprobar('faccion: ningun heroe de una faccion no jugable', noJugables.length === 0,
+    noJugables.length + ' mal asignados');
+}
+// 44) Toda unidad pertenece a una faccion declarada.
+{
+  const api = cargar();
+  const malas = api.UNIDADES.filter(u => !api.FACCIONES[u.faccion]);
+  comprobar('faccion: ninguna unidad de una faccion inventada', malas.length === 0,
+    malas.map(u => u.id).join(',') || 'todas correctas');
+}
+// 45) Elegir heroe fija la faccion de la run.
+{
+  const api = cargar();
+  api.selectHero(0);
+  comprobar('faccion: la clase del heroe fija la de la run',
+    api.S.faccion === api.HEROES[0].faccion, 'run en ' + api.S.faccion);
+}
+// 46) La tienda solo ofrece tropas de la faccion de la run.
+{
+  const api = cargar();
+  api.selectHero(0);
+  const faccion = api.S.faccion;
+  let ajenas = 0, ofertas = 0;
+  for (let i = 0; i < 30; i++) {
+    api.generateShopOffers(false);
+    for (const o of api.S.shopRecruits) {
+      ofertas++;
+      if (api.T[o.tipo].faccion !== faccion) ajenas++;
+    }
+  }
+  comprobar('faccion: la tienda no ofrece tropas de otra faccion', ajenas === 0,
+    ajenas + ' ajenas de ' + ofertas + ' ofertas');
+}
+// 47) Las unidades reclutables tienen precio y lote; las mejoradas no se compran.
+{
+  const api = cargar();
+  for (const faccion of api.faccionesJugables()) {
+    const reclutables = api.unidadesReclutables(faccion);
+    comprobar('faccion: ' + faccion + ' tiene tropas que reclutar', reclutables.length > 0,
+      reclutables.length + ' unidades');
+    comprobar('faccion: ' + faccion + ' declara precio y lote en todas',
+      reclutables.every(u => u.precio > 0 && u.lote > 0), '');
+    comprobar('faccion: ' + faccion + ' no vende las mejoradas',
+      reclutables.every(u => !u.mejorada), '');
+  }
+}
+// 48) La faccion se ve al elegir heroe y durante la run.
+{
+  const api = cargar();
+  api.showHeroSelection();
+  const tarjetas = elemento(api, 'modalBox').innerHTML;
+  const alguna = Object.values(api.FACCIONES).some(f => tarjetas.includes(f.name));
+  comprobar('faccion: las tarjetas de heroe la muestran', alguna, '');
+
+  api.selectHero(0);
+  api.render();
+  const panel = elemento(api, 'passive').innerHTML;
+  comprobar('faccion: el panel del heroe la muestra',
+    panel.includes(api.FACCIONES[api.S.faccion].name), '');
 }
 
 // ------------------------------------------------------------------ informe

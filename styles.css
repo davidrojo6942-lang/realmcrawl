@@ -46,6 +46,7 @@
 .escnom{color:var(--ec,#9da7bc);font-family:'Cinzel',serif;font-size:12px;letter-spacing:.06em;text-transform:uppercase}
 .spellbar{display:flex;gap:7px;flex-wrap:wrap;margin-top:7px}
 .spell{min-width:150px;text-align:left}
+.faccion{font-size:11px;letter-spacing:.04em;color:var(--fc,#9da7bc);border:1px solid var(--fc,#55637f);border-radius:999px;padding:1px 7px;display:inline-block;margin:3px 0}
 .hab{margin-left:3px;cursor:help}
 .efecto{margin-left:2px;cursor:help}
 .efectos{position:absolute;left:6%;top:4%;font-size:9px;line-height:1;background:#0b0d12cc;border:1px solid #4a5673;border-radius:999px;padding:1px 3px;z-index:3}

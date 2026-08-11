@@ -48,7 +48,7 @@ function rerollHeroSelection(){
 function renderHeroSelection(){
  const b=document.getElementById("modalBox");
  b.className="modalbox wide";
- const cards=S.heroSelectPool.map(i=>{const h=HEROES[i];return `<button class="choice herocard" style="--hc:${h.color}" onclick="selectHero(${i})"><div class="portrait" style="--hc:${h.color}"><span>${h.ic}</span></div><strong>${h.n}</strong><div class="small">${h.cls}</div><div class="small">❤️${h.hp} ⚔️${h.atk} 🛡️${h.def} 👣${h.mv}</div><div class="quote">"${h.quote}"</div><div class="small hp-passive">${h.pt}</div></button>`;}).join("");
+ const cards=S.heroSelectPool.map(i=>{const h=HEROES[i];const f=FACCIONES[h.faccion]||{name:"—",icon:"",color:"#55637f"};return `<button class="choice herocard" style="--hc:${h.color}" onclick="selectHero(${i})"><div class="portrait" style="--hc:${h.color}"><span>${h.ic}</span></div><strong>${h.n}</strong><div class="small">${h.cls}</div><div class="faccion" style="--fc:${f.color}">${f.icon} ${f.name}</div><div class="small">❤️${h.hp} ⚔️${h.atk} 🛡️${h.def} 👣${h.mv}</div><div class="quote">"${h.quote}"</div><div class="small hp-passive">${h.pt}</div></button>`;}).join("");
  b.innerHTML=`<h2>🧙 Elige tu héroe</h2><p class="hint">Elige uno de estos 3 héroes, cada uno con su propio ejército inicial.</p><div class="herogrid">${cards}</div><div class="actions"><button onclick="rerollHeroSelection()" ${(S.heroRerollsLeft||0)<=0?"disabled":""}>🔄 Volver a tirar (quedan ${S.heroRerollsLeft||0})</button></div>`;
  document.getElementById("modal").style.display="flex";
 }
@@ -58,11 +58,15 @@ function selectHero(i){
  if(h.apply)h.apply();
  S.hero={...T.hero,id:"hero",hp:T.hero.hp,maxHp:T.hero.hp,x:S.hero.x,y:S.hero.y,alive:true};
  S.heroName=h.n;S.heroIcon=h.ic;S.heroClass=h.cls;S.passive=h.pt;S.heroColor=h.color;S.heroQuote=h.quote;
+ // La clase fija la faccion de toda la run: a partir de aqui solo se recluta
+ // y se mejora dentro de ella.
+ S.faccion=h.faccion;
  S.units=[];
  (h.startArmy||[]).forEach(([type,n])=>S.units.push(makeUnit(type,n,1,4)));
  document.getElementById("modalBox").className="modalbox";
  document.getElementById("modal").style.display="none";
- log(`🧙 Eliges a ${h.n}, ${h.cls}. ${h.pt}`);
+ const f=FACCIONES[h.faccion];
+ log(`🧙 Eliges a ${h.n}, ${h.cls} de ${f?f.name:"sin facción"}. ${h.pt}`);
  startCombat();
 }
 function showChoices(title,sub,choices){
@@ -105,7 +109,9 @@ function render(){
  document.getElementById("hanimo").textContent=`😊 Moral ${signo(S.buffs.moral)} · 🍀 Suerte ${signo(S.buffs.suerte)}`
    +(S.libro?` · 🔷 ${S.mana}/${S.manaMax} · 🔮 ${poderMagico()} · 📚 ${conocimiento()}`:"");
  document.getElementById("hbar").style.width=Math.max(0,100*S.hero.hp/S.hero.maxHp)+"%";
- document.getElementById("passive").innerHTML=(S.heroClass?`<b>Clase:</b> ${S.heroClass}<br>`:"")+"<b>Pasiva:</b> "+(S.passive||"Elige un héroe al inicio.");
+ const fac=FACCIONES[S.faccion];
+ document.getElementById("passive").innerHTML=(fac?`<b>Facción:</b> <span style="color:${fac.color}">${fac.icon} ${fac.name}</span><br>`:"")
+   +(S.heroClass?`<b>Clase:</b> ${S.heroClass}<br>`:"")+"<b>Pasiva:</b> "+(S.passive||"Elige un héroe al inicio.");
  document.getElementById("army").innerHTML=S.units.filter(u=>u.alive&&u.n>0).map(u=>{
    const t=T[u.type];
    const atk=t.atk+(u.type==="unidad_prov_1"?S.buffs.soldierAtk:0)+(u.type==="unidad_prov_2"?S.buffs.archerAtk:0)+S.buffs.allAtk;

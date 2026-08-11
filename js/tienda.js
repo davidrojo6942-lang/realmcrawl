@@ -13,7 +13,11 @@ function upgradeUnitType(baseType){
 function generateShopOffers(isBoss){
  const upgTypes=ownedUpgradeableTypes();
  const upgPool=[...upgTypes];S.shopUpgrades=[];for(let i=0;i<3&&upgPool.length;i++){const t=upgPool.splice(rand(upgPool.length),1)[0];S.shopUpgrades.push({type:t,price:UNIT_UPGRADES[t].price,sold:false});}
- let recruitArr=[...RECRUIT_POOL];S.shopRecruits=[];for(let i=0;i<3;i++)S.shopRecruits.push({...recruitArr.splice(rand(recruitArr.length),1)[0],sold:false});
+ // Solo tropas de la faccion de la run: es la regla que hace que dos partidas
+ // no se parezcan (GDD).
+ let recruitArr=ofertasDeRecluta(S.faccion);
+ S.shopRecruits=[];
+ for(let i=0;i<3&&recruitArr.length;i++)S.shopRecruits.push({...recruitArr.splice(rand(recruitArr.length),1)[0],sold:false});
  let artifactArr=[...ARTIFACT_POOL];S.shopArtifacts=[];for(let i=0;i<2;i++)S.shopArtifacts.push({...artifactArr.splice(rand(artifactArr.length),1)[0],sold:false});
  // El libro es la puerta a la magia: se ofrece siempre hasta que se compra,
  // en vez de dejarlo al azar del surtido.
