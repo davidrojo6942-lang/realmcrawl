@@ -12,7 +12,7 @@ const FACCIONES={
  // faccion, no una constante escondida en el combate.
  necropolis:{name:"Necrópolis",icon:"💀",color:"#8a3b6b",contenido:true,unidadReanimada:"unidad_necropolis_1"},
  fortaleza:{name:"Fortaleza",icon:"🪓",color:"#d98a3d",contenido:true},
- bastion:{name:"Bastión",icon:"🌲",color:"#6fae5a",contenido:false},
+ bastion:{name:"Bastión",icon:"🌲",color:"#6fae5a",contenido:true},
  torre:{name:"Torre",icon:"🔮",color:"#9b6fd1",contenido:false},
  mazmorra:{name:"Mazmorra",icon:"🕷️",color:"#5b4b8a",contenido:false},
  inferno:{name:"Inferno",icon:"🔥",color:"#d1495b",contenido:false},
@@ -100,6 +100,24 @@ const UNIDADES=[
  {id:"unidad_fortaleza_6_mej",faccion:"fortaleza",nivel:6,mejorada:true,hp:90,atk:21,def:13,mv:7,ranged:true,rarity:"Legendario",hab:{area:true}},
  {id:"unidad_fortaleza_7_mej",faccion:"fortaleza",nivel:7,mejorada:true,hp:190,atk:29,def:17,mv:7,rarity:"Ancestral",moral:2,hab:{dobleAtaque:true}},
 
+
+ // --- Bastion: la Espesura de Nael. Tiradores y velocidad (GDD) ------------
+ // Se mueve antes que nadie y dispara pronto; aguanta menos que Castillo.
+ {id:"unidad_bastion_1",faccion:"bastion",nivel:1,hp:10,atk:5,def:3,mv:6,rarity:"Común",precio:70,lote:8,mejora:"unidad_bastion_1_mej",precioMejora:110},
+ {id:"unidad_bastion_2",faccion:"bastion",nivel:2,hp:20,atk:6,def:7,mv:3,rarity:"Común",precio:110,lote:5,mejora:"unidad_bastion_2_mej",precioMejora:150},
+ {id:"unidad_bastion_3",faccion:"bastion",nivel:3,hp:15,atk:9,def:5,mv:6,ranged:true,rarity:"Poco Común",precio:150,lote:6,mejora:"unidad_bastion_3_mej",precioMejora:210},
+ {id:"unidad_bastion_4",faccion:"bastion",nivel:4,hp:30,atk:11,def:8,mv:8,rarity:"Poco Común",precio:260,lote:3,mejora:"unidad_bastion_4_mej",precioMejora:250,hab:{vuelo:true}},
+ {id:"unidad_bastion_5",faccion:"bastion",nivel:5,hp:55,atk:12,def:12,mv:3,rarity:"Raro",precio:330,lote:2,mejora:"unidad_bastion_5_mej",precioMejora:300,hab:{alGolpear:{efecto:"ralentiza",rondas:2,valor:2}}},
+ {id:"unidad_bastion_6",faccion:"bastion",nivel:6,hp:90,atk:15,def:14,mv:8,rarity:"Épico",precio:510,lote:2,mejora:"unidad_bastion_6_mej",precioMejora:410,hab:{sinRespuesta:true}},
+ {id:"unidad_bastion_7",faccion:"bastion",nivel:7,hp:170,atk:21,def:19,mv:8,rarity:"Legendario",precio:880,lote:1,mejora:"unidad_bastion_7_mej",precioMejora:690,hab:{vuelo:true}},
+ {id:"unidad_bastion_1_mej",faccion:"bastion",nivel:1,mejorada:true,hp:12,atk:6,def:4,mv:7,rarity:"Poco Común"},
+ {id:"unidad_bastion_2_mej",faccion:"bastion",nivel:2,mejorada:true,hp:22,atk:7,def:9,mv:4,rarity:"Raro"},
+ {id:"unidad_bastion_3_mej",faccion:"bastion",nivel:3,mejorada:true,hp:17,atk:10,def:6,mv:7,ranged:true,rarity:"Raro",hab:{dobleAtaque:true}},
+ {id:"unidad_bastion_4_mej",faccion:"bastion",nivel:4,mejorada:true,hp:34,atk:13,def:9,mv:10,rarity:"Épico",hab:{vuelo:true,sinRespuesta:true}},
+ {id:"unidad_bastion_5_mej",faccion:"bastion",nivel:5,mejorada:true,hp:65,atk:14,def:13,mv:4,rarity:"Épico",hab:{alGolpear:{efecto:"aturde",rondas:1,valor:1}}},
+ {id:"unidad_bastion_6_mej",faccion:"bastion",nivel:6,mejorada:true,hp:100,atk:17,def:16,mv:9,rarity:"Legendario",hab:{sinRespuesta:true,dobleAtaque:true}},
+ {id:"unidad_bastion_7_mej",faccion:"bastion",nivel:7,mejorada:true,hp:200,atk:25,def:22,mv:10,rarity:"Ancestral",hab:{vuelo:true,area:true}},
+
  {id:"unidad_neutral_1",faccion:"neutral",nivel:1,hp:12,atk:4,def:1,mv:3,hab:{alGolpear:{efecto:"veneno",rondas:3,valor:8}}},
  {id:"unidad_neutral_2",faccion:"neutral",nivel:2,hp:35,atk:8,def:5,mv:2},
  {id:"unidad_neutral_3",faccion:"neutral",nivel:3,hp:15,atk:5,def:2,mv:3,hab:{drenaje:50,sinMoral:true}}
@@ -164,6 +182,21 @@ const NOMBRES={
  unidad_fortaleza_5_mej:{name:"Señores del Trueno",icon:"🦅"},
  unidad_fortaleza_6_mej:{name:"Reyes Cíclopes",icon:"👁️"},
  unidad_fortaleza_7_mej:{name:"Colosos Ancestrales",icon:"🦣"},
+ // Bastion: la Espesura de Nael, con el Claro y la Savia.
+ unidad_bastion_1:{name:"Centauros de Nael",icon:"🏇"},
+ unidad_bastion_2:{name:"Enanos del Claro",icon:"⛏️"},
+ unidad_bastion_3:{name:"Arqueros de la Espesura",icon:"🏹"},
+ unidad_bastion_4:{name:"Pegasos de Nael",icon:"🦄"},
+ unidad_bastion_5:{name:"Guardias de Roble",icon:"🌳"},
+ unidad_bastion_6:{name:"Unicornios del Claro",icon:"🦄"},
+ unidad_bastion_7:{name:"Dragón de la Savia",icon:"🐲"},
+ unidad_bastion_1_mej:{name:"Capitanes Centauros",icon:"🏇"},
+ unidad_bastion_2_mej:{name:"Enanos Rúnicos",icon:"⛏️"},
+ unidad_bastion_3_mej:{name:"Arqueros Gemelos",icon:"🎯"},
+ unidad_bastion_4_mej:{name:"Pegasos de Plata",icon:"🦄"},
+ unidad_bastion_5_mej:{name:"Ancianos de Roble",icon:"🌳"},
+ unidad_bastion_6_mej:{name:"Unicornios de Guerra",icon:"🦄"},
+ unidad_bastion_7_mej:{name:"Dragón Dorado",icon:"🐲"},
  unidad_neutral_1:{name:"Goblins",icon:"👺"},
  unidad_neutral_2:{name:"Ogros",icon:"👹"},
  unidad_neutral_3:{name:"No muertos",icon:"💀"}
@@ -206,6 +239,10 @@ const HEROES=[
  // --- Necropolis: reanima parte de las bajas del enemigo tras cada victoria --
  {faccion:"necropolis",n:"Lord Karv",cls:"Caballero de la Muerte",startArmy:[["unidad_necropolis_1",15],["unidad_necropolis_2",5],["unidad_necropolis_5",2]],ic:"🐴",hp:84,atk:9,def:6,mv:4,reanima:15,pt:"Reanima el 15% de las bajas enemigas y el ejército gana +1 ataque.",color:"#8a3b6b",quote:"Los míos no descansan. Yo tampoco.",apply:()=>buffAllAtk(1)},
  {faccion:"necropolis",n:"Nerath",cls:"Nigromante",startArmy:[["unidad_necropolis_1",13],["unidad_necropolis_2",4],["unidad_necropolis_5",2]],ic:"💀",hp:66,atk:7,def:4,mv:4,reanima:30,pt:"Reanima el 30% de las bajas enemigas.",color:"#8a3b6b",quote:"Cada batalla me deja más ejército del que traía.",apply:null},
+
+ // --- Bastion: tiradores y velocidad ----------------------------------------
+ {faccion:"bastion",n:"Ilya",cls:"Guardabosques",startArmy:[["unidad_bastion_1",10],["unidad_bastion_3",6]],ic:"🏹",hp:75,atk:9,def:4,mv:5,pt:"Arqueros: +2 ataque y 12% de crítico.",color:"#6fae5a",quote:"La Espesura ve antes de que llegues.",apply:()=>{buffArcher(2);buffCrit(12)}},
+ {faccion:"bastion",n:"Sylvaine",cls:"Druida",startArmy:[["unidad_bastion_1",9],["unidad_bastion_2",5],["unidad_bastion_3",5]],ic:"🌿",hp:70,atk:7,def:5,mv:5,pt:"+1 Poder mágico y el héroe cura 6 HP tras cada victoria.",color:"#6fae5a",quote:"La savia recuerda cada herida del bosque.",apply:()=>{S.buffs.poder++;buffVitality(6)}},
 
  // --- Fortaleza: la furia como pasiva ---------------------------------------
  {faccion:"fortaleza",n:"Gorak",cls:"Bárbaro",startArmy:[["unidad_fortaleza_1",10],["unidad_fortaleza_2",4],["unidad_fortaleza_3",4]],ic:"🪓",hp:92,atk:11,def:3,mv:5,pt:"+2 moral: tus tropas repiten turno a menudo.",color:"#d98a3d",quote:"Gorr no reza. Gorr golpea.",apply:()=>buffMoral(2)},
