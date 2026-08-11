@@ -115,6 +115,24 @@ const HEROES=[
  {n:"Kordath",cls:"Señor de la Guerra",startArmy:[["unidad_prov_1",12],["unidad_prov_2",8]],ic:"👑",hp:88,atk:9,def:5,mv:4,pt:"Héroe: +2 ataque y +1 defensa.",color:"#e8bd55",quote:"Los reinos caen, mi nombre permanece.",apply:()=>{buffHeroAtk(2);buffHeroDef(1)}}
 ];
 const RARITY_COLORS={"Común":"#9aa5b1","Poco Común":"#6bd18b","Raro":"#4f9dde","Épico":"#b16fe0","Legendario":"#e8bd55","Ancestral":"#ff4d6d"};
+// --- Encuentros -------------------------------------------------------------
+// Un preset por combate: pilas enemigas con su tipo y numero. Aqui se ajusta la
+// curva de dificultad sin tocar el motor.
+//
+// Calibrado contra el simulador DESPUES de arreglar la IA (que antes avanzaba
+// una casilla por turno y regalaba al jugador cuatro rondas de disparo). Con la
+// IA moviendose de verdad, los numeros de antes hacian el juego imposible.
+// Medido con el simulador: con estas cifras gana el 58% de sus partidas. Con
+// las de antes (casi el doble de enemigos) ganaba el 2%, y bajandolas otro 15%
+// se sube al 73%: la curva es muy sensible, medir antes de tocar.
+const ENCUENTROS=[
+ [["unidad_neutral_1",5],["unidad_neutral_1",3]],
+ [["unidad_neutral_1",6],["unidad_prov_2",3]],
+ [["unidad_neutral_3",5],["unidad_neutral_3",3]],
+ [["unidad_neutral_2",2],["unidad_neutral_1",4]],
+ [["unidad_neutral_3",7],["unidad_prov_2",3]]
+];
+
 // El nombre de la oferta es texto propio; el de la unidad sale de NOMBRES.
 const RECRUIT_POOL=[
  {name:"🏹 Refuerzos de Arqueros",tipo:"unidad_prov_2",cant:6,price:100},

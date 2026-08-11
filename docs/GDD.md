@@ -70,6 +70,7 @@ Las 112 unidades dejan de ser un menú y pasan a ser **ocho juegos dentro del ju
 
 - El héroe lanza **un hechizo por ronda**, gastando maná (Poder mágico determina el efecto, Conocimiento el maná máximo).
 - Cuatro escuelas: **Aire, Tierra, Fuego, Agua**, con niveles de dominio que abaratan y potencian.
+- **Decidido al implementar (v0.9):** los obstáculos bajos (tronco, matorral, osamenta) bloquean el paso; solo los altos (roca, árbol) tapan además la línea de tiro, y nunca hay más de dos por combate. Si cortasen todos, los tiradores no dispararían casi nunca: toda línea de un lado al otro cruza la franja central donde están.
 - **Decidido al implementar (v0.9):** el maná se rellena por completo al empezar cada combate. En una run de 20 minutos, arrastrar maná entre 9 combates es contabilidad y no decisión; el límite interesante es el coste y el hechizo por ronda dentro de la batalla. Lanzar un hechizo consume el turno del héroe.
 - Categorías: daño directo (Bola de fuego, Rayo), bendiciones (Bendición, Prisa, Escudo), maldiciones (Maldición, Lentitud, Debilidad), utilidad (Teletransporte, Portal, Resurrección).
 - El libro se construye durante la run: los hechizos se compran en la tienda, no se conocen todos desde el inicio.

@@ -121,19 +121,25 @@ function renderBoard(){
  const actor=S.phase==="combat"?currentActor():null;
  const actorIsPlayer=actor&&isPlayerActor(actor);
  const fxAtk=S.fxAtk||[],fxHurt=S.fxHurt||[],fxDir=S.fxDir||{};
+ // Se calcula una vez por dibujado, no una por casilla.
+ const alcanzables=actorIsPlayer?casillasAlcanzables(actor):null;
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
   let u=unitAt(x,y),cls="cell"+((x+y)%2?" alt":"");
+  const obs=(S.obstaculos||[]).find(o=>o.x===x&&o.y===y);
+  if(obs)cls+=" obstaculo";
   if(actor&&u&&u.id===actor.id)cls+=" sel";
   if(u&&S.pendingTarget&&u.id===S.pendingTarget)cls+=" pending";
   if(actorIsPlayer){
-    if(!u&&d(actor,{x,y})<=unitMove(actor))cls+=" move";
+    if(!u&&!obs&&alcanzables.has(key(x,y)))cls+=" move";
     if(u&&S.enemy.includes(u)){
       const info=unitInfo(actor);
       const canRanged=actor.id!=="hero"&&info.ranged&&(S.shots[actor.id]||0)>0;
-      if(d(actor,u)<=1||canRanged)cls+=" attack";
+      const dist=d(actor,u);
+      if(dist<=1||(canRanged&&lineaDeTiro(actor,u)))cls+=" attack";
     }
   }
   let content="";
+  if(obs)content=`<span class="obsicon" title="${obs.name}: bloquea el paso y la línea de tiro">${obs.icon}</span>`;
   if(u){
     if(fxAtk.includes(u.id))cls+=" fx-atk";
     if(fxHurt.includes(u.id))cls+=" fx-hurt";

@@ -35,7 +35,7 @@
 - [x] **Efectos temporales**: `js/efectos.js` — veneno, ralentizar, debilitar y bendecir, con duración en rondas y caducidad al empezar cada ronda. Habilidad `alGolpear` para dejarlos al atacar. `bendice` y `debilita` están listos y probados, a la espera de que los hechizos los lancen
 - [x] **Magia**: `js/magia.js` — maná (Conocimiento × 10, se rellena en cada combate), Poder mágico, un hechizo por ronda y libro en la tienda. Tres hechizos de muestra; el catálogo va en la tarea siguiente
 - [x] **Escuelas y hechizos**: Aire, Tierra, Fuego, Agua — 12 hechizos (daño, bendiciones, maldiciones, utilidad), efectos nuevos (acelerar, proteger, aturdir) y pergaminos en la tienda para aprender. Los niveles de dominio de escuela quedan en `IDEAS.md`
-- [ ] **Obstáculos** en el tablero (bloquean paso y línea de tiro; la IA sabe rodearlos)
+- [x] **Obstáculos** en el tablero (`js/tablero.js`): bloquean el paso, y los altos también la línea de tiro. Movimiento por búsqueda en anchura, vuelo ya operativo, IA rehecha (usa todo su movimiento y rodea). Obligó a recalibrar `ENCUENTROS`
 - [ ] **Asedio** para el jefe: murallas, torres, puerta, catapulta
 - [ ] Simulador ampliado: valida hechizos y habilidades, no solo golpes
 

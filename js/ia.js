@@ -1,18 +1,47 @@
 // Realmcrawl — IA del enemigo.
+//
+// Tres decisiones por turno: atacar si puede, si no acercarse todo lo que le
+// permita su velocidad rodeando los obstaculos, y si no puede ni eso, cubrirse.
+
+function objetivosDeLaIA(){return allPlayer().filter(u=>u.alive!==false&&u.hp>0)}
+
+// A quien puede pegar ya: pegado a el, o a distancia si le quedan tiros y hay
+// linea despejada. Entre varios, la pila mas debil, que rematar quita dano del
+// tablero. El heroe se deja para el final aunque tenga menos vida que nadie:
+// ir siempre a por el es matar la partida en tres golpes, no jugar.
+function objetivoAlAlcance(e,objetivos){
+ const info=T[e.type]||{};
+ const puedeDisparar=!!info.ranged&&(S.shots[e.id]||0)>0;
+ const alcanzables=objetivos.filter(t=>{
+   const dist=d(e,t);
+   if(dist<=1)return true;
+   return puedeDisparar&&lineaDeTiro(e,t);
+ });
+ if(!alcanzables.length)return null;
+ const tropas=alcanzables.filter(t=>t.id!=="hero");
+ const lista=tropas.length?tropas:alcanzables;
+ return lista.reduce((mejor,t)=>!mejor||t.hp<mejor.hp?t:mejor,null);
+}
 
 function aiAct(e){
- const targets=allPlayer().filter(u=>u.alive!==false&&u.hp>0);
- if(!targets.length)return;
- let target=targets[0],bestDist=d(e,target);
- for(const t of targets){const dist=d(e,t);if(dist<bestDist){bestDist=dist;target=t;}}
- const ranged=T[e.type]&&T[e.type].ranged;
- const shotsLeft=S.shots[e.id]||0;
- if(bestDist<=1||(ranged&&shotsLeft>0)){
-   performAttack(e,target);
- }else{
-   let dx=Math.sign(target.x-e.x),dy=Math.sign(target.y-e.y);
-   if(Math.abs(dx)+Math.abs(dy)===2){if(rand(2))dx=0;else dy=0}
-   let nx=e.x+dx,ny=e.y+dy;
-   if(!unitAt(nx,ny)){e.x=nx;e.y=ny;}
+ const objetivos=objetivosDeLaIA();
+ if(!objetivos.length)return;
+
+ const alAlcance=objetivoAlAlcance(e,objetivos);
+ if(alAlcance){performAttack(e,alAlcance);return}
+
+ // Nadie a tiro: acercarse al mas cercano usando todo el movimiento.
+ let presa=objetivos[0],mejorDist=d(e,presa);
+ for(const t of objetivos){const dist=d(e,t);if(dist<mejorDist){mejorDist=dist;presa=t}}
+
+ let destino=null,distDestino=mejorDist;
+ for(const k of casillasAlcanzables(e)){
+   const c=pos(k);
+   const dist=d(c,presa);
+   if(dist<distDestino){distDestino=dist;destino=c}
  }
+ if(destino){e.x=destino.x;e.y=destino.y;return}
+
+ // Ni atacar ni avanzar: al menos cubrirse.
+ e.defending=true;
 }

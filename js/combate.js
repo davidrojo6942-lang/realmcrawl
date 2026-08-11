@@ -10,18 +10,12 @@ function formation(list,xCol){
 }
 function startCombat(){
  S.stage++;S.turn=0;S.phase="combat";S.round=0;
- const presets=[
-  [["unidad_neutral_1",10],["unidad_neutral_1",7]],
-  [["unidad_neutral_1",12],["unidad_prov_2",6]],
-  [["unidad_neutral_3",10],["unidad_neutral_3",7]],
-  [["unidad_neutral_2",3],["unidad_neutral_1",9]],
-  [["unidad_neutral_3",14],["unidad_prov_2",8]]
- ];
- let p=presets[Math.min(S.stage-1,presets.length-1)];
+ let p=ENCUENTROS[Math.min(S.stage-1,ENCUENTROS.length-1)];
  S.enemy=p.map((e,i)=>({id:"e"+S.stage+i,type:e[0],n:e[1]+Math.floor(S.stage/3),hp:e[1]*T[e[0]].hp,maxHp:e[1]*T[e[0]].hp,alive:true,x:7,y:1}));
  formation(S.enemy,7);
  formation([S.hero,...S.units.filter(u=>u.alive)],1);
  S.shots={};
+ generarObstaculos();
  // El mana se rellena en cada combate: dentro de la batalla el limite es el
  // coste y el hechizo por ronda, no la contabilidad entre encuentros.
  S.manaMax=manaMaximo();S.mana=S.manaMax;S.hechizoPendiente=null;
@@ -154,21 +148,22 @@ function cell(x,y){
    const dist=d(actor,target);
    const info=unitInfo(actor);
    const canRanged=actor.id!=="hero"&&info.ranged&&(S.shots[actor.id]||0)>0;
-   if(dist<=1||canRanged){
+   const conLinea=dist<=1||lineaDeTiro(actor,target);
+   if((dist<=1||canRanged)&&conLinea){
      if(S.pendingTarget===target.id){
        S.pendingTarget=null;resetFx();performAttack(actor,target);advance();
      }else{
        S.pendingTarget=target.id;render();
      }
    }else{
-     S.pendingTarget=null;log("Objetivo fuera de alcance.");render();
+     S.pendingTarget=null;log(conLinea?"Objetivo fuera de alcance.":"No hay línea de tiro: algo se interpone.");render();
    }
    return;
  }
  if(!target){
    S.pendingTarget=null;
-   if(d(actor,{x,y})<=unitMove(actor)){resetFx();actor.x=x;actor.y=y;log(`${unitInfo(actor).name} se mueve.`);advance();}
-   else render();
+   if(puedeIr(actor,x,y)){resetFx();actor.x=x;actor.y=y;log(`${unitInfo(actor).name} se mueve.`);advance();}
+   else{if(hayObstaculo(x,y))log("Ahí no se puede pasar.");render()}
    return;
  }
  S.pendingTarget=null;render();
@@ -344,6 +339,7 @@ function bossFight(){
  formation(S.enemy,7);
  formation([S.hero,...S.units.filter(u=>u.alive)],1);
  S.shots={};
+ generarObstaculos();
  // El mana se rellena en cada combate: dentro de la batalla el limite es el
  // coste y el hechizo por ronda, no la contabilidad entre encuentros.
  S.manaMax=manaMaximo();S.mana=S.manaMax;S.hechizoPendiente=null;

@@ -101,6 +101,8 @@ globalThis.__api = {
   choose: choose, selectHero: selectHero,
   HECHIZOS: HECHIZOS, hechizosDisponibles: hechizosDisponibles,
   puedeLanzar: puedeLanzar, elegirHechizo: elegirHechizo,
+  casillasAlcanzables: casillasAlcanzables, lineaDeTiro: lineaDeTiro,
+  pos: pos, hayObstaculo: hayObstaculo,
   buyUpgrade: buyUpgrade, buyRecruit: buyRecruit, buyArtifact: buyArtifact,
   rerollShop: rerollShop, leaveShop: leaveShop
 };
@@ -146,6 +148,7 @@ function objetivoAtacable(api, actor) {
   for (const e of enemigosVivos(api)) {
     const dist = api.d(actor, e);
     if (dist > 1 && !puedeDisparar) continue;
+    if (dist > 1 && !api.lineaDeTiro(actor, e)) continue;
     // concentrar el fuego: rematar la pila mas debil quita danno del tablero antes
     if (!mejor || e.hp < mejor.hp) mejor = e;
   }
@@ -159,20 +162,18 @@ function distanciaAlEnemigoMasCercano(api, casilla, enemigos) {
 }
 
 // direccion: -1 acercarse (tropas cuerpo a cuerpo), +1 alejarse (heroe y arqueros sin flechas)
+// Solo entre las casillas a las que el juego dejaria ir: con obstaculos de por
+// medio, proponer un destino inalcanzable deja el turno sin avanzar.
 function mejorCasilla(api, actor, direccion) {
   const enemigos = enemigosVivos(api);
   if (!enemigos.length) return null;
-  const alcance = api.unitMove(actor);
   const actual = distanciaAlEnemigoMasCercano(api, actor, enemigos);
   let mejor = null;
   let mejorDist = actual;
-  for (let y = 0; y < api.H; y++) {
-    for (let x = 0; x < api.W; x++) {
-      if (api.unitAt(x, y)) continue;
-      if (api.d(actor, { x, y }) > alcance) continue;
-      const dist = distanciaAlEnemigoMasCercano(api, { x, y }, enemigos);
-      if (direccion < 0 ? dist < mejorDist : dist > mejorDist) { mejorDist = dist; mejor = { x, y }; }
-    }
+  for (const k of api.casillasAlcanzables(actor)) {
+    const c = api.pos(k);
+    const dist = distanciaAlEnemigoMasCercano(api, c, enemigos);
+    if (direccion < 0 ? dist < mejorDist : dist > mejorDist) { mejorDist = dist; mejor = c; }
   }
   return mejor;
 }
@@ -345,6 +346,7 @@ function jugarPartida(codigo, indiceHeroe, semilla) {
 
     informe.resultado = api.S.phase;
     informe.puntuacion = api.S.score;
+    informe.registro = (api.S.log || []).slice(0, 60);
   } catch (e) {
     informe.error = e;
     try { informe.resultado = api.S.phase; } catch (_) { informe.resultado = 'desconocida'; }
@@ -356,7 +358,7 @@ function jugarPartida(codigo, indiceHeroe, semilla) {
 // -------------------------------------------------------------------- informe
 
 function leerArgumentos() {
-  const opciones = { partidas: 3, heroe: null, semilla: 1, detalle: false };
+  const opciones = { partidas: 3, heroe: null, semilla: 1, detalle: false, registro: false };
   for (const arg of process.argv.slice(2)) {
     const m = /^--([a-z]+)(?:=(.*))?$/.exec(arg);
     if (!m) { console.error('Argumento no reconocido: ' + arg); process.exit(2); }
@@ -365,6 +367,7 @@ function leerArgumentos() {
     else if (clave === 'heroe') opciones.heroe = parseInt(valor, 10);
     else if (clave === 'semilla') opciones.semilla = parseInt(valor, 10) || 1;
     else if (clave === 'detalle') opciones.detalle = true;
+    else if (clave === 'registro') opciones.registro = true;
     else { console.error('Opcion desconocida: --' + clave); process.exit(2); }
   }
   return opciones;
@@ -404,6 +407,15 @@ function main() {
   }
   if (!opciones.detalle) console.log('');
   const segundos = ((Date.now() - inicio) / 1000).toFixed(1);
+
+  // --registro: el diario de la primera partida, para depurar sin adivinar.
+  if (opciones.registro && informes[0]) {
+    const i0 = informes[0];
+    console.log('\nREGISTRO de la primera partida (' + i0.nombre + ', semilla ' + i0.semilla +
+                ', ' + i0.resultado + ', combates ' + i0.combates + ')');
+    console.log((i0.registro || []).map(l => '  ' + l).join('\n'));
+    console.log('');
+  }
 
   const errores = informes.filter(i => i.error);
   const victorias = informes.filter(i => !i.error && i.resultado === 'win');

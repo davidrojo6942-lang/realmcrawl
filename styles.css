@@ -38,6 +38,8 @@
 .medal.hero{border-color:var(--gold);box-shadow:0 0 12px #e8bd5588,0 3px 6px #0009,inset 0 2px 3px #ffffff2e}
 .medal.ally{border-color:var(--ally)}
 .medal.enemy{border-color:var(--enemy)}
+.cell.obstaculo{background:#1a1f2dcc;cursor:not-allowed}
+.obsicon{font-size:20px;filter:drop-shadow(0 2px 3px #000a)}
 .escuela{margin-top:8px;border-left:3px solid var(--ec,#55637f);padding-left:8px}
 .escnom{color:var(--ec,#9da7bc);font-family:'Cinzel',serif;font-size:12px;letter-spacing:.06em;text-transform:uppercase}
 .spellbar{display:flex;gap:7px;flex-wrap:wrap;margin-top:7px}

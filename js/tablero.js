@@ -1,0 +1,95 @@
+// Realmcrawl — geometria del tablero: vecindad, rutas, linea de tiro y
+// obstaculos.
+//
+// El tablero es hexagonal "odd-r": las filas impares van medio hexagono a la
+// derecha, como se ve en el render y en offsetToCube (js/util.js).
+
+const DIRS_PAR=[[1,0],[0,-1],[-1,-1],[-1,0],[-1,1],[0,1]];
+const DIRS_IMPAR=[[1,0],[1,-1],[0,-1],[-1,0],[0,1],[1,1]];
+
+function dentro(x,y){return x>=0&&x<W&&y>=0&&y<H}
+function vecinos(x,y){
+ const dirs=(y&1)?DIRS_IMPAR:DIRS_PAR;
+ const out=[];
+ for(const [dx,dy] of dirs){const nx=x+dx,ny=y+dy;if(dentro(nx,ny))out.push({x:nx,y:ny})}
+ return out;
+}
+function hayObstaculo(x,y){return (S.obstaculos||[]).some(o=>o.x===x&&o.y===y)}
+function libre(x,y){return dentro(x,y)&&!hayObstaculo(x,y)&&!unitAt(x,y)}
+
+// Casillas a las que la unidad puede ir este turno, como claves de key().
+// A pie es una busqueda en anchura por casillas libres; volando basta con que
+// el destino este libre y a distancia de vuelo.
+function casillasAlcanzables(u){
+ const alcance=unitMove(u);
+ const out=new Set();
+ if(tieneHab(u,"vuelo")){
+   for(let y=0;y<H;y++)for(let x=0;x<W;x++)
+     if(libre(x,y)&&d(u,{x,y})<=alcance)out.add(key(x,y));
+   return out;
+ }
+ let frontera=[{x:u.x,y:u.y}];
+ const vistas=new Set([key(u.x,u.y)]);
+ for(let paso=0;paso<alcance;paso++){
+   const siguiente=[];
+   for(const c of frontera)for(const v of vecinos(c.x,c.y)){
+     const k=key(v.x,v.y);
+     if(vistas.has(k)||!libre(v.x,v.y))continue;
+     vistas.add(k);out.add(k);siguiente.push(v);
+   }
+   frontera=siguiente;
+   if(!frontera.length)break;
+ }
+ return out;
+}
+function puedeIr(u,x,y){return casillasAlcanzables(u).has(key(x,y))}
+
+function obstaculoAlto(x,y){return (S.obstaculos||[]).some(o=>o.x===x&&o.y===y&&o.alto)}
+
+// Linea de tiro entre dos casillas: solo la cortan los obstaculos altos, no las
+// unidades. Si cortara cualquier obstaculo, los tiradores no dispararian casi
+// nunca: toda linea del lado izquierdo al derecho cruza la franja central.
+function lineaDeTiro(a,b){
+ const A=offsetToCube(a.x,a.y),B=offsetToCube(b.x,b.y);
+ const pasos=d(a,b);
+ if(pasos<=1)return true;
+ for(let i=1;i<pasos;i++){
+   const t=i/pasos;
+   const cx=A.x+(B.x-A.x)*t, cy=A.y+(B.y-A.y)*t, cz=A.z+(B.z-A.z)*t;
+   // Redondeo cubico: se corrige la coordenada que mas se ha desviado.
+   let rx=Math.round(cx),ry=Math.round(cy),rz=Math.round(cz);
+   const dx=Math.abs(rx-cx),dy=Math.abs(ry-cy),dz=Math.abs(rz-cz);
+   if(dx>dy&&dx>dz)rx=-ry-rz; else if(dy>dz)ry=-rx-rz; else rz=-rx-ry;
+   const y=rz, x=rx+(rz-(rz&1))/2;
+   if(dentro(x,y)&&obstaculoAlto(x,y))return false;
+ }
+ return true;
+}
+
+// Todos bloquean el paso; solo los altos tapan ademas la linea de tiro.
+const TIPOS_OBSTACULO=[
+ {icon:"🪨",name:"Roca",alto:true},
+ {icon:"🌲",name:"Arbol",alto:true},
+ {icon:"🪵",name:"Tronco",alto:false},
+ {icon:"🌿",name:"Matorral",alto:false},
+ {icon:"💀",name:"Osamenta",alto:false}
+];
+
+// Solo en las columnas centrales: las formaciones salen en los extremos, asi
+// que nadie nace bloqueado y siempre queda paso por arriba o por abajo.
+function generarObstaculos(){
+ S.obstaculos=[];
+ const cuantos=3+rand(3);
+ const porColumna={};
+ let intentos=0;
+ while(S.obstaculos.length<cuantos&&intentos++<80){
+   const x=3+rand(3), y=rand(H);
+   if((porColumna[x]||0)>=2)continue;
+   if(hayObstaculo(x,y)||unitAt(x,y))continue;
+   // Como mucho dos altos por combate: son los que tapan el tiro.
+   const tipo=pick(TIPOS_OBSTACULO);
+   if(tipo.alto&&S.obstaculos.filter(o=>o.alto).length>=2)continue;
+   porColumna[x]=(porColumna[x]||0)+1;
+   S.obstaculos.push({...tipo,x,y});
+ }
+}

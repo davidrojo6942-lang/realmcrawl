@@ -13,9 +13,10 @@ const HABILIDADES={
  drenaje:{icon:"🩸",name:"Drenaje",desc:"Recupera vida con el dano que causa y devuelve tropas caidas."},
  sinMoral:{icon:"🪦",name:"Sin animo",desc:"No siente moral: ni turnos extra ni panico."},
  alGolpear:{icon:"☠️",name:"Golpe con efecto",desc:"Deja un efecto temporal en su victima."},
- // Declaradas para fijar el vocabulario, todavia sin efecto y sin asignar a
- // ninguna unidad: mentirle al jugador es peor que no tenerlas.
- vuelo:{icon:"🪽",name:"Vuelo",desc:"Ignora los obstaculos del tablero.",inerte:"necesita los obstaculos de la Fase 2"},
+ // El vuelo ya funciona: cruza los obstaculos en linea recta. Todavia no lo
+ // lleva ninguna unidad; las voladoras llegan con las facciones de la Fase 3.
+ vuelo:{icon:"🪽",name:"Vuelo",desc:"Cruza los obstaculos del tablero en linea recta."},
+ // Declarada para fijar el vocabulario, sin efecto hasta que haya a que ser inmune.
  inmune:{icon:"🔰",name:"Inmunidad",desc:"No le afectan ciertas escuelas de magia.",inerte:"necesita la magia de la Fase 2"}
 };
 
