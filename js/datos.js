@@ -70,7 +70,7 @@ const UNIDADES=[
  {id:"unidad_necropolis_2",faccion:"necropolis",nivel:2,hp:20,atk:6,def:5,mv:3,rarity:"Común",precio:100,lote:6,mejora:"unidad_necropolis_2_mej",precioMejora:140,hab:{sinMoral:true}},
  {id:"unidad_necropolis_3",faccion:"necropolis",nivel:3,hp:19,atk:7,def:7,mv:5,rarity:"Poco Común",precio:170,lote:4,mejora:"unidad_necropolis_3_mej",precioMejora:200,hab:{sinMoral:true,vuelo:true}},
  {id:"unidad_necropolis_4",faccion:"necropolis",nivel:4,hp:32,atk:11,def:9,mv:6,rarity:"Poco Común",precio:270,lote:3,mejora:"unidad_necropolis_4_mej",precioMejora:280,hab:{sinMoral:true,drenaje:50}},
- {id:"unidad_necropolis_5",faccion:"necropolis",nivel:5,hp:28,atk:13,def:10,mv:4,ranged:true,rarity:"Raro",precio:240,lote:4,mejora:"unidad_necropolis_5_mej",precioMejora:320,hab:{sinMoral:true,area:true}},
+ {id:"unidad_necropolis_5",faccion:"necropolis",nivel:5,hp:28,atk:13,def:10,mv:4,ranged:true,rarity:"Raro",precio:240,lote:4,mejora:"unidad_necropolis_5_mej",precioMejora:320,hab:{sinMoral:true}},
  {id:"unidad_necropolis_6",faccion:"necropolis",nivel:6,hp:95,atk:16,def:16,mv:7,rarity:"Épico",precio:540,lote:2,mejora:"unidad_necropolis_6_mej",precioMejora:440,hab:{sinMoral:true,sinRespuesta:true}},
  {id:"unidad_necropolis_7",faccion:"necropolis",nivel:7,hp:150,atk:19,def:17,mv:7,rarity:"Legendario",precio:820,lote:1,mejora:"unidad_necropolis_7_mej",precioMejora:650,hab:{sinMoral:true,vuelo:true}},
  {id:"unidad_necropolis_1_mej",faccion:"necropolis",nivel:1,mejorada:true,hp:11,atk:5,def:5,mv:4,rarity:"Poco Común",hab:{sinMoral:true}},
@@ -204,11 +204,11 @@ const HEROES=[
  {faccion:"castillo",n:"Hermana Veyla",cls:"Clériga",startArmy:[["unidad_castillo_1",9],["unidad_castillo_2",6]],ic:"📿",hp:75,atk:6,def:5,mv:4,pt:"+1 moral y el héroe cura 8 HP tras cada victoria.",color:"#f0d98c",quote:"El Alba no llega para todos, pero llega.",apply:()=>{buffMoral(1);buffVitality(8)}},
 
  // --- Necropolis: reanima parte de las bajas del enemigo tras cada victoria --
- {faccion:"necropolis",n:"Lord Karv",cls:"Caballero de la Muerte",startArmy:[["unidad_necropolis_1",20],["unidad_necropolis_2",8]],ic:"🐴",hp:84,atk:9,def:6,mv:4,reanima:15,pt:"Reanima el 15% de las bajas enemigas y el ejército gana +1 ataque.",color:"#8a3b6b",quote:"Los míos no descansan. Yo tampoco.",apply:()=>buffAllAtk(1)},
- {faccion:"necropolis",n:"Nerath",cls:"Nigromante",startArmy:[["unidad_necropolis_1",18],["unidad_necropolis_2",7]],ic:"💀",hp:66,atk:7,def:4,mv:4,reanima:30,pt:"Reanima el 30% de las bajas enemigas.",color:"#8a3b6b",quote:"Cada batalla me deja más ejército del que traía.",apply:null},
+ {faccion:"necropolis",n:"Lord Karv",cls:"Caballero de la Muerte",startArmy:[["unidad_necropolis_1",15],["unidad_necropolis_2",5],["unidad_necropolis_5",2]],ic:"🐴",hp:84,atk:9,def:6,mv:4,reanima:15,pt:"Reanima el 15% de las bajas enemigas y el ejército gana +1 ataque.",color:"#8a3b6b",quote:"Los míos no descansan. Yo tampoco.",apply:()=>buffAllAtk(1)},
+ {faccion:"necropolis",n:"Nerath",cls:"Nigromante",startArmy:[["unidad_necropolis_1",13],["unidad_necropolis_2",4],["unidad_necropolis_5",2]],ic:"💀",hp:66,atk:7,def:4,mv:4,reanima:30,pt:"Reanima el 30% de las bajas enemigas.",color:"#8a3b6b",quote:"Cada batalla me deja más ejército del que traía.",apply:null},
 
  // --- Fortaleza: la furia como pasiva ---------------------------------------
- {faccion:"fortaleza",n:"Gorak",cls:"Bárbaro",startArmy:[["unidad_fortaleza_1",10],["unidad_fortaleza_2",4],["unidad_fortaleza_3",3]],ic:"🪓",hp:92,atk:11,def:3,mv:5,pt:"+2 moral: tus tropas repiten turno a menudo.",color:"#d98a3d",quote:"Gorr no reza. Gorr golpea.",apply:()=>buffMoral(2)},
+ {faccion:"fortaleza",n:"Gorak",cls:"Bárbaro",startArmy:[["unidad_fortaleza_1",10],["unidad_fortaleza_2",4],["unidad_fortaleza_3",4]],ic:"🪓",hp:92,atk:11,def:3,mv:5,pt:"+2 moral: tus tropas repiten turno a menudo.",color:"#d98a3d",quote:"Gorr no reza. Gorr golpea.",apply:()=>buffMoral(2)},
  {faccion:"fortaleza",n:"Ysha",cls:"Chamana",startArmy:[["unidad_fortaleza_1",10],["unidad_fortaleza_3",4]],ic:"🌀",hp:75,atk:8,def:4,mv:4,pt:"+1 moral y +1 Poder mágico.",color:"#d98a3d",quote:"Los espíritus de la estepa gritan conmigo.",apply:()=>{buffMoral(1);S.buffs.poder++}},
 
  {faccion:"prov",n:"Aldric",cls:"Guerrero de Castillo",startArmy:[["unidad_prov_1",6],["unidad_prov_2",4]],ic:"⚔️",hp:84,atk:8,def:4,mv:4,pt:"Ejército: +2 ataque.",color:"#d1495b",quote:"El honor se defiende con el filo, no con palabras.",apply:()=>buffAllAtk(2)},
@@ -253,6 +253,20 @@ const HEROES=[
  {faccion:"prov",n:"Kordath",cls:"Señor de la Guerra",startArmy:[["unidad_prov_1",12],["unidad_prov_2",8]],ic:"👑",hp:88,atk:9,def:5,mv:4,pt:"Héroe: +2 ataque y +1 defensa.",color:"#e8bd55",quote:"Los reinos caen, mi nombre permanece.",apply:()=>{buffHeroAtk(2);buffHeroDef(1)}}
 ];
 const RARITY_COLORS={"Común":"#9aa5b1","Poco Común":"#6bd18b","Raro":"#4f9dde","Épico":"#b16fe0","Legendario":"#e8bd55","Ancestral":"#ff4d6d"};
+// --- Asedio del jefe --------------------------------------------------------
+// Numeros de la muralla, la puerta, las torres y la catapulta. Estaban en
+// js/asedio.js, pero son balance: viven aqui con el resto.
+//
+// Ojo al tocarlos: las torres castigan sobre todo a los ejercitos lentos y sin
+// tiro, que tardan mas en cruzar. Subir su dano hunde a esas facciones antes
+// que a ninguna otra.
+const ASEDIO={
+ vidaTramo:60, vidaPuerta:40, vidaTorre:70,
+ danoTorreMin:9, danoTorreVar:7,      // dano de torre: min + azar(var)
+ topeDanoTorreAlHeroe:0.10,           // fraccion de su vida maxima por disparo
+ danoCatapultaMin:18, danoCatapultaVar:13
+};
+
 // --- Encuentros -------------------------------------------------------------
 // Un preset por combate: pilas enemigas con su tipo y numero. Aqui se ajusta la
 // curva de dificultad sin tocar el motor.

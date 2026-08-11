@@ -7,20 +7,20 @@
 // por encima, como en HOMM3. Cortar el tiro con una pared en mitad del tablero
 // deja a los arqueros inutiles.
 
+// Los numeros del asedio son balance y viven en ASEDIO (js/datos.js).
 const COLUMNA_MURALLA=6;
-const VIDA_TRAMO=60;
-const VIDA_PUERTA=40;
-const VIDA_TORRE=70;
 
 function montarAsedio(){
  const muros=[];
  for(let y=0;y<H;y++){
    const puerta=y===Math.floor(H/2);
-   muros.push({x:COLUMNA_MURALLA,y,puerta,hp:puerta?VIDA_PUERTA:VIDA_TRAMO,maxHp:puerta?VIDA_PUERTA:VIDA_TRAMO});
+   const vida=puerta?ASEDIO.vidaPuerta:ASEDIO.vidaTramo;
+   muros.push({x:COLUMNA_MURALLA,y,puerta,hp:vida,maxHp:vida});
  }
  S.asedio={
    muros,
-   torres:[{x:8,y:1,hp:VIDA_TORRE,maxHp:VIDA_TORRE},{x:8,y:5,hp:VIDA_TORRE,maxHp:VIDA_TORRE}]
+   torres:[{x:8,y:1,hp:ASEDIO.vidaTorre,maxHp:ASEDIO.vidaTorre},
+           {x:8,y:5,hp:ASEDIO.vidaTorre,maxHp:ASEDIO.vidaTorre}]
  };
 }
 function hayAsedio(){return !!S.asedio}
@@ -58,7 +58,7 @@ function dispararCatapulta(){
      return !mejor||dist<mejor.dist?{m,dist}:mejor;
    },null).m;
  }
- const dano=18+rand(13);
+ const dano=ASEDIO.danoCatapultaMin+rand(ASEDIO.danoCatapultaVar);
  danarMuro(objetivo,dano,"🎯 La catapulta");
 }
 
@@ -68,8 +68,8 @@ function dispararTorres(){
    const objetivos=allPlayer().filter(u=>u.alive!==false);
    if(!objetivos.length)return;
    const objetivo=objetivos.reduce((mejor,u)=>!mejor||d(t,u)<d(t,mejor)?u:mejor,null);
-   let dano=9+rand(7);
-   if(objetivo.id==="hero")dano=Math.min(dano,Math.max(1,Math.ceil(objetivo.maxHp*0.1)));
+   let dano=ASEDIO.danoTorreMin+rand(ASEDIO.danoTorreVar);
+   if(objetivo.id==="hero")dano=Math.min(dano,Math.max(1,Math.ceil(objetivo.maxHp*ASEDIO.topeDanoTorreAlHeroe)));
    applyDamage(objetivo,dano);
    log(`🗼 La torre dispara a ${nombreDe(objetivo)}: ${dano} de daño.`);
    if(!objetivo.alive)log(`💥 ${unitInfo(objetivo).name} destruida.`);

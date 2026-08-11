@@ -49,7 +49,7 @@
 - [x] **Castillo** — 14 unidades (reino de Arn), 2 clases (Caballero, Clériga). La Compañía Libre provisional se conserva como segunda facción jugable hasta que entren Necrópolis y Fortaleza
 - [x] **Necrópolis** — 14 unidades (Osario de Vhal), 2 clases (Caballero de la Muerte, Nigromante) + reanimación (`reanima` en el héroe, `unidadReanimada` en la facción). Pendiente de balance: ver `IDEAS.md`
 - [x] **Fortaleza** — 14 unidades (Estepas de Gorr), 2 clases (Bárbaro, Chamana). Ataque alto y defensa baja, y moral propia en algunas unidades: `moralDe` ahora suma la de la ficha a la del héroe
-- [ ] Balance con datos: el simulador mide la tasa de victoria de las 3 facciones y se ajustan
+- [x] Balance con datos: `node tests/balance.js` mide la tasa de victoria por clase y por facción. Las tres quedaron en 51–61% con 10 puntos de brecha
 - [ ] **Bastión**, **Torre**, **Mazmorra**, **Inferno**, **Ciudadela** — una por sesión
 - [ ] Encuentros por facción y por tramo de la run
 

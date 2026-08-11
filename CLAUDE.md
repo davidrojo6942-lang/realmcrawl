@@ -38,6 +38,7 @@ La fase termina cuando el usuario escriba: **"aprobado el rumbo"**.
   - `node tests/sim.js` — juega 120 partidas completas: comprueba que nada revienta, se atasca ni queda en tablas.
   - `node tests/reglas.js` — comprueba que las reglas hacen lo que dicen (habilidades, moral y suerte, efectos, magia, obstáculos, asedio). Al añadir una regla nueva, se añade aquí su comprobación.
 - `tests/entorno.js` es el andamiaje común de las dos: DOM falso y carga del juego sin navegador.
+- `node tests/balance.js` no es una prueba, es la herramienta de medir: tasa de victoria por clase y facción. Se usa al tocar contenido o balance, no en cada cambio. Con 60 partidas el ruido es de unos 10 puntos, así que un ajuste que mueva menos que eso no está demostrado.
 - Datos y lógica separados: héroes, unidades, artefactos y precios viven en el módulo de datos; el balance se ajusta ahí sin rozar la lógica.
 - Tras la modularización, abre solo el módulo que toque la tarea. El archivo monolítico original no se vuelve a leer entero.
 
