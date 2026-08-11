@@ -9,7 +9,7 @@ function formation(list,xCol){
  });
 }
 function startCombat(){
- S.stage++;S.turn=0;S.phase="combat";S.round=0;
+ S.stage++;S.turn=0;S.phase="combat";S.round=0;S.asedio=null;
  let p=ENCUENTROS[Math.min(S.stage-1,ENCUENTROS.length-1)];
  S.enemy=p.map((e,i)=>({id:"e"+S.stage+i,type:e[0],n:e[1]+Math.floor(S.stage/3),hp:e[1]*T[e[0]].hp,maxHp:e[1]*T[e[0]].hp,alive:true,x:7,y:1}));
  formation(S.enemy,7);
@@ -67,6 +67,12 @@ function pierdeTurnoPorMoral(u){
  return cae;
 }
 function startRound(){
+ // Asedio: la catapulta abre brecha y las torres cobran su peaje entre rondas.
+ if(S.round>0&&hayAsedio()){
+   dispararCatapulta();
+   dispararTorres();
+   if(S.hero.hp<=0){defeat();return}
+ }
  // El veneno actua antes de repartir turnos, y puede decidir el combate.
  if(S.round>0&&tickEfectos()){
    if(S.hero.hp<=0){defeat();return}
@@ -144,6 +150,18 @@ function cell(x,y){
    return;
  }
  if(target&&target.id===actor.id)return;
+ // Golpear la muralla o una torre: cuenta como el ataque del turno.
+ const muro=muroEn(x,y),torre=torreEn(x,y);
+ if((muro||torre)&&d(actor,{x,y})<=1){
+   const info=unitInfo(actor);
+   const golpe=Math.max(1,Math.round(info.atk*(actor.id==="hero"?1.5:Math.max(1,actor.n)*0.35)));
+   resetFx();
+   if(muro)danarMuro(muro,golpe,nombreDe(actor));
+   else danarTorre(torre,golpe,nombreDe(actor));
+   advance();
+   return;
+ }
+ if(muro||torre){log(muro?"La muralla queda lejos.":"La torre queda lejos.");render();return}
  if(target&&S.enemy.includes(target)){
    const dist=d(actor,target);
    const info=unitInfo(actor);
@@ -336,6 +354,7 @@ function bossFight(){
   {id:"bg1",type:"unidad_neutral_3",n:12,hp:180,maxHp:180,alive:true,x:7,y:1},
   {id:"bg2",type:"unidad_prov_2",n:10,hp:110,maxHp:110,alive:true,x:7,y:5}
  ];S.enemy[0].boss=true;
+ montarAsedio();
  formation(S.enemy,7);
  formation([S.hero,...S.units.filter(u=>u.alive)],1);
  S.shots={};

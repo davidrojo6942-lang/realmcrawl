@@ -36,7 +36,7 @@
 - [x] **Magia**: `js/magia.js` — maná (Conocimiento × 10, se rellena en cada combate), Poder mágico, un hechizo por ronda y libro en la tienda. Tres hechizos de muestra; el catálogo va en la tarea siguiente
 - [x] **Escuelas y hechizos**: Aire, Tierra, Fuego, Agua — 12 hechizos (daño, bendiciones, maldiciones, utilidad), efectos nuevos (acelerar, proteger, aturdir) y pergaminos en la tienda para aprender. Los niveles de dominio de escuela quedan en `IDEAS.md`
 - [x] **Obstáculos** en el tablero (`js/tablero.js`): bloquean el paso, y los altos también la línea de tiro. Movimiento por búsqueda en anchura, vuelo ya operativo, IA rehecha (usa todo su movimiento y rodea). Obligó a recalibrar `ENCUENTROS`
-- [ ] **Asedio** para el jefe: murallas, torres, puerta, catapulta
+- [x] **Asedio** para el jefe (`js/asedio.js`): siete tramos de muralla con puerta, dos torres que disparan entre rondas y catapulta automática. La muralla corta el paso, no el tiro; el vuelo la cruza
 - [ ] Simulador ampliado: valida hechizos y habilidades, no solo golpes
 
 **Criterio de cierre:** un combate se juega con hechizos, moral y habilidades, y el simulador lo valida.

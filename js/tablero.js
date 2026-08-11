@@ -15,7 +15,9 @@ function vecinos(x,y){
  return out;
 }
 function hayObstaculo(x,y){return (S.obstaculos||[]).some(o=>o.x===x&&o.y===y)}
-function libre(x,y){return dentro(x,y)&&!hayObstaculo(x,y)&&!unitAt(x,y)}
+// Los tramos de muralla y las torres en pie ocupan casilla como un obstaculo.
+function bloqueado(x,y){return hayObstaculo(x,y)||!!muroEn(x,y)||!!torreEn(x,y)}
+function libre(x,y){return dentro(x,y)&&!bloqueado(x,y)&&!unitAt(x,y)}
 
 // Casillas a las que la unidad puede ir este turno, como claves de key().
 // A pie es una busqueda en anchura por casillas libres; volando basta con que

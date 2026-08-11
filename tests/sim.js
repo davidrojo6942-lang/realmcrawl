@@ -103,6 +103,7 @@ globalThis.__api = {
   puedeLanzar: puedeLanzar, elegirHechizo: elegirHechizo,
   casillasAlcanzables: casillasAlcanzables, lineaDeTiro: lineaDeTiro,
   pos: pos, hayObstaculo: hayObstaculo,
+  murosEnPie: murosEnPie, torresEnPie: torresEnPie, hayAsedio: hayAsedio,
   buyUpgrade: buyUpgrade, buyRecruit: buyRecruit, buyArtifact: buyArtifact,
   rerollShop: rerollShop, leaveShop: leaveShop
 };
@@ -234,6 +235,16 @@ function turnoDeCombate(api, informe) {
 
   const destino = mejorCasilla(api, actor, direccion);
   if (destino) { api.cell(destino.x, destino.y); informe.movimientos++; return; }
+
+  // En el asedio, si lo que corta el paso es la muralla, picar piedra.
+  if (api.hayAsedio() && !esHeroe) {
+    const pieza = [...api.murosEnPie(), ...api.torresEnPie()].find(m => api.d(actor, m) <= 1);
+    if (pieza) {
+      api.cell(pieza.x, pieza.y);
+      informe.golpesAMuralla = (informe.golpesAMuralla || 0) + 1;
+      return;
+    }
+  }
   api.defendAction();
   informe.defensas++;
 }

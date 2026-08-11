@@ -139,7 +139,17 @@ function renderBoard(){
     }
   }
   let content="";
-  if(obs)content=`<span class="obsicon" title="${obs.name}: bloquea el paso y la línea de tiro">${obs.icon}</span>`;
+  if(obs)content=`<span class="obsicon" title="${obs.name}: bloquea el paso${obs.alto?" y la línea de tiro":""}">${obs.icon}</span>`;
+  const muro=muroEn(x,y),torre=torreEn(x,y);
+  if(muro||torre){
+    const pieza=muro||torre;
+    const pct=Math.max(0,100*pieza.hp/pieza.maxHp);
+    const icono=torre?"🗼":(muro.puerta?"🚪":"🧱");
+    const nombre=torre?"Torre":(muro.puerta?"Puerta":"Muralla");
+    cls+=" muralla"+(torre?" torre":"");
+    content=`<span class="obsicon" title="${nombre}: ${pieza.hp}/${pieza.maxHp}">${icono}</span>`
+      +`<span class="hpbar"><i style="width:${pct}%;background:${pct>50?"#c9a227":"#d1495b"}"></i></span>`;
+  }
   if(u){
     if(fxAtk.includes(u.id))cls+=" fx-atk";
     if(fxHurt.includes(u.id))cls+=" fx-hurt";
