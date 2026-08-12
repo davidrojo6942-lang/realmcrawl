@@ -20,6 +20,16 @@ Packs elegidos para la Fase 5 (Gráficos). Ninguno usa arte extraído de HOMM3; 
 - **Licencia:** CC BY-SA 4.0
 - **Origen:** https://opengameart.org/content/84-free-rpg-beings-and-monsters
 
-## Pendiente
-- Cubrir huecos que queden tras adaptar los tres packs (p. ej. constructos de Torre, tiradores de Bastión) con packs adicionales si hace falta.
-- Fijar la paleta común y adaptar los sprites — siguiente tarea del roadmap.
+## Aplicados (2/112)
+- `unidad_castillo_1` (Piqueros del Vado) ← LPC `soldier.png`
+- `unidad_castillo_4` (Espadas Juradas) ← LPC `soldier_altcolor.png`
+
+Ambos: recorte del fotograma de reposo (fila "abajo", 64×64) y cuantizado a `js/paleta.js` con `herramientas/paleta.js`.
+
+## Pendiente — huecos sin análogo en los packs actuales
+- Ballesteros de Arn (necesita pose con arco/ballesta — no hay en LPC base)
+- Grifos de Arn / Grifos de Tormenta (grifo)
+- Monjes del Silencio (los intentos con `male_spellcast.png` salen sin ropa: ese sheet es solo el cuerpo base, sin equipo — hace falta un pack con capas de armadura/túnica)
+- Jinetes de Arn (caballería)
+- Serafines (ángel)
+- El resto de facciones (Necrópolis, Fortaleza, Bastión, Torre, Mazmorra, Inferno, Ciudadela) — pendientes de packs específicos, "The Free Monsters" cubre parte de Necrópolis/Fortaleza (dragón, trol, orco, harpía)
