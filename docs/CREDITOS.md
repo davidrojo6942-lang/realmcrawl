@@ -20,6 +20,9 @@ Packs elegidos para la Fase 5 (Gráficos). Ninguno usa arte extraído de HOMM3; 
 - **Licencia:** CC BY-SA 4.0
 - **Origen:** https://opengameart.org/content/84-free-rpg-beings-and-monsters
 
+## Fondo del tablero y paneles
+Textura procedural propia (no viene de ningún pack, sin cuestión de licencia): `herramientas/textura.js` motea un color base de `js/paleta.js` con manchas de otros colores de la misma paleta, con envoltura en los bordes para que repita sin costura. Sustituye los gradientes CSS planos de `.board` y `.panel` en `styles.css`.
+
 ## Aplicados (2/112)
 - `unidad_castillo_1` (Piqueros del Vado) ← LPC `soldier.png`
 - `unidad_castillo_4` (Espadas Juradas) ← LPC `soldier_altcolor.png`
