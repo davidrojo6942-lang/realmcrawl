@@ -26,10 +26,12 @@
 .cell.move{background:rgba(79,157,222,.32)}
 .cell.attack{background:rgba(209,73,91,.36);cursor:crosshair}
 @keyframes pulseGold{0%{box-shadow:inset 0 0 0 2px #e8bd55,0 0 0 0 #e8bd5599}70%{box-shadow:inset 0 0 0 2px #e8bd55,0 0 0 10px #e8bd5500}100%{box-shadow:inset 0 0 0 2px #e8bd55,0 0 0 0 #e8bd5500}}
-@keyframes hitFlash{0%{filter:brightness(2.2) saturate(1.6);transform:scale(1.18)}100%{filter:none;transform:scale(1)}}
-@keyframes lunge{0%{transform:translate(0,0) scale(1)}40%{transform:translate(calc(var(--dx,0)*38%),calc(var(--dy,0)*38%)) scale(1.15)}100%{transform:translate(0,0) scale(1)}}
+@keyframes hitFlash{0%{filter:brightness(2.4) saturate(1.7);transform:translate(calc(var(--dx,0)*22%),calc(var(--dy,0)*22%)) scale(1.2)}60%{filter:brightness(1.3);transform:translate(calc(var(--dx,0)*8%),calc(var(--dy,0)*8%)) scale(1.05)}100%{filter:none;transform:translate(0,0) scale(1)}}
+@keyframes lunge{0%{transform:translate(0,0) rotate(0)}22%{transform:translate(calc(var(--dx,0)*-10%),calc(var(--dy,0)*-10%)) rotate(calc(var(--dx,0)*-6deg))}55%{transform:translate(calc(var(--dx,0)*48%),calc(var(--dy,0)*48%)) scale(1.18) rotate(calc(var(--dx,0)*10deg))}100%{transform:translate(0,0) scale(1) rotate(0)}}
+@keyframes walkIn{0%{transform:translate(var(--mdx,0),var(--mdy,0))}50%{transform:translate(calc(var(--mdx,0)*.35),calc(var(--mdy,0)*.35 - 6%))}100%{transform:translate(0,0)}}
 .cell.fx-hurt .medal{animation:hitFlash .45s ease-out}
-.cell.fx-atk .medal{animation:lunge .35s ease-out}
+.cell.fx-atk .medal{animation:lunge .4s ease-out}
+.fx-move .medal{animation:walkIn .3s ease-out}
 .projectile{position:absolute;width:9px;height:9px;margin:-4.5px;border-radius:50%;background:radial-gradient(circle,#fff,var(--pc,#e8bd55));box-shadow:0 0 10px var(--pc,#e8bd55),0 0 3px #fff;z-index:10;pointer-events:none;animation:flyProjectile .38s linear forwards}
 @keyframes flyProjectile{0%{left:var(--x1);top:var(--y1);opacity:1}100%{left:var(--x2);top:var(--y2);opacity:.3}}
 .token{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center;padding-bottom:9%}

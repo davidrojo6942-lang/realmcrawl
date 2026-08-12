@@ -104,7 +104,7 @@ function elegirHechizo(id){
 }
 function cancelarHechizo(){S.hechizoPendiente=null;render()}
 
-function resetFx(){S.fxAtk=[];S.fxHurt=[];S.fxDir={};S.fxProj=[];S.pendingTarget=null}
+function resetFx(){S.fxAtk=[];S.fxHurt=[];S.fxDir={};S.fxProj=[];S.fxMove={};S.pendingTarget=null}
 function render(){
  document.getElementById("stats").innerHTML=`<span class="pill">🪙 ${S.gold}</span><span class="pill">⚔️ Combate ${S.stage}</span><span class="pill">🏆 ${S.score}</span>`;
  document.getElementById("encounter").textContent=S.stage?"Encuentro "+S.stage:"Preparación";
@@ -139,7 +139,8 @@ function renderBoard(){
  const cw=100/(W+0.5),ch=100/(1+0.75*(H-1)),rh=ch*0.75;
  const actor=S.phase==="combat"?currentActor():null;
  const actorIsPlayer=actor&&isPlayerActor(actor);
- const fxAtk=S.fxAtk||[],fxHurt=S.fxHurt||[],fxDir=S.fxDir||{};
+ const fxAtk=S.fxAtk||[],fxHurt=S.fxHurt||[],fxDir=S.fxDir||{},fxMove=S.fxMove||{};
+ const posOf=(cx,cy)=>({left:cx*cw+(cy%2?cw/2:0),top:cy*rh});
  // Se calcula una vez por dibujado, no una por casilla.
  const alcanzables=actorIsPlayer?casillasAlcanzables(actor):null;
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
@@ -178,7 +179,13 @@ function renderBoard(){
     const hpColor=hpPct>60?"#5fd88f":hpPct>30?"#e8c15a":"#e2585c";
     let medalStyle=`--dx:${(fxDir[u.id]&&fxDir[u.id].dx)||0};--dy:${(fxDir[u.id]&&fxDir[u.id].dy)||0}`;
     if(side==="hero"&&S.heroColor)medalStyle+=`;box-shadow:0 0 12px ${S.heroColor}aa,0 3px 6px #0009,inset 0 2px 3px #ffffff2e`;
-    content=`<div class="token"><div class="tokshadow"></div><div class="medal ${side}" style="${medalStyle}">${spriteHTML(u.id==="hero"?"hero":u.type,info.icon)}</div></div>${u.n?`<span class="seal">${u.n}</span>`:""}${efectosDe(u).length?`<span class="efectos">${efectosHTML(u)}</span>`:""}<span class="hpbar"><i style="width:${hpPct}%;background:${hpColor}"></i></span>`;
+    let tokenCls="token";
+    if(fxMove[u.id]){
+      const desde=posOf(fxMove[u.id].fromX,fxMove[u.id].fromY),hasta=posOf(x,y);
+      medalStyle+=`;--mdx:${desde.left-hasta.left}%;--mdy:${desde.top-hasta.top}%`;
+      tokenCls+=" fx-move";
+    }
+    content=`<div class="${tokenCls}"><div class="tokshadow"></div><div class="medal ${side}" style="${medalStyle}">${spriteHTML(u.id==="hero"?"hero":u.type,info.icon)}</div></div>${u.n?`<span class="seal">${u.n}</span>`:""}${efectosDe(u).length?`<span class="efectos">${efectosHTML(u)}</span>`:""}<span class="hpbar"><i style="width:${hpPct}%;background:${hpColor}"></i></span>`;
   }
   let left=x*cw+(y%2?cw/2:0),top=y*rh;
   out+=`<div class="${cls}" style="left:${left}%;top:${top}%;width:${cw}%;height:${ch}%" onclick="cell(${x},${y})">${content}</div>`;

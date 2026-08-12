@@ -196,7 +196,13 @@ function cell(x,y){
  }
  if(!target){
    S.pendingTarget=null;
-   if(puedeIr(actor,x,y)){resetFx();actor.x=x;actor.y=y;log(`${unitInfo(actor).name} se mueve.`);advance();}
+   if(puedeIr(actor,x,y)){
+     resetFx();
+     const fromX=actor.x,fromY=actor.y;
+     actor.x=x;actor.y=y;
+     S.fxMove={[actor.id]:{fromX,fromY}};
+     log(`${unitInfo(actor).name} se mueve.`);advance();
+   }
    else{if(hayObstaculo(x,y))log("Ahí no se puede pasar.");render()}
    return;
  }
@@ -291,7 +297,12 @@ function performAttack(attacker,defender,isRetaliation,esSegundoGolpe){
  S.fxAtk=S.fxAtk||[];S.fxHurt=S.fxHurt||[];S.fxDir=S.fxDir||{};S.fxProj=S.fxProj||[];
  if(!S.fxAtk.includes(attacker.id))S.fxAtk.push(attacker.id);
  if(!S.fxHurt.includes(defender.id))S.fxHurt.push(defender.id);
- S.fxDir[attacker.id]={dx:Math.sign(defender.x-attacker.x),dy:Math.sign(defender.y-attacker.y)};
+ // Mismo vector (atacante -> defensor) para los dos: el atacante lo usa para
+ // embestir hacia el objetivo, el defensor para recular en esa misma direccion
+ // (alejandose del golpe).
+ const dirGolpe={dx:Math.sign(defender.x-attacker.x),dy:Math.sign(defender.y-attacker.y)};
+ S.fxDir[attacker.id]=dirGolpe;
+ S.fxDir[defender.id]=dirGolpe;
  if(ranged&&usedShot)S.fxProj.push({x1:attacker.x,y1:attacker.y,x2:defender.x,y2:defender.y,color:isHeroAtk?(S.heroColor||"#e8bd55"):(S.enemy.includes(attacker)?"#d1495b":"#4f9dde")});
  log(`${aInfo.icon} ${isHeroAtk?S.heroName:aInfo.name} ataca a ${dInfo.icon} ${isHeroDef?S.heroName:dInfo.name}${crit?" (¡CRÍTICO!)":""}${golpeSuerte>0?" 🍀 (¡suerte!)":golpeSuerte<0?" 💢 (mala suerte)":""}${ranged&&usedShot?" 🏹":""}.`);
  let danoCausado=totalDamage;
