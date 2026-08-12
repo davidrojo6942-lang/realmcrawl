@@ -16,7 +16,7 @@ const FACCIONES={
  torre:{name:"Torre",icon:"🔮",color:"#9b6fd1",contenido:true},
  mazmorra:{name:"Mazmorra",icon:"🕷️",color:"#5b4b8a",contenido:true},
  inferno:{name:"Inferno",icon:"🔥",color:"#d1495b",contenido:true},
- ciudadela:{name:"Ciudadela",icon:"⚒️",color:"#7d8fa6",contenido:false},
+ ciudadela:{name:"Ciudadela",icon:"⚒️",color:"#7d8fa6",contenido:true},
  // No es una faccion jugable: los enemigos que no pertenecen a ninguna.
  neutral:{name:"Neutrales",icon:"🐾",color:"#7d8fa6",contenido:true,jugable:false}
 };
@@ -175,6 +175,24 @@ const UNIDADES=[
  {id:"unidad_inferno_6_mej",faccion:"inferno",nivel:6,mejorada:true,hp:85,atk:21,def:14,mv:11,rarity:"Legendario",hab:{vuelo:true,area:true}},
  {id:"unidad_inferno_7_mej",faccion:"inferno",nivel:7,mejorada:true,hp:195,atk:29,def:23,mv:11,rarity:"Ancestral",hab:{vuelo:true,sinRespuesta:true,dobleAtaque:true}},
 
+
+ // --- Ciudadela: los Pantanos de Zurr. Defensa y venenos (GDD) ------------
+ // La mas lenta y la mas dura: aguanta mientras el veneno hace el trabajo.
+ {id:"unidad_ciudadela_1",faccion:"ciudadela",nivel:1,hp:12,atk:4,def:5,mv:3,rarity:"Común",precio:70,lote:8,mejora:"unidad_ciudadela_1_mej",precioMejora:110},
+ {id:"unidad_ciudadela_2",faccion:"ciudadela",nivel:2,hp:14,atk:6,def:5,mv:3,ranged:true,rarity:"Común",precio:120,lote:6,mejora:"unidad_ciudadela_2_mej",precioMejora:160,hab:{alGolpear:{efecto:"veneno",rondas:2,valor:4}}},
+ {id:"unidad_ciudadela_3",faccion:"ciudadela",nivel:3,hp:28,atk:8,def:9,mv:4,rarity:"Poco Común",precio:190,lote:4,mejora:"unidad_ciudadela_3_mej",precioMejora:220,hab:{alGolpear:{efecto:"ralentiza",rondas:2,valor:2}}},
+ {id:"unidad_ciudadela_4",faccion:"ciudadela",nivel:4,hp:45,atk:10,def:12,mv:4,rarity:"Poco Común",precio:270,lote:3,mejora:"unidad_ciudadela_4_mej",precioMejora:260,hab:{alGolpear:{efecto:"veneno",rondas:3,valor:6}}},
+ {id:"unidad_ciudadela_5",faccion:"ciudadela",nivel:5,hp:60,atk:13,def:14,mv:5,rarity:"Raro",precio:350,lote:2,mejora:"unidad_ciudadela_5_mej",precioMejora:310,hab:{alGolpear:{efecto:"debilita",rondas:2,valor:3}}},
+ {id:"unidad_ciudadela_6",faccion:"ciudadela",nivel:6,hp:95,atk:16,def:17,mv:5,rarity:"Épico",precio:510,lote:2,mejora:"unidad_ciudadela_6_mej",precioMejora:410,hab:{sinRespuesta:true}},
+ {id:"unidad_ciudadela_7",faccion:"ciudadela",nivel:7,hp:200,atk:20,def:22,mv:5,rarity:"Legendario",precio:900,lote:1,mejora:"unidad_ciudadela_7_mej",precioMejora:700,hab:{area:true}},
+ {id:"unidad_ciudadela_1_mej",faccion:"ciudadela",nivel:1,mejorada:true,hp:14,atk:5,def:7,mv:4,rarity:"Poco Común"},
+ {id:"unidad_ciudadela_2_mej",faccion:"ciudadela",nivel:2,mejorada:true,hp:16,atk:7,def:6,mv:4,ranged:true,rarity:"Raro",hab:{alGolpear:{efecto:"veneno",rondas:3,valor:6}}},
+ {id:"unidad_ciudadela_3_mej",faccion:"ciudadela",nivel:3,mejorada:true,hp:32,atk:10,def:11,mv:5,rarity:"Raro",hab:{alGolpear:{efecto:"aturde",rondas:1,valor:1}}},
+ {id:"unidad_ciudadela_4_mej",faccion:"ciudadela",nivel:4,mejorada:true,hp:52,atk:12,def:14,mv:5,rarity:"Épico",hab:{alGolpear:{efecto:"veneno",rondas:3,valor:9}}},
+ {id:"unidad_ciudadela_5_mej",faccion:"ciudadela",nivel:5,mejorada:true,hp:70,atk:15,def:16,mv:6,rarity:"Épico",hab:{alGolpear:{efecto:"debilita",rondas:3,valor:4}}},
+ {id:"unidad_ciudadela_6_mej",faccion:"ciudadela",nivel:6,mejorada:true,hp:110,atk:18,def:19,mv:6,rarity:"Legendario",hab:{sinRespuesta:true,drenaje:40}},
+ {id:"unidad_ciudadela_7_mej",faccion:"ciudadela",nivel:7,mejorada:true,hp:235,atk:23,def:25,mv:6,rarity:"Ancestral",hab:{area:true,alGolpear:{efecto:"veneno",rondas:3,valor:10}}},
+
  {id:"unidad_neutral_1",faccion:"neutral",nivel:1,hp:12,atk:4,def:1,mv:3,hab:{alGolpear:{efecto:"veneno",rondas:3,valor:8}}},
  {id:"unidad_neutral_2",faccion:"neutral",nivel:2,hp:35,atk:8,def:5,mv:2},
  {id:"unidad_neutral_3",faccion:"neutral",nivel:3,hp:15,atk:5,def:2,mv:3,hab:{drenaje:50,sinMoral:true}}
@@ -299,6 +317,21 @@ const NOMBRES={
  unidad_inferno_5_mej:{name:"Señores del Foso",icon:"🪝"},
  unidad_inferno_6_mej:{name:"Efrits Ardientes",icon:"🌋"},
  unidad_inferno_7_mej:{name:"Archidiablos de Ruun",icon:"👹"},
+ // Ciudadela: los Pantanos de Zurr, con la Ciénaga y el Fango.
+ unidad_ciudadela_1:{name:"Lagartos de Zurr",icon:"🦎"},
+ unidad_ciudadela_2:{name:"Lanzadardos del Fango",icon:"🎯"},
+ unidad_ciudadela_3:{name:"Moscardones de la Ciénaga",icon:"🦟"},
+ unidad_ciudadela_4:{name:"Basiliscos de Zurr",icon:"🐊"},
+ unidad_ciudadela_5:{name:"Gorgonas del Fango",icon:"🐃"},
+ unidad_ciudadela_6:{name:"Jinetes de Saurio",icon:"🦖"},
+ unidad_ciudadela_7:{name:"Hidras de Zurr",icon:"🐙"},
+ unidad_ciudadela_1_mej:{name:"Lagartos Coraza",icon:"🦎"},
+ unidad_ciudadela_2_mej:{name:"Lanzadardos Ponzoñosos",icon:"🎯"},
+ unidad_ciudadela_3_mej:{name:"Moscardones Reales",icon:"🦟"},
+ unidad_ciudadela_4_mej:{name:"Basiliscos Mayores",icon:"🐊"},
+ unidad_ciudadela_5_mej:{name:"Gorgonas Ancianas",icon:"🐃"},
+ unidad_ciudadela_6_mej:{name:"Jinetes de Escamas",icon:"🦖"},
+ unidad_ciudadela_7_mej:{name:"Hidras del Caos",icon:"🐙"},
  unidad_neutral_1:{name:"Goblins",icon:"👺"},
  unidad_neutral_2:{name:"Ogros",icon:"👹"},
  unidad_neutral_3:{name:"No muertos",icon:"💀"}
@@ -341,6 +374,10 @@ const HEROES=[
  // --- Necropolis: reanima parte de las bajas del enemigo tras cada victoria --
  {faccion:"necropolis",n:"Lord Karv",cls:"Caballero de la Muerte",startArmy:[["unidad_necropolis_1",15],["unidad_necropolis_2",5],["unidad_necropolis_5",2]],ic:"🐴",hp:84,atk:9,def:6,mv:4,reanima:15,pt:"Reanima el 15% de las bajas enemigas y el ejército gana +1 ataque.",color:"#8a3b6b",quote:"Los míos no descansan. Yo tampoco.",apply:()=>buffAllAtk(1)},
  {faccion:"necropolis",n:"Nerath",cls:"Nigromante",startArmy:[["unidad_necropolis_1",13],["unidad_necropolis_2",4],["unidad_necropolis_5",2]],ic:"💀",hp:66,atk:7,def:4,mv:4,reanima:30,pt:"Reanima el 30% de las bajas enemigas.",color:"#8a3b6b",quote:"Cada batalla me deja más ejército del que traía.",apply:null},
+
+ // --- Ciudadela: aguantar mientras el veneno trabaja ------------------------
+ {faccion:"ciudadela",n:"Zoltak",cls:"Bestiario",startArmy:[["unidad_ciudadela_1",10],["unidad_ciudadela_2",5]],ic:"⚒️",hp:90,atk:8,def:8,mv:4,pt:"Ejército: +2 defensa. El héroe refleja 15% del daño recibido.",color:"#7d8fa6",quote:"El pantano no corre. El pantano espera.",apply:()=>{buffAllDef(2);buffThorns(15)}},
+ {faccion:"ciudadela",n:"Mura",cls:"Bruja",startArmy:[["unidad_ciudadela_1",9],["unidad_ciudadela_2",5]],ic:"🧪",hp:72,atk:7,def:6,mv:4,libro:true,pt:"Empiezas con el libro y el ejército gana +1 defensa.",color:"#7d8fa6",quote:"Todo lo que respira admite una dosis.",apply:()=>buffAllDef(1)},
 
  // --- Inferno: la unica faccion a la que le sirve perder tropas -------------
  {faccion:"inferno",n:"Grahl",cls:"Demoníaco",startArmy:[["unidad_inferno_1",10],["unidad_inferno_2",4]],ic:"😈",hp:82,atk:11,def:5,mv:5,sacrificio:2,pt:"Cada pila tuya que cae da +2 ataque a las demás.",color:"#d1495b",quote:"Arded todos. Yo iré el último.",apply:null},

@@ -54,7 +54,8 @@
 - [x] **Torre** — 14 unidades (Torre de Sael), 2 clases (Alquimista, Maga). Cara pero letal, y la única que nace con el libro de hechizos
 - [x] **Mazmorra** — 14 unidades (Simas de Korth), 2 clases (Señor de la Guerra, Hechicera). Ataque puro y control: encadena aturdir, ralentizar, debilitar y veneno
 - [x] **Inferno** — 14 unidades (Hoguera de Ruun), 2 clases (Demoníaco, Hereje) + sacrificio: cada pila propia que cae da ataque a las demás (`sacrificio` en el héroe)
-- [ ] **Ciudadela** — cierra las ocho
+- [x] **Ciudadela** — 14 unidades (Pantanos de Zurr), 2 clases (Bestiario, Bruja). Defensa y venenos: la más lenta y la más dura. **Las ocho facciones completas: 112 unidades y 16 clases**
+- [ ] Retirar la Compañía Libre provisional (5 unidades y 40 héroes del prototipo)
 - [ ] Encuentros por facción y por tramo de la run
 
 **Criterio de cierre:** una run con Necrópolis y otra con Fortaleza no se parecen en nada.
