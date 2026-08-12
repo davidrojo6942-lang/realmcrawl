@@ -1,6 +1,6 @@
 # ROADMAP — Realmcrawl
 
-> Fase actual: **3 — Las facciones**
+> Fase actual: **4 — Meta-progresión**
 > Regla: no se abre una fase sin cerrar la anterior. Toda idea nueva va a `IDEAS.md`, no aquí.
 
 ## Fase 0 — Rumbo ✅ CERRADA
@@ -41,7 +41,7 @@
 
 **Criterio de cierre:** un combate se juega con hechizos, moral y habilidades, y el simulador lo valida. ✅
 
-## Fase 3 — Las facciones
+## Fase 3 — Las facciones ✅ CERRADA
 
 *Trabajo de datos, no de motor. Una facción por sesión.*
 
@@ -56,9 +56,9 @@
 - [x] **Inferno** — 14 unidades (Hoguera de Ruun), 2 clases (Demoníaco, Hereje) + sacrificio: cada pila propia que cae da ataque a las demás (`sacrificio` en el héroe)
 - [x] **Ciudadela** — 14 unidades (Pantanos de Zurr), 2 clases (Bestiario, Bruja). Defensa y venenos: la más lenta y la más dura. **Las ocho facciones completas: 112 unidades y 16 clases**
 - [x] Retirada la Compañía Libre provisional: fuera las 10 filas de unidad y los 40 héroes del prototipo. Los buffs que apuntaban a ids concretos (`soldierAtk`, `archerAtk`, bonos contra bestias y no muertos) pasan a mirar propiedades de la ficha
-- [ ] Encuentros por facción y por tramo de la run
+- [x] Encuentros por facción y por tramo de la run: `generarEncuentro` en `js/datos.js` — presupuesto en oro por tramo (`TRAMOS`), usa el `precio` real de las unidades, mezcla progresiva de neutrales y facciones rivales (nunca la propia). Balance fino entre facciones pendiente: ver `IDEAS.md`
 
-**Criterio de cierre:** una run con Necrópolis y otra con Fortaleza no se parecen en nada.
+**Criterio de cierre:** una run con Necrópolis y otra con Fortaleza no se parecen en nada. ✅
 
 ## Fase 4 — Meta-progresión
 

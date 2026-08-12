@@ -398,22 +398,62 @@ const ASEDIO={
 };
 
 // --- Encuentros -------------------------------------------------------------
-// Un preset por combate: pilas enemigas con su tipo y numero. Aqui se ajusta la
-// curva de dificultad sin tocar el motor.
+// El enemigo se genera por tramo de la run, no de una lista fija: al principio
+// bandidos y alimanas neutrales, y segun avanza, ejercitos de las otras
+// facciones. Asi nueve combates no son siempre los mismos tres bichos.
 //
-// Calibrado contra el simulador DESPUES de arreglar la IA (que antes avanzaba
-// una casilla por turno y regalaba al jugador cuatro rondas de disparo). Con la
-// IA moviendose de verdad, los numeros de antes hacian el juego imposible.
-// Medido con el simulador: con estas cifras gana el 58% de sus partidas. Con
-// las de antes (casi el doble de enemigos) ganaba el 2%, y bajandolas otro 15%
-// se sube al 73%: la curva es muy sensible, medir antes de tocar.
-const ENCUENTROS=[
- [["unidad_neutral_1",5],["unidad_neutral_1",3]],
- [["unidad_neutral_1",6],["unidad_neutral_4",3]],
- [["unidad_neutral_3",5],["unidad_neutral_3",3]],
- [["unidad_neutral_2",2],["unidad_neutral_1",4]],
- [["unidad_neutral_3",7],["unidad_neutral_4",3]]
+// La fuerza se mide en oro, usando el `precio` que ya tiene cada unidad: cada
+// tramo trae un presupuesto y se gasta en pilas. Subir o bajar la dificultad es
+// mover ese presupuesto, y la comparacion entre unidades ya esta hecha.
+//
+// Ojo: la curva es muy sensible. Con el presupuesto al doble el simulador
+// pasaba del 55% al 2%. Medir con tests/balance.js antes de tocarlo.
+// Medido con el simulador: al principio el presupuesto "de precio de tienda"
+// resultaba muchisimo mas duro de lo esperado (10% de victorias con el precio
+// entero) y hubo que bajarlo a la quinta parte para volver al rango de antes.
+// Segunda vuelta: las unidades de faccion pegan mucho mas fuerte por cuerpo que
+// las neutrales genericas (llevan habilidades), asi que meterlas de golpe al
+// 100% en el tramo 3 doblaba el ataque total del encuentro de un tramo a otro.
+// La entrada de faccion ahora es progresiva (30% -> 55% -> 85%) y con niveles
+// mas bajos al principio, para que la curva no dé un salto.
+const TRAMOS=[
+ {hasta:2, presupuesto:70, pilas:2, niveles:[1,2], neutral:1.0},
+ {hasta:4, presupuesto:110, pilas:2, niveles:[1,2], neutral:0.7},
+ {hasta:6, presupuesto:150, pilas:3, niveles:[1,3], neutral:0.45},
+ {hasta:8, presupuesto:210, pilas:3, niveles:[2,4], neutral:0.15}
 ];
+// Las neutrales no tienen precio (no se compran), asi que se les pone uno solo
+// para poder medirlas con la misma vara que al resto.
+const PRECIO_NEUTRAL={unidad_neutral_1:45,unidad_neutral_2:110,unidad_neutral_3:70,unidad_neutral_4:75};
+
+function tramoDe(stage){return TRAMOS.find(t=>stage<=t.hasta)||TRAMOS[TRAMOS.length-1]}
+function precioDeCombate(u){return u.precio||PRECIO_NEUTRAL[u.id]||100}
+
+// Ejercito enemigo del combate `stage`. La faccion del jugador nunca sale
+// enfrente: pelear contra tu propio espejo quita la gracia de haber elegido.
+function generarEncuentro(stage,faccionJugador){
+ const tramo=tramoDe(stage);
+ const neutrales=UNIDADES.filter(u=>u.faccion==="neutral");
+ const rivales=faccionesJugables().filter(f=>f!==faccionJugador);
+ const faccionRival=rivales.length?rivales[rand(rivales.length)]:null;
+
+ const usaNeutrales=Math.random()<tramo.neutral||!faccionRival;
+ const bolsa=usaNeutrales?neutrales:UNIDADES.filter(u=>
+   u.faccion===faccionRival&&!u.mejorada&&u.nivel>=tramo.niveles[0]&&u.nivel<=tramo.niveles[1]);
+ if(!bolsa.length)return [["unidad_neutral_1",5]];
+
+ // El presupuesto se reparte entre las pilas; cada una compra lo que puede al
+ // precio real de la unidad, sin más multiplicadores — o el gasto efectivo se
+ // dispara segun el lote de cada una y deja de significar lo que dice.
+ const porPila=tramo.presupuesto/tramo.pilas;
+ const salida=[];
+ for(let i=0;i<tramo.pilas;i++){
+   const u=bolsa[rand(bolsa.length)];
+   const cuantas=Math.max(1,Math.round(porPila/precioDeCombate(u)));
+   salida.push([u.id,cuantas]);
+ }
+ return salida;
+}
 
 // Las ofertas de recluta se generan a partir de las unidades de la faccion de
 // la run: con 112 unidades no se escriben a mano, y asi nadie puede comprar

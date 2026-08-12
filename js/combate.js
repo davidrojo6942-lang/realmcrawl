@@ -10,7 +10,7 @@ function formation(list,xCol){
 }
 function startCombat(){
  S.stage++;S.turn=0;S.phase="combat";S.round=0;S.asedio=null;
- let p=ENCUENTROS[Math.min(S.stage-1,ENCUENTROS.length-1)];
+ let p=generarEncuentro(S.stage,S.faccion);
  S.enemy=p.map((e,i)=>({id:"e"+S.stage+i,type:e[0],n:e[1]+Math.floor(S.stage/3),hp:e[1]*T[e[0]].hp,maxHp:e[1]*T[e[0]].hp,alive:true,x:7,y:1}));
  formation(S.enemy,7);
  formation([S.hero,...S.units.filter(u=>u.alive)],1);

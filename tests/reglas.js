@@ -27,7 +27,7 @@ const NOMBRES_API = [
   'dispararCatapulta','dispararTorres','hayAsedio','danarMuro',
   'FACCIONES','UNIDADES','HEROES','faccionesJugables','ofertasDeRecluta',
   'unidadesReclutables','generateShopOffers','renderHeroSelection','showHeroSelection',
-  'reanimarCaidos','addUnit','applyDamage'
+  'reanimarCaidos','addUnit','applyDamage','generarEncuentro','tramoDe'
 ];
 
 // Cada prueba estrena juego: el estado global se ensucia entre unas y otras.
@@ -919,6 +919,47 @@ function conAsedio() {
   api.applyDamage(S.enemy[0], S.enemy[0].hp + 10);
   comprobar('sacrificio: solo cuentan las bajas propias',
     S.buffs.allAtk === antes, 'ataque ' + S.buffs.allAtk);
+}
+// 62) Los encuentros varian: no son siempre las mismas tres unidades.
+{
+  const api = cargar();
+  const vistos = new Set();
+  for (let i = 0; i < 30; i++) {
+    for (const [id] of api.generarEncuentro(6, 'castillo')) vistos.add(id);
+  }
+  comprobar('encuentros: el mismo tramo da unidades distintas de una vez a otra',
+    vistos.size > 3, vistos.size + ' unidades distintas vistas');
+}
+// 63) La facción del jugador nunca aparece como enemiga.
+{
+  const api = cargar();
+  let propia = 0;
+  for (let s = 1; s <= 8; s++) {
+    for (let i = 0; i < 20; i++) {
+      for (const [id] of api.generarEncuentro(s, 'mazmorra')) {
+        if (api.T[id].faccion === 'mazmorra') propia++;
+      }
+    }
+  }
+  comprobar('encuentros: la faccion del jugador nunca es la enemiga', propia === 0,
+    propia + ' unidades propias como enemigas');
+}
+// 64) Los tramos tardios traen enemigos mas caros que los tempranos.
+{
+  const api = cargar();
+  const precio = (s) => {
+    let suma = 0, n = 0;
+    for (let i = 0; i < 20; i++) {
+      for (const [id, cant] of api.generarEncuentro(s, 'castillo')) {
+        const u = api.UNIDADES.find(x => x.id === id);
+        suma += (u ? u.precio || 45 : 45) * cant; n++;
+      }
+    }
+    return suma / n;
+  };
+  const inicio = precio(1), final = precio(8);
+  comprobar('encuentros: el tramo final cuesta mas caro que el primero',
+    final > inicio, Math.round(inicio) + ' -> ' + Math.round(final));
 }
 
 // ------------------------------------------------------------------ informe
