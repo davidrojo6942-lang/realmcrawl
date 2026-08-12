@@ -21,7 +21,8 @@ const NOMBRES_API = [
   'lanzarHechizo','puedeLanzar','motivoNoLanzar','hechizosDisponibles','hechizosPorAprender',
   'manaMaximo','elegirHechizo','ofertaPergamino',
   'unitMove','unitAt','d','key','pos','libre','vecinos',
-  'casillasAlcanzables','lineaDeTiro','hayObstaculo','obstaculoAlto',
+  'casillasAlcanzables','casillasDeAtaque','casillaDeAproximacion',
+  'lineaDeTiro','hayObstaculo','obstaculoAlto',
   'generarObstaculos','aiAct','cell','startCombat','startRound','processTurns',
   'renderBoard','montarAsedio','murosEnPie','torresEnPie','muroEn',
   'dispararCatapulta','dispararTorres','hayAsedio','danarMuro',
@@ -1137,6 +1138,99 @@ function conAsedio() {
   comprobar('pantalla: muestra el saldo y las cuatro secciones',
     html.includes('200') && html.includes('Facciones') && html.includes('Clases') &&
     html.includes('Ventajas'), '');
+}
+
+// --- cargar: mover y atacar en el mismo turno -------------------------------
+
+// 77) Una unidad cuerpo a cuerpo que no llega se desplaza y golpea en su turno.
+{
+  const api = escenario('unidad_castillo_1', 'unidad_neutral_2');
+  const u = api.S.units[0];
+  api.S.obstaculos = [];
+  api.S.enemy = [{ id: 'e1', type: 'unidad_neutral_2', n: 20, x: 4, y: 3, alive: true,
+                   hp: 20 * api.T.unidad_neutral_2.hp, maxHp: 20 * api.T.unidad_neutral_2.hp }];
+  const blanco = api.S.enemy[0];
+  api.S.queue = [u.id]; api.S.turnIndex = 0;
+  const desdeX = u.x, vidaAntes = blanco.hp;
+  const dist = api.d(u, blanco);
+  api.cell(blanco.x, blanco.y);   // primer clic: previsualiza
+  api.cell(blanco.x, blanco.y);   // segundo clic: carga y golpea
+  comprobar('carga: el enemigo estaba lejos, no pegado', dist > 1, 'distancia ' + dist);
+  comprobar('carga: la unidad se ha movido', u.x !== desdeX, desdeX + ' -> ' + u.x);
+  comprobar('carga: queda pegada al enemigo', api.d(u, blanco) === 1, 'distancia ' + api.d(u, blanco));
+  comprobar('carga: y le ha hecho dano en el mismo turno', blanco.hp < vidaAntes,
+    vidaAntes + ' -> ' + blanco.hp);
+}
+// 78) Sin hueco libre alcanzable no hay carga: el enemigo queda intocable.
+{
+  const api = escenario('unidad_castillo_1', 'unidad_neutral_2');
+  const u = api.S.units[0];
+  api.S.enemy = [{ id: 'e1', type: 'unidad_neutral_2', n: 20, x: 7, y: 0, alive: true,
+                   hp: 20 * api.T.unidad_neutral_2.hp, maxHp: 20 * api.T.unidad_neutral_2.hp }];
+  const blanco = api.S.enemy[0];
+  // Rodear al enemigo de roca: sin vecino libre no hay desde donde pegarle.
+  api.S.obstaculos = api.vecinos(blanco.x, blanco.y)
+    .map(v => ({ x: v.x, y: v.y, icon: '🪨', name: 'Roca', alto: true }));
+  api.S.queue = [u.id]; api.S.turnIndex = 0;
+  const vidaAntes = blanco.hp, x0 = u.x, y0 = u.y;
+  comprobar('carga: sin vecino libre no hay casilla de ataque',
+    api.casillasDeAtaque(u, blanco).length === 0, '');
+  api.cell(blanco.x, blanco.y);
+  api.cell(blanco.x, blanco.y);
+  comprobar('carga: no se mueve ni ataca si no puede llegar',
+    blanco.hp === vidaAntes && u.x === x0 && u.y === y0, '');
+}
+// 79) El flanco pedido decide desde que casilla se ataca.
+{
+  const api = escenario('unidad_castillo_1', 'unidad_neutral_2');
+  const u = api.S.units[0];
+  api.S.obstaculos = [];
+  api.S.enemy = [{ id: 'e1', type: 'unidad_neutral_2', n: 20, x: 4, y: 3, alive: true,
+                   hp: 20 * api.T.unidad_neutral_2.hp, maxHp: 20 * api.T.unidad_neutral_2.hp }];
+  const blanco = api.S.enemy[0];
+  u.x = 4; u.y = 5;                       // por debajo, con varios flancos a tiro
+  const porEste = api.casillaDeAproximacion(u, blanco, 0);      // 0 grados = este
+  const porOeste = api.casillaDeAproximacion(u, blanco, 180);   // 180 = oeste
+  comprobar('flanco: pedir este da una casilla a la derecha del enemigo',
+    porEste && porEste.x > blanco.x, porEste ? porEste.x + ',' + porEste.y : 'ninguna');
+  comprobar('flanco: pedir oeste da una casilla a la izquierda',
+    porOeste && porOeste.x < blanco.x, porOeste ? porOeste.x + ',' + porOeste.y : 'ninguna');
+  comprobar('flanco: son casillas distintas', porEste && porOeste &&
+    (porEste.x !== porOeste.x || porEste.y !== porOeste.y), '');
+}
+// 80) La IA juega con la misma regla: carga y golpea en un turno.
+{
+  const api = escenario('unidad_castillo_1', 'unidad_neutral_2');
+  const u = api.S.units[0];
+  api.S.obstaculos = [];
+  u.x = 4; u.y = 3;
+  api.S.hero.x = 0; api.S.hero.y = 0;
+  const e = { id: 'e1', type: 'unidad_neutral_2', n: 20, x: 7, y: 3, alive: true,
+              hp: 20 * api.T.unidad_neutral_2.hp, maxHp: 20 * api.T.unidad_neutral_2.hp };
+  api.S.enemy = [e];
+  const vidaAntes = u.hp, exAntes = e.x;
+  const dist = api.d(e, u);
+  api.aiAct(e);
+  comprobar('IA: partia lejos, sin poder pegar', dist > 1, 'distancia ' + dist);
+  comprobar('IA: se ha movido', e.x !== exAntes, exAntes + ' -> ' + e.x);
+  comprobar('IA: y ha golpeado en el mismo turno', u.hp < vidaAntes,
+    vidaAntes + ' -> ' + u.hp);
+}
+// 81) Un tirador con flechas no carga: prefiere disparar, que le renta el doble.
+{
+  const api = escenario('unidad_castillo_1', 'unidad_castillo_2');
+  const u = api.S.units[0];
+  api.S.obstaculos = [];
+  u.x = 4; u.y = 3;
+  api.S.hero.x = 0; api.S.hero.y = 0;
+  const e = { id: 'e1', type: 'unidad_castillo_2', n: 20, x: 7, y: 3, alive: true,
+              hp: 20 * api.T.unidad_castillo_2.hp, maxHp: 20 * api.T.unidad_castillo_2.hp };
+  api.S.enemy = [e];
+  api.S.shots = { e1: 8 };
+  const exAntes = e.x;
+  api.aiAct(e);
+  comprobar('IA: el tirador con flechas no se lanza al cuerpo a cuerpo',
+    api.d(e, u) > 1, 'distancia final ' + api.d(e, u) + ' (x ' + exAntes + ' -> ' + e.x + ')');
 }
 
 // ------------------------------------------------------------------ informe

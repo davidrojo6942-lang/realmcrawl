@@ -46,6 +46,49 @@ function casillasAlcanzables(u){
 }
 function puedeIr(u,x,y){return casillasAlcanzables(u).has(key(x,y))}
 
+// --- Mover y atacar en el mismo turno --------------------------------------
+// Como en HOMM3: una unidad cuerpo a cuerpo que no llega pegada al enemigo se
+// desplaza a un hueco contiguo a el y golpea, todo en su turno. Aqui solo va la
+// geometria: que casillas valen para eso.
+
+// Casillas libres pegadas al objetivo a las que u puede llegar este turno.
+// Si ya esta pegada, la suya propia cuenta: no hace falta moverse.
+function casillasDeAtaque(u,objetivo){
+ if(!u||!objetivo)return [];
+ const out=[];
+ if(d(u,objetivo)<=1)out.push({x:u.x,y:u.y});
+ const alcanzables=casillasAlcanzables(u);
+ for(const v of vecinos(objetivo.x,objetivo.y))
+   if(libre(v.x,v.y)&&alcanzables.has(key(v.x,v.y)))out.push(v);
+ return out;
+}
+
+// Angulo en grados de la casilla b vista desde a, en coordenadas de pantalla
+// (0 = este, crece en sentido horario). Las filas impares van medio hexagono a
+// la derecha y las filas miden 3/4 de alto: sin eso los angulos salen torcidos.
+function anguloEntre(a,b){
+ const ax=a.x+(a.y&1?0.5:0), bx=b.x+(b.y&1?0.5:0);
+ return Math.atan2((b.y-a.y)*0.75,bx-ax)*180/Math.PI;
+}
+
+// De que casilla ataca: la del flanco pedido si se puede, y si no la mas
+// parecida en angulo. `dir` es el angulo en grados desde el objetivo hacia el
+// lado por el que el jugador quiere entrar (el raton), o null para la mas comoda.
+function casillaDeAproximacion(u,objetivo,dir){
+ const opciones=casillasDeAtaque(u,objetivo);
+ if(!opciones.length)return null;
+ // Quedarse quieta si ya esta pegada y no se pide flanco.
+ if(dir===null||dir===undefined)
+   return opciones.find(c=>c.x===u.x&&c.y===u.y)||opciones[0];
+ let mejor=opciones[0],mejorDif=Infinity;
+ for(const c of opciones){
+   // Diferencia angular con signo llevada a [0,180]: 0 es el mismo lado.
+   const dif=Math.abs(((anguloEntre(objetivo,c)-dir+540)%360)-180);
+   if(dif<mejorDif){mejorDif=dif;mejor=c}
+ }
+ return mejor;
+}
+
 // Distancia real de camino desde una casilla a todas las demas, rodeando lo que
 // bloquea. Las unidades no cuentan como muro: se apartan con el tiempo, y si
 // contaran, un objetivo rodeado de tropas seria inalcanzable.

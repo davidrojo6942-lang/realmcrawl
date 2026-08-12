@@ -26,6 +26,7 @@ const NOMBRES_API = [
   'isPlayerActor','cell','waitAction','defendAction','choose','selectHero',
   'HECHIZOS','hechizosDisponibles','puedeLanzar','elegirHechizo',
   'casillasAlcanzables','lineaDeTiro','pos','key','hayObstaculo','distanciasDesde',
+  'casillasDeAtaque',
   'murosEnPie','torresEnPie','hayAsedio',
   'buyUpgrade','buyRecruit','buyArtifact','rerollShop','leaveShop'
 ];
@@ -51,8 +52,12 @@ function objetivoAtacable(api, actor) {
   let mejor = null;
   for (const e of enemigosVivos(api)) {
     const dist = api.d(actor, e);
-    if (dist > 1 && !puedeDisparar) continue;
-    if (dist > 1 && !api.lineaDeTiro(actor, e)) continue;
+    // Cuerpo a cuerpo: ademas de los pegados, valen los que estan a tiro de
+    // carga (mover y atacar en el mismo turno). Sin esto el bot no ejercitaria
+    // la regla y el simulador dejaria de parecerse al juego real.
+    const puedeCargar = !puedeDisparar && api.casillasDeAtaque(actor, e).length > 0;
+    if (dist > 1 && !puedeDisparar && !puedeCargar) continue;
+    if (dist > 1 && !puedeCargar && !api.lineaDeTiro(actor, e)) continue;
     // concentrar el fuego: rematar la pila mas debil quita danno del tablero antes
     if (!mejor || e.hp < mejor.hp) mejor = e;
   }

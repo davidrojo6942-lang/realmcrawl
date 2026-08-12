@@ -134,6 +134,72 @@ function render(){
  document.getElementById("items").innerHTML=S.items.length?S.items.map(x=>"• "+x).join("<br>"):"Ninguno";
  renderBoard();renderActions();
 }
+// --- Cursor de ataque y eleccion de flanco ---------------------------------
+// La espada apunta al lado por el que se entra, el arco sale cuando de verdad
+// se va a disparar. Se dibujan como SVG en un data: URI en vez de siete
+// imagenes sueltas: una sola forma girada al angulo que haga falta.
+function cursorSVG(dibujo,ang){
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">`
+   +`<g transform="rotate(${Math.round(ang)} 16 16)">${dibujo}</g></svg>`;
+ return `url("data:image/svg+xml,${encodeURIComponent(svg)}") 16 16, crosshair`;
+}
+function cursorEspada(ang){
+ return cursorSVG(
+   `<path d="M5 16 L21 16" stroke="#000" stroke-width="7" stroke-linecap="round"/>`
+  +`<path d="M5 16 L21 16" stroke="#e9ecf5" stroke-width="3.5" stroke-linecap="round"/>`
+  +`<path d="M20 10 L30 16 L20 22 Z" fill="#e9ecf5" stroke="#000" stroke-width="1.5" stroke-linejoin="round"/>`
+  +`<path d="M10 9 L10 23" stroke="#000" stroke-width="6" stroke-linecap="round"/>`
+  +`<path d="M10 9 L10 23" stroke="#c79b3f" stroke-width="3" stroke-linecap="round"/>`,ang);
+}
+function cursorArco(){
+ return cursorSVG(
+   `<path d="M11 3 Q24 16 11 29" fill="none" stroke="#000" stroke-width="7" stroke-linecap="round"/>`
+  +`<path d="M11 3 Q24 16 11 29" fill="none" stroke="#c79b3f" stroke-width="3.5" stroke-linecap="round"/>`
+  +`<path d="M11 3 L11 29" stroke="#000" stroke-width="4"/>`
+  +`<path d="M11 3 L11 29" stroke="#cfd6e6" stroke-width="1.5"/>`
+  +`<path d="M4 16 L29 16" stroke="#000" stroke-width="5" stroke-linecap="round"/>`
+  +`<path d="M4 16 L29 16" stroke="#e9ecf5" stroke-width="2" stroke-linecap="round"/>`,0);
+}
+let aproxMarcada=null;
+function celdaEn(x,y){
+ const b=document.getElementById("board");
+ return b&&b.children?b.children[y*W+x]:null;
+}
+function limpiarAprox(){
+ if(aproxMarcada&&aproxMarcada.classList)aproxMarcada.classList.remove("aprox");
+ aproxMarcada=null;
+}
+function marcarAprox(c){
+ limpiarAprox();
+ if(!c)return;
+ const el=celdaEn(c.x,c.y);
+ if(el&&el.classList){el.classList.add("aprox");aproxMarcada=el}
+}
+// Al pasear el raton por encima de un enemigo: el angulo respecto al centro de
+// su casilla decide por que lado se entra. No repinta el tablero — solo cambia
+// el cursor y la casilla resaltada — porque esto se dispara en cada pixel.
+function flanco(id,celda,ev){
+ if(S.phase!=="combat")return;
+ const actor=currentActor(),objetivo=findId(id);
+ if(!actor||!objetivo||!isPlayerActor(actor)||!S.enemy.includes(objetivo))return;
+ const info=unitInfo(actor),dist=d(actor,objetivo);
+ const tira=actor.id!=="hero"&&info.ranged&&(S.shots[actor.id]||0)>0;
+ if(dist<=1||(tira&&lineaDeTiro(actor,objetivo))){
+   // Golpea desde donde esta: no hay flanco que elegir.
+   celda.style.cursor=dist<=1?cursorEspada(anguloEntre(actor,objetivo)):cursorArco();
+   limpiarAprox();
+   return;
+ }
+ const r=celda.getBoundingClientRect();
+ if(!r.width)return;
+ const ang=Math.atan2(ev.clientY-(r.top+r.height/2),ev.clientX-(r.left+r.width/2))*180/Math.PI;
+ const desde=casillaDeAproximacion(actor,objetivo,ang);
+ if(!desde){limpiarAprox();return}
+ S.dirAtaque=ang;
+ celda.style.cursor=cursorEspada(anguloEntre(desde,objetivo));
+ marcarAprox(desde);
+}
+
 // --- Ficha de stats -------------------------------------------------------
 // Sale al dejar el raton encima de una unidad un momento, o al instante si
 // Shift esta pulsado. Vive colgada del body y no dentro de la casilla porque
@@ -205,6 +271,13 @@ function renderBoard(){
  const posOf=(cx,cy)=>({left:cx*cw+(cy%2?cw/2:0),top:cy*rh});
  // Se calcula una vez por dibujado, no una por casilla.
  const alcanzables=actorIsPlayer?casillasAlcanzables(actor):null;
+ // Con un objetivo ya previsualizado, la casilla desde la que se cargaria queda
+ // marcada aunque el raton no se mueva: sobrevive al repintado del primer clic.
+ let aproxPendiente=null;
+ if(actorIsPlayer&&S.pendingTarget){
+   const tgt=S.enemy.find(e=>e.id===S.pendingTarget&&e.alive);
+   if(tgt&&d(actor,tgt)>1)aproxPendiente=casillaDeAproximacion(actor,tgt,S.dirAtaque);
+ }
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
   let u=unitAt(x,y),cls="cell"+((x+y)%2?" alt":"");
   const obs=(S.obstaculos||[]).find(o=>o.x===x&&o.y===y);
@@ -213,11 +286,16 @@ function renderBoard(){
   if(u&&S.pendingTarget&&u.id===S.pendingTarget)cls+=" pending";
   if(actorIsPlayer){
     if(!u&&!obs&&alcanzables.has(key(x,y)))cls+=" move";
+    if(aproxPendiente&&aproxPendiente.x===x&&aproxPendiente.y===y)cls+=" aprox";
     if(u&&S.enemy.includes(u)){
       const info=unitInfo(actor);
       const canRanged=actor.id!=="hero"&&info.ranged&&(S.shots[actor.id]||0)>0;
       const dist=d(actor,u);
-      if(dist<=1||(canRanged&&lineaDeTiro(actor,u)))cls+=" attack";
+      // Ademas de los que ya alcanza, los que puede cargar: hay hueco libre
+      // pegado a ellos al que llegar este turno. Se reutiliza `alcanzables`,
+      // ya calculado una vez por dibujado, en vez de rehacer el BFS por casilla.
+      const puedeCargar=vecinos(u.x,u.y).some(v=>libre(v.x,v.y)&&alcanzables.has(key(v.x,v.y)));
+      if(dist<=1||(canRanged&&lineaDeTiro(actor,u))||puedeCargar)cls+=" attack";
     }
   }
   let content="";
@@ -256,7 +334,8 @@ function renderBoard(){
                      :`<span class="tropas ${side}">${u.n}</span>`);
   }
   let left=x*cw+(y%2?cw/2:0),top=y*rh;
-  const raton=u?` onmouseenter="verFicha('${u.id}',this)" onmouseleave="ocultarFicha()"`:"";
+  let raton=u?` onmouseenter="verFicha('${u.id}',this)" onmouseleave="ocultarFicha()"`:"";
+  if(u&&actorIsPlayer&&S.enemy.includes(u))raton+=` onmousemove="flanco('${u.id}',this,event)"`;
   out+=`<div class="${cls}" style="left:${left}%;top:${top}%;width:${cw}%;height:${ch}%" onclick="cell(${x},${y})"${raton}>${content}</div>`;
  }
  (S.fxProj||[]).forEach(p=>{
@@ -265,6 +344,9 @@ function renderBoard(){
    out+=`<div class="projectile" style="--x1:${x1}%;--y1:${y1}%;--x2:${x2}%;--y2:${y2}%;--pc:${p.color};left:${x1}%;top:${y1}%"></div>`;
  });
  b.innerHTML=out;
+ // Las casillas de antes ya no existen: la referencia al resaltado se renueva
+ // con la recien pintada, para que el siguiente paseo del raton pueda quitarla.
+ aproxMarcada=aproxPendiente?celdaEn(aproxPendiente.x,aproxPendiente.y):null;
 }
 function renderActions(){
  const el=document.getElementById("actions");

@@ -79,6 +79,17 @@
 
 **Criterio de cierre:** parece un juego, no un prototipo.
 
+## Fase 5.5 — Que el combate se sienta bien
+
+*Abierta fuera de orden: la duda de fondo del autor no era gráfica ("no veo que sea divertido"), y ningún sprite la contesta. Es motor de combate, no Fase 5, por eso va aparte y no colada dentro de Gráficos.*
+
+- [x] **Mover y atacar en el mismo turno** (como HOMM3): una unidad cuerpo a cuerpo que no llega se desplaza a un hueco pegado al enemigo y golpea, todo en su turno. `casillasDeAtaque`/`casillaDeAproximacion` en `js/tablero.js`, rama de ataque de `cell()` en `js/combate.js`, y la IA con la misma regla en `js/ia.js` (salvo tiradores con flechas, que perderían la mitad del daño). 13 comprobaciones nuevas en `tests/reglas.js`
+- [x] **Elegir el flanco con el ratón**: el ángulo dentro de la casilla enemiga decide desde qué lado se entra, con la casilla de aproximación resaltada y cursor de espada girado o de arco al disparar (`js/render.js`, `styles.css`)
+- [ ] **Rebalancear tras la carga** — `tests/balance.js` empeoró de brecha 33 a 67 puntos y de 4 a 9 clases fuera de rango: cargar premia la velocidad y hunde a las facciones lentas (Ciudadela 60→30, Necrópolis 40→23) mientras dispara a las rápidas (Fortaleza 63→87, Bastión 73→90). Ya estaba fuera de tolerancia antes. Detalle y primera palanca en `docs/IDEAS.md`
+- [ ] **Jugar una run entera y anotar dónde aburre** — sigue sin hacerse; es lo que de verdad contesta la pregunta de si es divertido
+
+**Criterio de cierre:** el autor juega una run y le apetece la siguiente.
+
 ## Fase 6 — Salida
 
 - [ ] Repositorio en GitHub y GitHub Pages activado (se puede adelantar en cuanto apetezca: son 10 min y deja el juego en línea con cada commit)

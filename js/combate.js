@@ -183,9 +183,21 @@ function cell(x,y){
    const info=unitInfo(actor);
    const canRanged=actor.id!=="hero"&&info.ranged&&(S.shots[actor.id]||0)>0;
    const conLinea=dist<=1||lineaDeTiro(actor,target);
-   if((dist<=1||canRanged)&&conLinea){
+   const golpeDirecto=(dist<=1||canRanged)&&conLinea;
+   // Si no alcanza desde donde esta, puede cargar: moverse a un hueco pegado al
+   // enemigo y golpear en el mismo turno. `S.dirAtaque` es el flanco que pide el
+   // raton; sin raton (simulador) sale la primera casilla valida.
+   const desde=golpeDirecto?null:casillaDeAproximacion(actor,target,S.dirAtaque);
+   if(golpeDirecto||desde){
      if(S.pendingTarget===target.id){
-       S.pendingTarget=null;resetFx();performAttack(actor,target);advance();
+       S.pendingTarget=null;resetFx();
+       if(desde){
+         const fromX=actor.x,fromY=actor.y;
+         actor.x=desde.x;actor.y=desde.y;
+         S.fxMove={[actor.id]:{fromX,fromY}};
+         log(`${nombreDe(actor)} carga contra ${nombreDe(target)}.`);
+       }
+       performAttack(actor,target);advance();
      }else{
        S.pendingTarget=target.id;render();
      }

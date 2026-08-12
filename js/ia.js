@@ -30,6 +30,27 @@ function aiAct(e){
  const alAlcance=objetivoAlAlcance(e,objetivos);
  if(alAlcance){performAttack(e,alAlcance);return}
 
+ // Nadie a tiro desde aqui, pero quiza cargando si: mismas reglas que el
+ // jugador. Entre los que puede alcanzar, la misma preferencia de siempre
+ // (pila mas debil, y el heroe solo si no hay tropas).
+ // Un tirador con flechas no carga: pegar de cerca le cuesta la mitad del dano.
+ // Prefiere reposicionarse y buscar linea de tiro, que es la rama de abajo.
+ const guardaFlechas=!!(T[e.type]||{}).ranged&&(S.shots[e.id]||0)>0;
+ const cargables=guardaFlechas?[]:objetivos.filter(t=>casillasDeAtaque(e,t).length);
+ if(cargables.length){
+   const tropas=cargables.filter(t=>t.id!=="hero");
+   const lista=tropas.length?tropas:cargables;
+   const presa=lista.reduce((mejor,t)=>!mejor||t.hp<mejor.hp?t:mejor,null);
+   const desde=casillaDeAproximacion(e,presa,null);
+   if(desde){
+     const fromX=e.x,fromY=e.y;
+     e.x=desde.x;e.y=desde.y;
+     S.fxMove=S.fxMove||{};S.fxMove[e.id]={fromX,fromY};
+     performAttack(e,presa);
+     return;
+   }
+ }
+
  // Nadie a tiro: acercarse al mas cercano usando todo el movimiento. La
  // distancia es de camino, no en linea recta: con obstaculos de por medio,
  // acercarse puede exigir alejarse primero.
