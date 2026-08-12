@@ -27,7 +27,8 @@ const NOMBRES_API = [
   'dispararCatapulta','dispararTorres','hayAsedio','danarMuro',
   'FACCIONES','UNIDADES','HEROES','faccionesJugables','ofertasDeRecluta',
   'unidadesReclutables','generateShopOffers','renderHeroSelection','showHeroSelection',
-  'reanimarCaidos','addUnit','applyDamage','generarEncuentro','tramoDe'
+  'reanimarCaidos','addUnit','applyDamage','generarEncuentro','tramoDe',
+  'almasGanadas','ALMAS'
 ];
 
 // Cada prueba estrena juego: el estado global se ensucia entre unas y otras.
@@ -960,6 +961,40 @@ function conAsedio() {
   const inicio = precio(1), final = precio(8);
   comprobar('encuentros: el tramo final cuesta mas caro que el primero',
     final > inicio, Math.round(inicio) + ' -> ' + Math.round(final));
+}
+// --- meta-progresion: fragmentos de alma ------------------------------------
+
+// 65) Las almas ganadas crecen con los combates superados.
+{
+  const api = cargar();
+  api.S.phase = 'dead';
+  api.S.stage = 2;
+  const pocas = api.almasGanadas();
+  api.S.stage = 7;
+  const muchas = api.almasGanadas();
+  comprobar('almas: mas combates superados dan mas almas', muchas > pocas,
+    pocas + ' (etapa 2) -> ' + muchas + ' (etapa 7)');
+  comprobar('almas: la formula es la esperada',
+    pocas === 2 * api.ALMAS.porCombate, pocas + ' vs ' + (2 * api.ALMAS.porCombate));
+}
+// 66) Derrotar al jefe da un bono, para el mismo numero de combates.
+{
+  const api = cargar();
+  api.S.stage = 9;
+  api.S.phase = 'dead';
+  const sinJefe = api.almasGanadas();
+  api.S.phase = 'win';
+  const conJefe = api.almasGanadas();
+  comprobar('almas: derrotar al jefe da un bono extra',
+    conJefe === sinJefe + api.ALMAS.porJefe, sinJefe + ' -> ' + conJefe);
+}
+// 67) Sin combates superados (derrota en el primero), las almas no son negativas.
+{
+  const api = cargar();
+  api.S.stage = 0;
+  api.S.phase = 'dead';
+  comprobar('almas: nunca negativas aunque no se supere ningun combate',
+    api.almasGanadas() >= 0, '' + api.almasGanadas());
 }
 
 // ------------------------------------------------------------------ informe

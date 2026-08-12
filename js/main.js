@@ -3,7 +3,9 @@
 const originalVictory=victory;
 victory=function(){
  if(S.enemy.some(e=>e.boss&&e.alive===false)||S.stage>=9&&S.enemy.every(e=>!e.alive)){
-   S.score+=1500;S.phase="win";document.getElementById("modalBox").innerHTML=`<h1 class="win">👑 ¡VICTORIA!</h1><p>Has derrotado al Señor del Reino.</p><p>Puntuación final: <b>${S.score}</b></p><p class="hint">Este es el núcleo del prototipo. El siguiente modo será Abismo infinito.</p><button onclick="location.reload()">🔄 Nueva partida</button>`;document.getElementById("modal").style.display="flex";return;
+   S.score+=1500;S.phase="win";
+   const almas=almasGanadas();
+   document.getElementById("modalBox").innerHTML=`<h1 class="win">👑 ¡VICTORIA!</h1><p>Has derrotado al Señor del Reino.</p><p>Puntuación final: <b>${S.score}</b></p><p>👻 Fragmentos de alma ganados: <b>${almas}</b></p><p class="hint">Este es el núcleo del prototipo. El siguiente modo será Abismo infinito.</p><button onclick="location.reload()">🔄 Nueva partida</button>`;document.getElementById("modal").style.display="flex";return;
  }
  originalVictory();
 }

@@ -62,7 +62,7 @@
 
 ## Fase 4 — Meta-progresión
 
-- [ ] Fragmentos de alma al terminar una run (ganes o pierdas)
+- [x] Fragmentos de alma al terminar una run (ganes o pierdas): `js/progreso.js`, `almasGanadas()` — combates superados y bono por derrotar al jefe. El factor de facción usada queda para la tarea de desbloqueos, cuando haya algo real que premiar. Sin `localStorage` todavía: se calculan y se muestran, no se acumulan entre partidas
 - [ ] Pantalla de desbloqueos: facciones, clases, artefactos, hechizos, ventajas de inicio
 - [ ] Guardado en `localStorage` con opción de borrar el progreso
 - [ ] Ajuste de la run a 15–25 min con el contenido ya puesto
