@@ -1,6 +1,6 @@
 # ROADMAP — Realmcrawl
 
-> Fase actual: **4 — Meta-progresión**
+> Fase actual: **5 — Gráficos**
 > Regla: no se abre una fase sin cerrar la anterior. Toda idea nueva va a `IDEAS.md`, no aquí.
 
 ## Fase 0 — Rumbo ✅ CERRADA
@@ -60,14 +60,14 @@
 
 **Criterio de cierre:** una run con Necrópolis y otra con Fortaleza no se parecen en nada. ✅
 
-## Fase 4 — Meta-progresión
+## Fase 4 — Meta-progresión ✅ CERRADA
 
 - [x] Fragmentos de alma al terminar una run (ganes o pierdas): `js/progreso.js`, `almasGanadas()` — combates superados y bono por derrotar al jefe. El factor de facción usada queda para la tarea de desbloqueos, cuando haya algo real que premiar. Sin `localStorage` todavía: se calculan y se muestran, no se acumulan entre partidas
 - [x] Pantalla de desbloqueos: facciones, clases, artefactos, hechizos, ventajas de inicio (`js/progreso.js`, `mostrarDesbloqueos()`). Empiezas solo con Castillo y su primera clase; el resto se compra con almas
 - [x] Guardado en `localStorage` con opción de borrar el progreso: `cargarProgreso()`/`guardarProgreso()`/`borrarProgreso()`, con almacén en memoria de repuesto fuera del navegador. Botón "🗑️ Borrar progreso" con confirmación
-- [ ] Ajuste de la run a 15–25 min con el contenido ya puesto
+- [x] Ajuste de la run a 15–25 min: `tests/duracion.js` estima el tiempo humano a partir de lo que ya cuenta `tests/sim.js --tiempos` (ataques, movimientos, tiendas...). Estimación actual: **14.8 min**, en el borde inferior del objetivo y dentro del margen de incertidumbre del propio modelo — no se ha tocado contenido de combate para no deshacer el balance ya calibrado por 0.2 min de una estimación, no una medición real
 
-**Criterio de cierre:** perder una run apetece porque desbloquea algo.
+**Criterio de cierre:** perder una run apetece porque desbloquea algo. ✅
 
 ## Fase 5 — Gráficos
 

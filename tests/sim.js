@@ -10,6 +10,7 @@
 //   node tests/sim.js --heroe=17         solo el heroe 17
 //   node tests/sim.js --semilla=42       repite exactamente una tanda anterior
 //   node tests/sim.js --detalle          imprime la tabla por heroe
+//   node tests/sim.js --tiempos          medias de acciones por partida (usa tests/duracion.js)
 
 const entorno = require('./entorno');
 const { generadorAleatorio, leerCodigo } = entorno;
@@ -299,7 +300,7 @@ function jugarPartida(codigo, indiceHeroe, semilla) {
 // -------------------------------------------------------------------- informe
 
 function leerArgumentos() {
-  const opciones = { partidas: 3, heroe: null, semilla: 1, detalle: false, registro: false };
+  const opciones = { partidas: 3, heroe: null, semilla: 1, detalle: false, registro: false, tiempos: false };
   for (const arg of process.argv.slice(2)) {
     const m = /^--([a-z]+)(?:=(.*))?$/.exec(arg);
     if (!m) { console.error('Argumento no reconocido: ' + arg); process.exit(2); }
@@ -309,6 +310,7 @@ function leerArgumentos() {
     else if (clave === 'semilla') opciones.semilla = parseInt(valor, 10) || 1;
     else if (clave === 'detalle') opciones.detalle = true;
     else if (clave === 'registro') opciones.registro = true;
+    else if (clave === 'tiempos') opciones.tiempos = true;
     else { console.error('Opcion desconocida: --' + clave); process.exit(2); }
   }
   return opciones;
@@ -391,6 +393,25 @@ function main() {
   const conLibro = informes.filter(i => i.hechizos > 0).length;
   console.log('  hechizos lanzados: ' + hechizos + ' en ' + conLibro + ' partidas');
   console.log('');
+
+  // --tiempos: medias por partida, para estimar cuanto dura una run jugada de
+  // verdad (tests/duracion.js hace la cuenta; aqui solo se cuenta que ya se
+  // sabe de sobra pero no se imprimia en ningun sitio).
+  if (opciones.tiempos) {
+    const buenas = informes.filter(i => !i.error);
+    const n = buenas.length || 1;
+    const media = (campo) => (buenas.reduce((s, i) => s + (i[campo] || 0), 0) / n);
+    console.log('  --- tiempos (media por partida) ---');
+    console.log('  acciones: ' + media('acciones').toFixed(1) +
+      '  (ataques ' + media('ataques').toFixed(1) +
+      ', movimientos ' + media('movimientos').toFixed(1) +
+      ', defensas ' + media('defensas').toFixed(1) +
+      ', hechizos ' + media('hechizos').toFixed(1) + ')');
+    console.log('  tiendas visitadas: ' + (buenas.reduce((s, i) => s + i.tiendasPorCombate.size, 0) / n).toFixed(1) +
+      '  subidas de nivel: ' + (buenas.reduce((s, i) => s + i.subidasDeNivel.length, 0) / n).toFixed(1) +
+      '  combates: ' + media('combates').toFixed(1));
+    console.log('');
+  }
 
   if (tiendasSaltadas.length || victoriasSinJefe.length) {
     console.log('Hallazgos de juego (no son crashes, son reglas que se portan raro):');
