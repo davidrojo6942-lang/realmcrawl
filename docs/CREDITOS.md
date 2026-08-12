@@ -13,7 +13,8 @@ Packs elegidos para la Fase 5 (Gráficos). Ninguno usa arte extraído de HOMM3; 
 - **Autor:** Justin Nichol
 - **Licencia:** CC-BY-SA 3.0 / GPL 3.0 / GPL 2.0 (a elegir)
 - **Origen:** https://opengameart.org/content/the-free-monsters
-- **Ojo, no son pixel art:** son ilustraciones pintadas a resolución alta (2000–3000px) sobre un fondo de color plano, no sprites de juego. Para usarlas hace falta: 1) quitar el fondo por color (nuevo paso en `herramientas/paleta.js` no incluido aún como flag, se hizo a mano esta vez), 2) reducir con promediado de caja (no vecino más próximo) a un tamaño pequeño, 3) cuantizar. El resultado es más un "retrato borroso" que una silueta nítida — sirve, pero es de menor calidad que el resto. Si se repite con más criaturas de este pack, merece la pena automatizar los 3 pasos en la herramienta.
+- **Ojo, no son pixel art:** son ilustraciones pintadas a resolución alta (1500–3300px) sobre un fondo de color, no sprites de juego. Pipeline: `herramientas/retrato.js` (quita el fondo por color y reduce con promediado de caja, no vecino más próximo) → `herramientas/paleta.js` (cuantiza). El resultado es más un "retrato borroso" que una silueta nítida — sirve, pero es de menor calidad que el resto.
+- **Troll y DivineGuardian descartados por ahora:** su fondo es un degradado/viñeta, no un color plano — `retrato.js` deja un aro visible da igual la tolerancia. Necesitarían quitar el fondo a mano (varita mágica por regiones) en vez del recorte automático por color.
 
 ## 84 Free RPG Beings and Monsters
 - **Uso:** Ciudadela e Inferno — bestias y criaturas variadas
@@ -24,12 +25,15 @@ Packs elegidos para la Fase 5 (Gráficos). Ninguno usa arte extraído de HOMM3; 
 ## Fondo del tablero y paneles
 Textura procedural propia (no viene de ningún pack, sin cuestión de licencia): `herramientas/textura.js` motea un color base de `js/paleta.js` con manchas de otros colores de la misma paleta, con envoltura en los bordes para que repita sin costura. Sustituye los gradientes CSS planos de `.board` y `.panel` en `styles.css`.
 
-## Aplicados (5/112)
+## Aplicados (8/112)
 - `unidad_castillo_1` (Piqueros del Vado) ← LPC `soldier.png`
 - `unidad_castillo_4` (Espadas Juradas) ← LPC `soldier_altcolor.png`
 - `unidad_necropolis_3` (Sombras del Sudario) ← LPC `sprites/monsters/ghost.png`
 - `unidad_necropolis_5` (Liches de la Ceniza) ← The Free Monsters `Lichlord.png`
 - `unidad_necropolis_7` (Dragón de Osario) ← The Free Monsters `Dragon.png`
+- `unidad_fortaleza_1` (Trasgos de Gorr) ← The Free Monsters `Goblin.png`
+- `unidad_fortaleza_3` (Orcos del Yunque) ← The Free Monsters `Orc.png`
+- `unidad_fortaleza_5` (Aves del Trueno) ← The Free Monsters `Harpy.png`
 
 Ambos: recorte del fotograma de reposo (fila "abajo", 64×64) y cuantizado a `js/paleta.js` con `herramientas/paleta.js`.
 
@@ -40,4 +44,5 @@ Ambos: recorte del fotograma de reposo (fila "abajo", 64×64) y cuantizado a `js
 - Jinetes de Arn (caballería) — tampoco hay montura en "The Free Monsters" para los Jinetes de la Ceniza de Necrópolis
 - Serafines (ángel)
 - Necrópolis: quedan Huesos de Vhal (esqueleto), Cadáveres del Sudario (zombi), Vampiros de Vhal y Jinetes de la Ceniza — ninguno tiene análogo en "The Free Monsters" (no trae esqueleto, zombi ni vampiro pese al nombre del pack)
-- Fortaleza, Bastión, Torre, Mazmorra, Inferno, Ciudadela — sin empezar. "The Free Monsters" tiene Troll, Orco, Harpía y Naga que podrían servir para Fortaleza/Ciudadela cuando toque esa facción
+- Fortaleza: quedan Jinetes de Lobo (montura), Ogros de Gorr, Cíclopes del Yunque y Colosos de Gorr — Troll y DivineGuardian habrían servido para Ogro/Coloso pero están descartados por el fondo degradado (ver arriba)
+- Bastión, Torre, Mazmorra, Inferno, Ciudadela — sin empezar. Quedan Naga y Ratman sin usar de "The Free Monsters", podrían servir para Ciudadela (pantano) cuando toque
