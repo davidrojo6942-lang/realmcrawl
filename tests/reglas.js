@@ -854,6 +854,24 @@ function conAsedio() {
     medio('castillo', 'def') > medio('fortaleza', 'def'),
     'def media ' + medio('castillo', 'def').toFixed(1) + ' vs ' + medio('fortaleza', 'def').toFixed(1));
 }
+// 58) Quien nace con el libro empieza sabiendo hechizos.
+{
+  const api = cargar();
+  const conLibro = api.HEROES.findIndex(h => h.libro);
+  comprobar('magia: alguna clase nace con el libro de hechizos', conLibro >= 0,
+    conLibro >= 0 ? api.HEROES[conLibro].cls : 'ninguna');
+  if (conLibro >= 0) {
+    api.selectHero(conLibro);
+    comprobar('magia: esa clase empieza con libro y hechizos que lanzar',
+      api.S.libro === true && api.hechizosDisponibles().length > 0,
+      api.hechizosDisponibles().length + ' hechizos');
+  }
+  const api2 = cargar();
+  const sinLibro = api2.HEROES.findIndex(h => !h.libro);
+  api2.selectHero(sinLibro);
+  comprobar('magia: el resto sigue empezando sin libro',
+    api2.S.libro === false && api2.hechizosDisponibles().length === 0, '');
+}
 
 // ------------------------------------------------------------------ informe
 

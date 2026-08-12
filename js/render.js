@@ -62,6 +62,9 @@ function selectHero(i){
  // y se mejora dentro de ella.
  S.faccion=h.faccion;
  S.reanima=h.reanima||0;
+ // Hay clases que nacen con el libro: es un dato del heroe, no un caso
+ // especial de la faccion magica.
+ if(h.libro){S.libro=true;aprenderHechizosIniciales(2)}
  S.units=[];
  (h.startArmy||[]).forEach(([type,n])=>S.units.push(makeUnit(type,n,1,4)));
  document.getElementById("modalBox").className="modalbox";

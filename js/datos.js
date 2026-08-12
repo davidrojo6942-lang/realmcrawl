@@ -13,7 +13,7 @@ const FACCIONES={
  necropolis:{name:"Necrópolis",icon:"💀",color:"#8a3b6b",contenido:true,unidadReanimada:"unidad_necropolis_1"},
  fortaleza:{name:"Fortaleza",icon:"🪓",color:"#d98a3d",contenido:true},
  bastion:{name:"Bastión",icon:"🌲",color:"#6fae5a",contenido:true},
- torre:{name:"Torre",icon:"🔮",color:"#9b6fd1",contenido:false},
+ torre:{name:"Torre",icon:"🔮",color:"#9b6fd1",contenido:true},
  mazmorra:{name:"Mazmorra",icon:"🕷️",color:"#5b4b8a",contenido:false},
  inferno:{name:"Inferno",icon:"🔥",color:"#d1495b",contenido:false},
  ciudadela:{name:"Ciudadela",icon:"⚒️",color:"#7d8fa6",contenido:false},
@@ -118,6 +118,25 @@ const UNIDADES=[
  {id:"unidad_bastion_6_mej",faccion:"bastion",nivel:6,mejorada:true,hp:100,atk:17,def:16,mv:9,rarity:"Legendario",hab:{sinRespuesta:true,dobleAtaque:true}},
  {id:"unidad_bastion_7_mej",faccion:"bastion",nivel:7,mejorada:true,hp:200,atk:25,def:22,mv:10,rarity:"Ancestral",hab:{vuelo:true,area:true}},
 
+
+ // --- Torre: la Torre de Sael. Cara pero letal (GDD) -----------------------
+ // Precios por encima de todas y estadisticas para pagarlos: menos tropa en el
+ // tablero, pero cada pila pesa mas.
+ {id:"unidad_torre_1",faccion:"torre",nivel:1,hp:8,atk:4,def:3,mv:4,rarity:"Común",precio:80,lote:7,mejora:"unidad_torre_1_mej",precioMejora:120},
+ {id:"unidad_torre_2",faccion:"torre",nivel:2,hp:16,atk:6,def:8,mv:6,rarity:"Común",precio:130,lote:5,mejora:"unidad_torre_2_mej",precioMejora:170,hab:{vuelo:true}},
+ {id:"unidad_torre_3",faccion:"torre",nivel:3,hp:30,atk:7,def:10,mv:3,rarity:"Poco Común",precio:210,lote:4,mejora:"unidad_torre_3_mej",precioMejora:230},
+ {id:"unidad_torre_4",faccion:"torre",nivel:4,hp:22,atk:12,def:7,mv:4,ranged:true,rarity:"Poco Común",precio:290,lote:4,mejora:"unidad_torre_4_mej",precioMejora:270},
+ {id:"unidad_torre_5",faccion:"torre",nivel:5,hp:40,atk:14,def:10,mv:7,rarity:"Raro",precio:380,lote:3,mejora:"unidad_torre_5_mej",precioMejora:330,hab:{vuelo:true}},
+ {id:"unidad_torre_6",faccion:"torre",nivel:6,hp:85,atk:17,def:14,mv:6,rarity:"Épico",precio:560,lote:2,mejora:"unidad_torre_6_mej",precioMejora:450,hab:{sinRespuesta:true}},
+ {id:"unidad_torre_7",faccion:"torre",nivel:7,hp:190,atk:23,def:21,mv:6,ranged:true,rarity:"Legendario",precio:1000,lote:1,mejora:"unidad_torre_7_mej",precioMejora:760},
+ {id:"unidad_torre_1_mej",faccion:"torre",nivel:1,mejorada:true,hp:10,atk:5,def:4,mv:5,rarity:"Poco Común",ranged:true},
+ {id:"unidad_torre_2_mej",faccion:"torre",nivel:2,mejorada:true,hp:18,atk:7,def:9,mv:7,rarity:"Raro",hab:{vuelo:true}},
+ {id:"unidad_torre_3_mej",faccion:"torre",nivel:3,mejorada:true,hp:35,atk:9,def:12,mv:4,rarity:"Raro"},
+ {id:"unidad_torre_4_mej",faccion:"torre",nivel:4,mejorada:true,hp:25,atk:14,def:8,mv:5,ranged:true,rarity:"Épico",hab:{alGolpear:{efecto:"debilita",rondas:2,valor:2}}},
+ {id:"unidad_torre_5_mej",faccion:"torre",nivel:5,mejorada:true,hp:45,atk:16,def:11,mv:9,rarity:"Épico",hab:{vuelo:true,alGolpear:{efecto:"ralentiza",rondas:2,valor:2}}},
+ {id:"unidad_torre_6_mej",faccion:"torre",nivel:6,mejorada:true,hp:95,atk:19,def:16,mv:7,rarity:"Legendario",hab:{sinRespuesta:true,dobleAtaque:true}},
+ {id:"unidad_torre_7_mej",faccion:"torre",nivel:7,mejorada:true,hp:220,atk:27,def:24,mv:7,ranged:true,rarity:"Ancestral",hab:{area:true}},
+
  {id:"unidad_neutral_1",faccion:"neutral",nivel:1,hp:12,atk:4,def:1,mv:3,hab:{alGolpear:{efecto:"veneno",rondas:3,valor:8}}},
  {id:"unidad_neutral_2",faccion:"neutral",nivel:2,hp:35,atk:8,def:5,mv:2},
  {id:"unidad_neutral_3",faccion:"neutral",nivel:3,hp:15,atk:5,def:2,mv:3,hab:{drenaje:50,sinMoral:true}}
@@ -197,6 +216,21 @@ const NOMBRES={
  unidad_bastion_5_mej:{name:"Ancianos de Roble",icon:"🌳"},
  unidad_bastion_6_mej:{name:"Unicornios de Guerra",icon:"🦄"},
  unidad_bastion_7_mej:{name:"Dragón Dorado",icon:"🐲"},
+ // Torre: la Torre de Sael, con el Prisma y la Aguja.
+ unidad_torre_1:{name:"Sirvientes de Sael",icon:"🧿"},
+ unidad_torre_2:{name:"Gárgolas del Prisma",icon:"🗿"},
+ unidad_torre_3:{name:"Gólems de Hierro",icon:"🤖"},
+ unidad_torre_4:{name:"Magos de la Aguja",icon:"🔮"},
+ unidad_torre_5:{name:"Genios de Sael",icon:"🧞"},
+ unidad_torre_6:{name:"Nagas del Prisma",icon:"🐍"},
+ unidad_torre_7:{name:"Titanes de Sael",icon:"⚡"},
+ unidad_torre_1_mej:{name:"Sirvientes Armados",icon:"🧿"},
+ unidad_torre_2_mej:{name:"Gárgolas de Obsidiana",icon:"🗿"},
+ unidad_torre_3_mej:{name:"Gólems de Acero",icon:"🤖"},
+ unidad_torre_4_mej:{name:"Archimagos de la Aguja",icon:"🔮"},
+ unidad_torre_5_mej:{name:"Genios Mayores",icon:"🧞"},
+ unidad_torre_6_mej:{name:"Reinas Naga",icon:"🐍"},
+ unidad_torre_7_mej:{name:"Titanes de Tormenta",icon:"⚡"},
  unidad_neutral_1:{name:"Goblins",icon:"👺"},
  unidad_neutral_2:{name:"Ogros",icon:"👹"},
  unidad_neutral_3:{name:"No muertos",icon:"💀"}
@@ -239,6 +273,10 @@ const HEROES=[
  // --- Necropolis: reanima parte de las bajas del enemigo tras cada victoria --
  {faccion:"necropolis",n:"Lord Karv",cls:"Caballero de la Muerte",startArmy:[["unidad_necropolis_1",15],["unidad_necropolis_2",5],["unidad_necropolis_5",2]],ic:"🐴",hp:84,atk:9,def:6,mv:4,reanima:15,pt:"Reanima el 15% de las bajas enemigas y el ejército gana +1 ataque.",color:"#8a3b6b",quote:"Los míos no descansan. Yo tampoco.",apply:()=>buffAllAtk(1)},
  {faccion:"necropolis",n:"Nerath",cls:"Nigromante",startArmy:[["unidad_necropolis_1",13],["unidad_necropolis_2",4],["unidad_necropolis_5",2]],ic:"💀",hp:66,atk:7,def:4,mv:4,reanima:30,pt:"Reanima el 30% de las bajas enemigas.",color:"#8a3b6b",quote:"Cada batalla me deja más ejército del que traía.",apply:null},
+
+ // --- Torre: la unica faccion que empieza con el libro de hechizos ----------
+ {faccion:"torre",n:"Maestre Orin",cls:"Alquimista",startArmy:[["unidad_torre_1",9],["unidad_torre_4",2]],ic:"⚗️",hp:70,atk:7,def:5,mv:4,libro:true,pt:"Empiezas con el libro de hechizos y +1 Conocimiento.",color:"#9b6fd1",quote:"Todo se transmuta. Incluso una derrota.",apply:()=>{S.buffs.conocimiento++}},
+ {faccion:"torre",n:"Vessa",cls:"Maga",startArmy:[["unidad_torre_1",8],["unidad_torre_4",2]],ic:"🔮",hp:62,atk:6,def:4,mv:4,libro:true,pt:"Empiezas con el libro de hechizos y +2 Poder mágico.",color:"#9b6fd1",quote:"La Aguja escribe lo que el mundo obedece.",apply:()=>{S.buffs.poder+=2}},
 
  // --- Bastion: tiradores y velocidad ----------------------------------------
  {faccion:"bastion",n:"Ilya",cls:"Guardabosques",startArmy:[["unidad_bastion_1",10],["unidad_bastion_3",6]],ic:"🏹",hp:75,atk:9,def:4,mv:5,pt:"Arqueros: +2 ataque y 12% de crítico.",color:"#6fae5a",quote:"La Espesura ve antes de que llegues.",apply:()=>{buffArcher(2);buffCrit(12)}},
