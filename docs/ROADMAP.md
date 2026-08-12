@@ -71,7 +71,7 @@
 
 ## Fase 5 — Gráficos
 
-- [ ] Elegir packs de pixel art con licencia libre y registrarlos en `docs/CREDITOS.md`
+- [x] Elegir packs de pixel art con licencia libre y registrarlos en `docs/CREDITOS.md`: LPC (base humanoide), The Free Monsters (Necrópolis/Fortaleza) y 84 Free RPG Beings and Monsters (Ciudadela/Inferno)
 - [ ] Fijar la paleta común (oscura, medieval) y adaptar todos los sprites a ella
 - [ ] Sprites de las 112 unidades, retratos de héroe, tablero e interfaz
 - [ ] Decidir archivo único (base64) o carpeta `assets/`
