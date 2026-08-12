@@ -119,7 +119,7 @@ function render(){
    +(S.heroClass?`<b>Clase:</b> ${S.heroClass}<br>`:"")+"<b>Pasiva:</b> "+(S.passive||"Elige un héroe al inicio.");
  document.getElementById("army").innerHTML=S.units.filter(u=>u.alive&&u.n>0).map(u=>{
    const t=T[u.type];
-   const atk=t.atk+(u.type==="unidad_prov_1"?S.buffs.soldierAtk:0)+(u.type==="unidad_prov_2"?S.buffs.archerAtk:0)+S.buffs.allAtk;
+   const atk=t.atk+bonoPorTipo(u)+S.buffs.allAtk;
    const def=t.def+S.buffs.allDef;
    return `<div class="armyrow"><span>${t.icon} ${t.name} ${t.rarity?`<span class="raritypill" style="--rc:${RARITY_COLORS[t.rarity]}">${t.rarity}</span>`:""}<div class="small">⚔️${atk} 🛡️${def} ❤️${t.hp}${t.ranged?" 🏹":""}${habsHTML(t)}${efectosHTML(u)}</div></span><b>${u.n}</b></div>`;
  }).join("")||"<span class='lose'>Sin tropas</span>";

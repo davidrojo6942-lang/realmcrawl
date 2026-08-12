@@ -29,6 +29,17 @@ function startCombat(){
 }
 function isPlayerActor(u){return u&&(u.id==="hero"||S.units.some(x=>x.id===u.id))}
 
+// Los buffs por tipo de tropa miran lo que la unidad es, no una lista de ids:
+// "arqueros" es toda la que dispara, y "soldados" la que pelea de cerca.
+function bonoPorTipo(u){
+ const ficha=unitInfo(u);
+ if(!ficha||u.id==="hero")return 0;
+ return ficha.ranged?(S.buffs.archerAtk||0):(S.buffs.soldierAtk||0);
+}
+// Bestias y no muertos: propiedades de la ficha, no unidades concretas.
+function esBestia(u){const f=unitInfo(u);return !!(f&&f.bestia)}
+function esNoMuerto(u){const f=unitInfo(u);return !!(f&&(f.noMuerto||f.faccion==="necropolis"))}
+
 // --- Moral y suerte ---------------------------------------------------------
 // De -3 a +3, y cada punto vale un 8% de probabilidad. Las tropas del jugador
 // heredan la del heroe, y a eso se suma la moral propia de la unidad si la
@@ -214,7 +225,7 @@ function estimateAttack(attacker,defender){
  const dist=d(attacker,defender);
  const ranged=!isHeroAtk&&aInfo.ranged;
  const hasShot=ranged&&(S.shots[attacker.id]||0)>0;
- const atkSkill=(isHeroAtk?T.hero.atk+S.buffs.heroAtk:aInfo.atk+(attacker.type==="unidad_prov_1"?S.buffs.soldierAtk:0)+(attacker.type==="unidad_prov_2"?S.buffs.archerAtk:0))+S.buffs.allAtk+modAtaque(attacker);
+ const atkSkill=(isHeroAtk?T.hero.atk+S.buffs.heroAtk:aInfo.atk+bonoPorTipo(attacker))+S.buffs.allAtk+modAtaque(attacker);
  const dInfo2=unitInfo(defender);
  const defSkill=(defender.id==="hero"?T.hero.def+S.buffs.heroDef:dInfo2.def)+S.buffs.allDef+(defender.defending?2:0)+modDefensa(defender);
  const dmgMin=Math.max(1,Math.round(aInfo.atk*0.7)),dmgMax=Math.max(dmgMin,Math.round(aInfo.atk*1.3));
@@ -225,8 +236,8 @@ function estimateAttack(attacker,defender){
  let bonus=0;
  if(isHeroAtk){
    if(S.buffs.fire&&S.buffs.fireDmg)bonus+=S.buffs.fireDmg;
-   if(S.heroUndeadBonus&&defender.type==="unidad_neutral_3")bonus+=S.heroUndeadBonus;
-   if(S.heroBeastBonus&&(defender.type==="unidad_prov_3"||defender.type==="unidad_neutral_2"))bonus+=S.heroBeastBonus;
+   if(S.heroUndeadBonus&&esNoMuerto(defender))bonus+=S.heroUndeadBonus;
+   if(S.heroBeastBonus&&esBestia(defender))bonus+=S.heroBeastBonus;
  }
  lowTotal=Math.max(1,lowTotal+bonus);highTotal=Math.max(1,highTotal+bonus);
  let critHigh=(isHeroAtk&&S.heroCrit)?highTotal*2:highTotal;
@@ -253,7 +264,7 @@ function performAttack(attacker,defender,isRetaliation,esSegundoGolpe){
  let usedShot=false;
  if(ranged&&(S.shots[attacker.id]||0)>0)usedShot=true;
  if(isHeroDef&&S.heroDodge&&rand(100)<S.heroDodge){log(`${aInfo.icon} ataca pero el héroe esquiva.`);return}
- const atkSkill=(isHeroAtk?T.hero.atk+S.buffs.heroAtk:aInfo.atk+(attacker.type==="unidad_prov_1"?S.buffs.soldierAtk:0)+(attacker.type==="unidad_prov_2"?S.buffs.archerAtk:0))+S.buffs.allAtk+modAtaque(attacker);
+ const atkSkill=(isHeroAtk?T.hero.atk+S.buffs.heroAtk:aInfo.atk+bonoPorTipo(attacker))+S.buffs.allAtk+modAtaque(attacker);
  const defSkill=(isHeroDef?T.hero.def+S.buffs.heroDef:dInfo.def)+S.buffs.allDef+(defender.defending?2:0)+modDefensa(defender);
  const dmgMin=Math.max(1,Math.round(aInfo.atk*0.7)),dmgMax=Math.max(dmgMin,Math.round(aInfo.atk*1.3));
  let perUnit=dmgMin+rand(dmgMax-dmgMin+1);
@@ -269,8 +280,8 @@ function performAttack(attacker,defender,isRetaliation,esSegundoGolpe){
  if(ranged&&usedShot&&dist<=1)totalDamage=Math.round(totalDamage*0.5);
  if(isHeroAtk){
    if(S.buffs.fire&&S.buffs.fireDmg)totalDamage+=S.buffs.fireDmg;
-   if(S.heroUndeadBonus&&defender.type==="unidad_neutral_3")totalDamage+=S.heroUndeadBonus;
-   if(S.heroBeastBonus&&(defender.type==="unidad_prov_3"||defender.type==="unidad_neutral_2"))totalDamage+=S.heroBeastBonus;
+   if(S.heroUndeadBonus&&esNoMuerto(defender))totalDamage+=S.heroUndeadBonus;
+   if(S.heroBeastBonus&&esBestia(defender))totalDamage+=S.heroBeastBonus;
  }
  totalDamage=Math.max(1,totalDamage);
  if(isHeroDef)totalDamage=Math.min(totalDamage,Math.max(1,Math.ceil(defender.maxHp*0.4)));
@@ -386,7 +397,7 @@ function bossFight(){
  S.phase="combat";S.stage++;S.round=0;S.enemy=[
   {id:"boss",type:"unidad_neutral_2",n:1,hp:190,maxHp:190,alive:true,x:7,y:3},
   {id:"bg1",type:"unidad_neutral_3",n:12,hp:180,maxHp:180,alive:true,x:7,y:1},
-  {id:"bg2",type:"unidad_prov_2",n:10,hp:110,maxHp:110,alive:true,x:7,y:5}
+  {id:"bg2",type:"unidad_neutral_4",n:10,hp:110,maxHp:110,alive:true,x:7,y:5}
  ];S.enemy[0].boss=true;
  montarAsedio();
  formation(S.enemy,7);

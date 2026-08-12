@@ -60,7 +60,7 @@ function escenario(tipoAtacante, tipoDefensor) {
 
 // 1) Sin respuesta: el defensor no devuelve el golpe.
 {
-  const api = escenario('unidad_prov_4_mej', 'unidad_neutral_2'); // Caballeros Reales
+  const api = escenario('unidad_castillo_6', 'unidad_neutral_2'); // Caballeros Reales
   const atacante = api.S.units[0], objetivo = api.S.enemy[0];
   const vidaAntes = atacante.hp;
   api.performAttack(atacante, objetivo);
@@ -69,7 +69,7 @@ function escenario(tipoAtacante, tipoDefensor) {
 }
 // ...y sin la habilidad si lo recibe (control del caso anterior).
 {
-  const api = escenario('unidad_prov_4', 'unidad_neutral_2'); // Caballeros normales
+  const api = escenario('unidad_castillo_4', 'unidad_neutral_2'); // Caballeros normales
   const atacante = api.S.units[0], objetivo = api.S.enemy[0];
   const vidaAntes = atacante.hp;
   api.performAttack(atacante, objetivo);
@@ -79,11 +79,11 @@ function escenario(tipoAtacante, tipoDefensor) {
 // 2) Doble ataque: dos golpes en el mismo turno. La pila atacante tiene que
 // sobrevivir al contragolpe o no hay segundo golpe (y eso es correcto).
 {
-  const api = escenario('unidad_prov_3', 'unidad_neutral_1'); // Lobos vs goblins
+  const api = escenario('unidad_fortaleza_2', 'unidad_neutral_1'); // Lobos vs goblins
   const atacante = api.S.units[0], objetivo = api.S.enemy[0];
   // Los dos tienen que sobrevivir: si el objetivo cae con el primer golpe no
   // hay segundo, y eso es correcto.
-  atacante.n = 30; atacante.hp = atacante.maxHp = 30 * api.T['unidad_prov_3'].hp;
+  atacante.n = 30; atacante.hp = atacante.maxHp = 30 * api.T['unidad_fortaleza_2'].hp;
   objetivo.n = 40; objetivo.hp = objetivo.maxHp = 40 * api.T['unidad_neutral_1'].hp;
   api.performAttack(atacante, objetivo);
   const golpes = (api.S.log || []).filter(l => /golpea de nuevo/.test(l)).length;
@@ -93,7 +93,7 @@ function escenario(tipoAtacante, tipoDefensor) {
 }
 // 3) Area: salpica a los enemigos pegados al objetivo, no al resto.
 {
-  const api = escenario('unidad_prov_5_mej', 'unidad_neutral_2'); // Archimagos
+  const api = escenario('unidad_inferno_3', 'unidad_neutral_2'); // Archimagos
   const atacante = api.S.units[0];
   const [obj, vecino, lejano] = api.S.enemy;
   lejano.x = 7; lejano.y = 6; // fuera del alcance del salpicado
@@ -106,7 +106,7 @@ function escenario(tipoAtacante, tipoDefensor) {
 }
 // 4) Drenaje: cura sin revivir bajas ni pasar del maximo.
 {
-  const api = escenario('unidad_prov_1', 'unidad_neutral_3'); // No muertos drenan
+  const api = escenario('unidad_castillo_1', 'unidad_neutral_3'); // No muertos drenan
   const drenador = api.S.enemy[0];
   const objetivo = api.S.units[0];
   drenador.hp = Math.round(drenador.maxHp * 0.5);
@@ -125,10 +125,10 @@ function escenario(tipoAtacante, tipoDefensor) {
 }
 // 5) La prevision de dano refleja el doble ataque.
 {
-  const api = escenario('unidad_prov_3', 'unidad_neutral_2');
+  const api = escenario('unidad_fortaleza_2', 'unidad_neutral_2');
   const est = api.estimateAttack(api.S.units[0], api.S.enemy[0]);
-  const apiSimple = escenario('unidad_prov_3', 'unidad_neutral_2');
-  apiSimple.T['unidad_prov_3'].hab = {}; // misma unidad sin la habilidad
+  const apiSimple = escenario('unidad_fortaleza_2', 'unidad_neutral_2');
+  apiSimple.T['unidad_fortaleza_2'].hab = {}; // misma unidad sin la habilidad
   const estSimple = apiSimple.estimateAttack(apiSimple.S.units[0], apiSimple.S.enemy[0]);
   comprobar('prevision: con doble ataque estima el doble de dano',
     est.lowTotal === estSimple.lowTotal * 2, est.lowTotal + ' vs ' + estSimple.lowTotal);
@@ -141,7 +141,7 @@ const SIEMPRE = () => 0.0001;
 
 // 6) Moral alta: turno extra, pero una sola vez por ronda.
 {
-  const api = escenario('unidad_prov_1', 'unidad_neutral_1');
+  const api = escenario('unidad_castillo_1', 'unidad_neutral_1');
   api.__dado(SIEMPRE);
   api.S.buffs.moral = 3;
   const u = api.S.units[0];
@@ -152,7 +152,7 @@ const SIEMPRE = () => 0.0001;
 }
 // 7) Moral baja: pierde el turno.
 {
-  const api = escenario('unidad_prov_1', 'unidad_neutral_1');
+  const api = escenario('unidad_castillo_1', 'unidad_neutral_1');
   api.__dado(SIEMPRE);
   api.S.buffs.moral = -3;
   comprobar('moral baja: pierde el turno',
@@ -160,22 +160,22 @@ const SIEMPRE = () => 0.0001;
 }
 // 8) Los no muertos no sienten moral.
 {
-  const api = escenario('unidad_prov_1', 'unidad_neutral_3');
+  const api = escenario('unidad_castillo_1', 'unidad_neutral_3');
   api.S.buffs.moral = 3;
-  api.T['unidad_prov_1'].hab = { sinMoral: true };
+  api.T['unidad_castillo_1'].hab = { sinMoral: true };
   comprobar('sinMoral: la moral del ejercito no le llega',
     api.moralDe(api.S.units[0]) === 0, 'moral ' + api.moralDe(api.S.units[0]));
 }
 // 9) Suerte: el golpe hace exactamente el doble.
 {
-  const base = escenario('unidad_prov_1', 'unidad_neutral_2');
+  const base = escenario('unidad_castillo_1', 'unidad_neutral_2');
   base.__dado(SIEMPRE);
   base.S.buffs.suerte = 0;
   const vidaBase = base.S.enemy[0].hp;
   base.performAttack(base.S.units[0], base.S.enemy[0]);
   const danoNormal = vidaBase - base.S.enemy[0].hp;
 
-  const conSuerte = escenario('unidad_prov_1', 'unidad_neutral_2');
+  const conSuerte = escenario('unidad_castillo_1', 'unidad_neutral_2');
   conSuerte.__dado(SIEMPRE);
   conSuerte.S.buffs.suerte = 3;
   const vidaSuerte = conSuerte.S.enemy[0].hp;
@@ -188,7 +188,7 @@ const SIEMPRE = () => 0.0001;
 
 // 10) El panel del heroe muestra moral y suerte con su signo.
 {
-  const api = escenario('unidad_prov_1', 'unidad_neutral_1');
+  const api = escenario('unidad_castillo_1', 'unidad_neutral_1');
   api.S.buffs.moral = 2; api.S.buffs.suerte = -1;
   api.render();
   const txt = elemento(api, 'hanimo') ? elemento(api, 'hanimo').textContent : '(sin elemento)';
@@ -200,7 +200,7 @@ const SIEMPRE = () => 0.0001;
 
 // 11) Veneno: quita vida cada ronda y caduca al agotar su duracion.
 {
-  const api = escenario('unidad_prov_1', 'unidad_neutral_2');
+  const api = escenario('unidad_castillo_1', 'unidad_neutral_2');
   const u = api.S.units[0];
   api.aplicarEfecto(u, 'veneno', 3, 10);
   const vidas = [u.hp];
@@ -212,7 +212,7 @@ const SIEMPRE = () => 0.0001;
 }
 // 12) Ralentizar: menos movimiento, con minimo de 1.
 {
-  const api = escenario('unidad_prov_3', 'unidad_neutral_2'); // Lobos, mv 5
+  const api = escenario('unidad_fortaleza_2', 'unidad_neutral_2'); // Lobos, mv 5
   const u = api.S.units[0];
   const antes = api.unitMove(u);
   api.aplicarEfecto(u, 'ralentiza', 1, 2);
@@ -224,7 +224,7 @@ const SIEMPRE = () => 0.0001;
 // 13) Bendecir y debilitar cambian el dano.
 {
   const medir = (efecto, valor) => {
-    const api = escenario('unidad_prov_1', 'unidad_neutral_2');
+    const api = escenario('unidad_castillo_1', 'unidad_neutral_2');
     api.__dado(SIEMPRE);
     if (efecto) api.aplicarEfecto(api.S.units[0], efecto, 2, valor);
     const antes = api.S.enemy[0].hp;
@@ -237,7 +237,7 @@ const SIEMPRE = () => 0.0001;
 }
 // 14) Los efectos no se arrastran de un combate al siguiente.
 {
-  const api = escenario('unidad_prov_1', 'unidad_neutral_2');
+  const api = escenario('unidad_castillo_1', 'unidad_neutral_2');
   api.aplicarEfecto(api.S.units[0], 'veneno', 3, 10);
   api.aplicarEfecto(api.S.hero, 'ralentiza', 3, 2);
   api.startCombat();
@@ -247,7 +247,7 @@ const SIEMPRE = () => 0.0001;
 }
 // 15) Golpe con efecto: los goblins envenenan a quien muerden.
 {
-  const api = escenario('unidad_prov_1', 'unidad_neutral_1');
+  const api = escenario('unidad_castillo_1', 'unidad_neutral_1');
   const goblins = api.S.enemy[0], victima = api.S.units[0];
   api.performAttack(goblins, victima);
   comprobar('alGolpear: el golpe deja el efecto en la victima',
@@ -256,7 +256,7 @@ const SIEMPRE = () => 0.0001;
 
 // 16) El tablero marca a la unidad afectada.
 {
-  const api = escenario('unidad_prov_1', 'unidad_neutral_2');
+  const api = escenario('unidad_castillo_1', 'unidad_neutral_2');
   api.renderBoard();
   const limpio = elemento(api, 'board').innerHTML;
   api.aplicarEfecto(api.S.units[0], 'veneno', 3, 8);
@@ -270,7 +270,7 @@ const SIEMPRE = () => 0.0001;
 // --- magia -----------------------------------------------------------------
 
 function conLibro(hechizos) {
-  const api = escenario('unidad_prov_1', 'unidad_neutral_2');
+  const api = escenario('unidad_castillo_1', 'unidad_neutral_2');
   api.S.libro = true;
   api.S.hechizos = hechizos;
   api.S.mana = api.S.manaMax = 20;
@@ -283,7 +283,7 @@ function conLibro(hechizos) {
 
 // 17) Sin libro no hay magia.
 {
-  const api = escenario('unidad_prov_1', 'unidad_neutral_2');
+  const api = escenario('unidad_castillo_1', 'unidad_neutral_2');
   api.S.libro = false;
   comprobar('magia: sin libro no se puede lanzar',
     api.puedeLanzar('hechizo_fuego_1') === false, api.motivoNoLanzar('hechizo_fuego_1'));
@@ -387,6 +387,10 @@ function conLibro(hechizos) {
     const api = conLibro(['hechizo_agua_3']);
     api.__dado(SIEMPRE);
     const victima = api.S.units[0], atacante = api.S.enemy[0];
+    // La pila tiene que aguantar el golpe: si muere entera, las dos medidas
+    // salen iguales y la prueba no compara nada.
+    victima.n = 60;
+    victima.hp = victima.maxHp = 60 * api.T[victima.type].hp;
     if (protege) api.lanzarHechizo('hechizo_agua_3', victima);
     const vida = victima.hp;
     api.performAttack(atacante, victima);
@@ -459,7 +463,7 @@ function conLibro(hechizos) {
 
 // 32) Diagnostico del movimiento: alcance sin obstaculos.
 {
-  const api = escenario('unidad_prov_1', 'unidad_neutral_2');
+  const api = escenario('unidad_castillo_1', 'unidad_neutral_2');
   api.S.obstaculos = [];
   const u = api.S.units[0];      // en 1,3 con movimiento 3
   const alcanzables = api.casillasAlcanzables(u);
@@ -475,7 +479,7 @@ function conLibro(hechizos) {
 
 // 33) El BFS rodea los obstaculos en vez de atravesarlos.
 {
-  const api = escenario('unidad_prov_1', 'unidad_neutral_2');
+  const api = escenario('unidad_castillo_1', 'unidad_neutral_2');
   const u = api.S.units[0];            // en 1,3
   api.S.enemy = [];                    // tablero despejado de unidades
   api.S.obstaculos = [];
@@ -493,7 +497,7 @@ function conLibro(hechizos) {
 }
 // 34) Volar sobrevuela el muro.
 {
-  const api = escenario('unidad_prov_1', 'unidad_neutral_2');
+  const api = escenario('unidad_castillo_1', 'unidad_neutral_2');
   const u = api.S.units[0];
   api.S.enemy = [];
   api.S.obstaculos = [0, 1, 2, 3, 4, 5, 6].map(y => ({ x: 2, y, icon: '🪨', name: 'Roca', alto: true }));
@@ -505,7 +509,7 @@ function conLibro(hechizos) {
 }
 // 35) Linea de tiro: la corta un obstaculo alto, no uno bajo ni una unidad.
 {
-  const api = escenario('unidad_prov_2', 'unidad_neutral_2');
+  const api = escenario('unidad_castillo_2', 'unidad_neutral_2');
   const tirador = { x: 0, y: 3 }, blanco = { x: 6, y: 3 };
   api.S.obstaculos = [];
   comprobar('tiro: sin nada en medio hay linea', api.lineaDeTiro(tirador, blanco), '');
@@ -519,7 +523,7 @@ function conLibro(hechizos) {
 }
 // 36) Los obstaculos no caen sobre nadie ni fuera de la franja central.
 {
-  const api = escenario('unidad_prov_1', 'unidad_neutral_2');
+  const api = escenario('unidad_castillo_1', 'unidad_neutral_2');
   let malos = 0, encima = 0;
   for (let i = 0; i < 40; i++) {
     api.generarObstaculos();
@@ -533,7 +537,7 @@ function conLibro(hechizos) {
 }
 // 37) La IA usa todo su movimiento, no una casilla (el fallo de IDEAS.md).
 {
-  const api = escenario('unidad_prov_1', 'unidad_neutral_2');
+  const api = escenario('unidad_castillo_1', 'unidad_neutral_2');
   api.S.obstaculos = [];
   const e = api.S.enemy[0];
   e.x = 8; e.y = 3;                       // lejos de todo
@@ -551,7 +555,7 @@ function conLibro(hechizos) {
 // --- asedio ----------------------------------------------------------------
 
 function conAsedio() {
-  const api = escenario('unidad_prov_1', 'unidad_neutral_2');
+  const api = escenario('unidad_castillo_1', 'unidad_neutral_2');
   api.S.obstaculos = [];
   api.S.enemy = [];
   api.montarAsedio();
@@ -612,7 +616,7 @@ function conAsedio() {
 }
 // 42) Fuera del combate del jefe no hay asedio que valga.
 {
-  const api = escenario('unidad_prov_1', 'unidad_neutral_2');
+  const api = escenario('unidad_castillo_1', 'unidad_neutral_2');
   api.S.asedio = null;
   comprobar('asedio: los combates normales no tienen muralla',
     !api.hayAsedio() && api.murosEnPie().length === 0, '');
@@ -728,7 +732,7 @@ function conAsedio() {
 // Regresion: con distancia en linea recta se quedaba quieta para siempre y el
 // combate acababa en tablas tras 300 rondas.
 {
-  const api = escenario('unidad_prov_1', 'unidad_neutral_2');
+  const api = escenario('unidad_castillo_1', 'unidad_neutral_2');
   const e = api.S.enemy[0];
   api.S.enemy = [e];
   const presa = api.S.units[0];
