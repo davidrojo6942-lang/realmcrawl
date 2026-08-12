@@ -72,7 +72,8 @@
 ## Fase 5 — Gráficos
 
 - [x] Elegir packs de pixel art con licencia libre y registrarlos en `docs/CREDITOS.md`: LPC (base humanoide), The Free Monsters (Necrópolis/Fortaleza) y 84 Free RPG Beings and Monsters (Ciudadela/Inferno)
-- [ ] Fijar la paleta común (oscura, medieval) y adaptar todos los sprites a ella
+- [x] Fijar la paleta común: `js/paleta.js` (24 colores, oscura medieval) y herramienta `herramientas/paleta.js` (cuantiza un PNG a esa paleta respetando transparencia). Probada sobre 3 sprites de muestra (oso, calabaza-rey, fantasma) y validada a ojo
+- [ ] Adaptar los sprites reales de las 112 unidades a la paleta con la herramienta
 - [ ] Sprites de las 112 unidades, retratos de héroe, tablero e interfaz
 - [ ] Decidir archivo único (base64) o carpeta `assets/`
 
