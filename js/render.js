@@ -100,11 +100,11 @@ function abrirHechizos(){S.mostrandoHechizos=!S.mostrandoHechizos;render()}
 function elegirHechizo(id){
  const motivo=motivoNoLanzar(id);
  if(motivo){log("⚠️ "+motivo);render();return}
- S.hechizoPendiente=id;S.mostrandoHechizos=false;S.pendingTarget=null;render();
+ S.hechizoPendiente=id;S.mostrandoHechizos=false;render();
 }
 function cancelarHechizo(){S.hechizoPendiente=null;render()}
 
-function resetFx(){S.fxAtk=[];S.fxHurt=[];S.fxDir={};S.fxProj=[];S.fxMove={};S.pendingTarget=null}
+function resetFx(){S.fxAtk=[];S.fxHurt=[];S.fxDir={};S.fxProj=[];S.fxMove={}}
 function render(){
  document.getElementById("stats").innerHTML=`<span class="pill">🪙 ${S.gold}</span><span class="pill">⚔️ Combate ${S.stage}</span><span class="pill">🏆 ${S.score}</span>`;
  document.getElementById("encounter").textContent=S.stage?"Encuentro "+S.stage:"Preparación";
@@ -188,23 +188,56 @@ function flanco(id,celda,ev){
    // Golpea desde donde esta: no hay flanco que elegir.
    celda.style.cursor=dist<=1?cursorEspada(anguloEntre(actor,objetivo)):cursorArco();
    limpiarAprox();
+   mostrarDano(actor,objetivo,ev);
    return;
  }
  const r=celda.getBoundingClientRect();
  if(!r.width)return;
  const ang=Math.atan2(ev.clientY-(r.top+r.height/2),ev.clientX-(r.left+r.width/2))*180/Math.PI;
  const desde=casillaDeAproximacion(actor,objetivo,ang);
- if(!desde){limpiarAprox();return}
+ if(!desde){
+   // Ni alcanza ni puede cargar: que se note que ahi no hay ataque.
+   celda.style.cursor="not-allowed";limpiarAprox();ocultarDano();
+   return;
+ }
  S.dirAtaque=ang;
  celda.style.cursor=cursorEspada(anguloEntre(desde,objetivo));
  marcarAprox(desde);
+ mostrarDano(actor,objetivo,ev);
+}
+
+// Lo minimo para decidir el golpe, pegado al cursor: cuanto dano y cuantas
+// bajas. Sustituye al panel que antes exigia un primer clic de confirmacion.
+function cajaDano(){
+ let caja=document.getElementById("danoest");
+ if(!caja){caja=document.createElement("div");caja.id="danoest";caja.className="danoest";document.body.appendChild(caja);}
+ return caja;
+}
+function ocultarDano(){const c=document.getElementById("danoest");if(c)c.style.display="none"}
+function mostrarDano(actor,objetivo,ev){
+ const est=estimateAttack(actor,objetivo);
+ const caja=cajaDano();
+ const dmg=est.critHigh>est.lowTotal?`${est.lowTotal}–${est.critHigh}`:`${est.lowTotal}`;
+ const avisos=[est.habs.includes("dobleAtaque")?"golpea dos veces":"",
+               est.habs.includes("area")?"salpica a los de al lado":"",
+               est.sinRespuesta?"sin contraataque":"",
+               est.habs.includes("drenaje")?"drena vida":""].filter(Boolean).join(" · ");
+ caja.className="danoest";
+ caja.innerHTML=`<b>💥 ${dmg}</b>`
+   +(objetivo.n?`<div class="small">${est.killsLow===est.killsHigh?est.killsLow:est.killsLow+"–"+est.killsHigh} de ${objetivo.n} bajas</div>`:"")
+   +(est.hasCrit?`<div class="small">crítico ${est.critChance}%</div>`:"")
+   +(avisos?`<div class="small">${avisos}</div>`:"");
+ caja.style.display="block";
+ const ancho=(typeof window!=="undefined"&&window.innerWidth)||0;
+ caja.style.left=(ancho&&ev.clientX+170>ancho?ev.clientX-160:ev.clientX+18)+"px";
+ caja.style.top=(ev.clientY+18)+"px";
 }
 
 // --- Ficha de stats -------------------------------------------------------
 // Sale al dejar el raton encima de una unidad un momento, o al instante si
 // Shift esta pulsado. Vive colgada del body y no dentro de la casilla porque
 // .cell lleva clip-path hexagonal: cualquier hijo se recortaria.
-let fichaTemporizador=null,fichaSobre=null,shiftPulsado=false;
+let fichaSobre=null,shiftPulsado=false;
 function fichaHTML(u){
  const info=unitInfo(u),esHeroe=u.id==="hero";
  const atk=(esHeroe?T.hero.atk+S.buffs.heroAtk:info.atk+bonoPorTipo(u))+S.buffs.allAtk+modAtaque(u);
@@ -243,14 +276,17 @@ function pintarFicha(id,celda){
  caja.style.left=(ancho&&derecha+250>ancho?Math.max(4,r.left-258):derecha)+"px";
  caja.style.top=Math.max(4,r.top)+"px";
 }
+// La ficha completa solo sale con Shift: dejarla salir sola al pasear el raton
+// tapaba el tablero constantemente. Lo que hace falta para decidir el ataque
+// (el dano estimado) va aparte, en la etiqueta que sigue al cursor.
 function verFicha(id,celda){
  fichaSobre={id,celda};
- clearTimeout(fichaTemporizador);
- fichaTemporizador=setTimeout(()=>pintarFicha(id,celda),shiftPulsado?0:400);
+ if(shiftPulsado)pintarFicha(id,celda);
 }
 function ocultarFicha(){
- fichaSobre=null;clearTimeout(fichaTemporizador);
+ fichaSobre=null;
  const caja=document.getElementById("ficha");if(caja)caja.style.display="none";
+ ocultarDano();
 }
 document.addEventListener("keydown",e=>{
  if(e.key!=="Shift"||shiftPulsado)return;
@@ -271,22 +307,13 @@ function renderBoard(){
  const posOf=(cx,cy)=>({left:cx*cw+(cy%2?cw/2:0),top:cy*rh});
  // Se calcula una vez por dibujado, no una por casilla.
  const alcanzables=actorIsPlayer?casillasAlcanzables(actor):null;
- // Con un objetivo ya previsualizado, la casilla desde la que se cargaria queda
- // marcada aunque el raton no se mueva: sobrevive al repintado del primer clic.
- let aproxPendiente=null;
- if(actorIsPlayer&&S.pendingTarget){
-   const tgt=S.enemy.find(e=>e.id===S.pendingTarget&&e.alive);
-   if(tgt&&d(actor,tgt)>1)aproxPendiente=casillaDeAproximacion(actor,tgt,S.dirAtaque);
- }
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
   let u=unitAt(x,y),cls="cell"+((x+y)%2?" alt":"");
   const obs=(S.obstaculos||[]).find(o=>o.x===x&&o.y===y);
   if(obs)cls+=" obstaculo";
   if(actor&&u&&u.id===actor.id)cls+=" sel";
-  if(u&&S.pendingTarget&&u.id===S.pendingTarget)cls+=" pending";
   if(actorIsPlayer){
     if(!u&&!obs&&alcanzables.has(key(x,y)))cls+=" move";
-    if(aproxPendiente&&aproxPendiente.x===x&&aproxPendiente.y===y)cls+=" aprox";
     if(u&&S.enemy.includes(u)){
       const info=unitInfo(actor);
       const canRanged=actor.id!=="hero"&&info.ranged&&(S.shots[actor.id]||0)>0;
@@ -344,9 +371,8 @@ function renderBoard(){
    out+=`<div class="projectile" style="--x1:${x1}%;--y1:${y1}%;--x2:${x2}%;--y2:${y2}%;--pc:${p.color};left:${x1}%;top:${y1}%"></div>`;
  });
  b.innerHTML=out;
- // Las casillas de antes ya no existen: la referencia al resaltado se renueva
- // con la recien pintada, para que el siguiente paseo del raton pueda quitarla.
- aproxMarcada=aproxPendiente?celdaEn(aproxPendiente.x,aproxPendiente.y):null;
+ // Las casillas de antes ya no existen: el resaltado lo repone el raton.
+ aproxMarcada=null;
 }
 function renderActions(){
  const el=document.getElementById("actions");
@@ -356,16 +382,6 @@ function renderActions(){
  const info=unitInfo(actor);
  const waited=(S.waitedIds||[]).includes(actor.id);
  let html=`<div class="phase">Ronda ${S.round} — turno de ${info.icon} ${actor.id==="hero"?S.heroName:info.name}</div>`;
- if(S.pendingTarget){
-   const tgt=S.enemy.find(e=>e.id===S.pendingTarget&&e.alive);
-   if(tgt){
-     const est=estimateAttack(actor,tgt);
-     const tInfo=unitInfo(tgt);
-     const dmgTxt=est.critHigh>est.lowTotal?`${est.lowTotal}–${est.critHigh}`:`${est.lowTotal}`;
-     const habTxt=[est.habs.includes("dobleAtaque")?"golpea dos veces":"",est.habs.includes("area")?"salpica a los de al lado":"",est.sinRespuesta?"no habrá contraataque":"",est.habs.includes("drenaje")?"drena vida":""].filter(Boolean).join(" · ");
-     html+=`<div class="preview"><b>${tInfo.icon} ${tgt.id==="hero"?"":tInfo.name} ${habsHTML(tInfo)}</b><div class="small">Daño estimado: <b>${dmgTxt}</b>${est.hasCrit?` (crítico ${est.critChance}%)`:""}</div>${habTxt?`<div class="small">Tu ataque: ${habTxt}.</div>`:""}${tgt.n?`<div class="small">Bajas estimadas: <b>${est.killsLow===est.killsHigh?est.killsLow:est.killsLow+"–"+est.killsHigh}</b> de ${tgt.n}</div>`:""}<div class="small">Vuelve a hacer clic sobre el objetivo para confirmar el ataque.</div></div>`;
-   }else{S.pendingTarget=null;}
- }
  if(S.hechizoPendiente){
    const h=HECHIZOS[S.hechizoPendiente];
    html+=`<div class="preview"><b>${h.icon} ${h.name}</b><div class="small">${h.texto(poderMagico())} · Haz clic en ${h.objetivo==="enemigo"?"un enemigo":"una tropa tuya"}.</div></div>`;

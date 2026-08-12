@@ -6,7 +6,7 @@ function newGame(){
  S={gold:180,score:0,stage:0,xp:0,level:1,turn:0,phase:"welcome",units:[],enemy:[],items:[],pending:null,log:[],
  hero:{...T.hero,id:"hero",hp:T.hero.hp,maxHp:T.hero.hp,x:1,y:5,alive:true},
  buffs:{soldierAtk:0,archerAtk:0,allAtk:0,allDef:0,heroAtk:0,heroDef:0,heroSkill:0,fire:false,heal:0,moral:0,suerte:0,poder:0,conocimiento:0},
- nextId:1,fxAtk:[],fxHurt:[],fxDir:{},fxProj:[],pendingTarget:null,heroRerollsLeft:2,
+ nextId:1,fxAtk:[],fxHurt:[],fxDir:{},fxProj:[],heroRerollsLeft:2,
  libro:false,hechizos:[],mana:10,manaMax:10,hechizoPendiente:null,hechizoRonda:false,
  faccion:null,reanima:0,sacrificio:0,tropasEnemigas:0
  };

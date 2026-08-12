@@ -188,26 +188,23 @@ function cell(x,y){
    // enemigo y golpear en el mismo turno. `S.dirAtaque` es el flanco que pide el
    // raton; sin raton (simulador) sale la primera casilla valida.
    const desde=golpeDirecto?null:casillaDeAproximacion(actor,target,S.dirAtaque);
+   // Un solo clic ataca: el dano estimado se ve antes de pulsar, al pasar el
+   // raton por encima, asi que no hace falta un clic de confirmacion.
    if(golpeDirecto||desde){
-     if(S.pendingTarget===target.id){
-       S.pendingTarget=null;resetFx();
-       if(desde){
-         const fromX=actor.x,fromY=actor.y;
-         actor.x=desde.x;actor.y=desde.y;
-         S.fxMove={[actor.id]:{fromX,fromY}};
-         log(`${nombreDe(actor)} carga contra ${nombreDe(target)}.`);
-       }
-       performAttack(actor,target);advance();
-     }else{
-       S.pendingTarget=target.id;render();
+     resetFx();
+     if(desde){
+       const fromX=actor.x,fromY=actor.y;
+       actor.x=desde.x;actor.y=desde.y;
+       S.fxMove={[actor.id]:{fromX,fromY}};
+       log(`${nombreDe(actor)} carga contra ${nombreDe(target)}.`);
      }
+     performAttack(actor,target);advance();
    }else{
-     S.pendingTarget=null;log(conLinea?"Objetivo fuera de alcance.":"No hay línea de tiro: algo se interpone.");render();
+     log(conLinea?"Objetivo fuera de alcance.":"No hay línea de tiro: algo se interpone.");render();
    }
    return;
  }
  if(!target){
-   S.pendingTarget=null;
    if(puedeIr(actor,x,y)){
      resetFx();
      const fromX=actor.x,fromY=actor.y;
@@ -218,7 +215,7 @@ function cell(x,y){
    else{if(hayObstaculo(x,y))log("Ahí no se puede pasar.");render()}
    return;
  }
- S.pendingTarget=null;render();
+ render();
 }
 function applyDamage(unit,amount){
  const vivaAntes=unit.alive!==false;

@@ -132,9 +132,7 @@ function turnoDeCombate(api, informe) {
 
   const objetivo = objetivoAtacable(api, actor);
   if (objetivo) {
-    api.cell(objetivo.x, objetivo.y);            // primer clic: previsualiza
-    if (api.S.phase !== 'combat') return;
-    api.cell(objetivo.x, objetivo.y);            // segundo clic: confirma
+    api.cell(objetivo.x, objetivo.y);            // un solo clic ataca
     informe.ataques++;
     return;
   }

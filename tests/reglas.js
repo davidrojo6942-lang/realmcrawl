@@ -1153,8 +1153,7 @@ function conAsedio() {
   api.S.queue = [u.id]; api.S.turnIndex = 0;
   const desdeX = u.x, vidaAntes = blanco.hp;
   const dist = api.d(u, blanco);
-  api.cell(blanco.x, blanco.y);   // primer clic: previsualiza
-  api.cell(blanco.x, blanco.y);   // segundo clic: carga y golpea
+  api.cell(blanco.x, blanco.y);   // un solo clic: carga y golpea
   comprobar('carga: el enemigo estaba lejos, no pegado', dist > 1, 'distancia ' + dist);
   comprobar('carga: la unidad se ha movido', u.x !== desdeX, desdeX + ' -> ' + u.x);
   comprobar('carga: queda pegada al enemigo', api.d(u, blanco) === 1, 'distancia ' + api.d(u, blanco));
@@ -1175,7 +1174,6 @@ function conAsedio() {
   const vidaAntes = blanco.hp, x0 = u.x, y0 = u.y;
   comprobar('carga: sin vecino libre no hay casilla de ataque',
     api.casillasDeAtaque(u, blanco).length === 0, '');
-  api.cell(blanco.x, blanco.y);
   api.cell(blanco.x, blanco.y);
   comprobar('carga: no se mueve ni ataca si no puede llegar',
     blanco.hp === vidaAntes && u.x === x0 && u.y === y0, '');
