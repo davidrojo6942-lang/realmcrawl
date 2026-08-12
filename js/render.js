@@ -134,7 +134,69 @@ function render(){
  document.getElementById("items").innerHTML=S.items.length?S.items.map(x=>"• "+x).join("<br>"):"Ninguno";
  renderBoard();renderActions();
 }
+// --- Ficha de stats -------------------------------------------------------
+// Sale al dejar el raton encima de una unidad un momento, o al instante si
+// Shift esta pulsado. Vive colgada del body y no dentro de la casilla porque
+// .cell lleva clip-path hexagonal: cualquier hijo se recortaria.
+let fichaTemporizador=null,fichaSobre=null,shiftPulsado=false;
+function fichaHTML(u){
+ const info=unitInfo(u),esHeroe=u.id==="hero";
+ const atk=(esHeroe?T.hero.atk+S.buffs.heroAtk:info.atk+bonoPorTipo(u))+S.buffs.allAtk+modAtaque(u);
+ const def=(esHeroe?T.hero.def+S.buffs.heroDef:info.def)+S.buffs.allDef+(u.defending?2:0)+modDefensa(u);
+ const dmgMin=Math.max(1,Math.round(info.atk*0.7)),dmgMax=Math.max(dmgMin,Math.round(info.atk*1.3));
+ const fila=(k,v)=>`<div class="fila"><span>${k}</span><b>${v}</b></div>`;
+ let html=`<h4>${info.icon} ${esHeroe?S.heroName:info.name}</h4>`;
+ if(!esHeroe&&info.rarity)html+=`<div class="raritypill" style="--rc:${RARITY_COLORS[info.rarity]}">${info.rarity}</div>`;
+ if(!esHeroe)html+=fila("Tropas",u.n);
+ html+=fila("⚔️ Ataque",atk)+fila("🛡️ Defensa",def)+fila("👣 Velocidad",unitMove(u));
+ if(esHeroe)html+=fila("❤️ Vida",`${Math.max(0,u.hp)}/${u.maxHp}`);
+ else{
+   html+=fila("❤️ Vida",`${info.hp} por tropa`)+fila("❤️ Pila",`${Math.max(0,u.hp)}/${u.maxHp}`);
+   // Lo que de verdad explica por que importa el numero de tropas.
+   html+=fila("💥 Daño",`${dmgMin}–${dmgMax} × ${Math.max(1,u.n)}`);
+   html+=fila("💥 Total",`${dmgMin*Math.max(1,u.n)}–${dmgMax*Math.max(1,u.n)}`);
+ }
+ if(info.ranged)html+=fila("🏹 Tiros",S.shots[u.id]===undefined?"—":S.shots[u.id]);
+ const habs=habsHTML(info);if(habs)html+=`<div class="fila"><span>Habilidades</span><b>${habs}</b></div>`;
+ const efs=efectosHTML(u);if(efs)html+=`<div class="fila"><span>Efectos</span><b>${efs}</b></div>`;
+ if(!esHeroe)html+=`<div class="small">El daño se multiplica por el número de tropas.</div>`;
+ return html;
+}
+function cajaFicha(){
+ let caja=document.getElementById("ficha");
+ if(!caja){caja=document.createElement("div");caja.id="ficha";caja.className="ficha";document.body.appendChild(caja);}
+ return caja;
+}
+function pintarFicha(id,celda){
+ const u=findId(id);if(!u||!celda||!celda.getBoundingClientRect)return;
+ const caja=cajaFicha();
+ caja.className="ficha";caja.innerHTML=fichaHTML(u);caja.style.display="block";
+ const r=celda.getBoundingClientRect();
+ const ancho=(typeof window!=="undefined"&&window.innerWidth)||0;
+ const derecha=r.left+r.width+8;
+ caja.style.left=(ancho&&derecha+250>ancho?Math.max(4,r.left-258):derecha)+"px";
+ caja.style.top=Math.max(4,r.top)+"px";
+}
+function verFicha(id,celda){
+ fichaSobre={id,celda};
+ clearTimeout(fichaTemporizador);
+ fichaTemporizador=setTimeout(()=>pintarFicha(id,celda),shiftPulsado?0:400);
+}
+function ocultarFicha(){
+ fichaSobre=null;clearTimeout(fichaTemporizador);
+ const caja=document.getElementById("ficha");if(caja)caja.style.display="none";
+}
+document.addEventListener("keydown",e=>{
+ if(e.key!=="Shift"||shiftPulsado)return;
+ shiftPulsado=true;
+ if(fichaSobre)pintarFicha(fichaSobre.id,fichaSobre.celda);
+});
+document.addEventListener("keyup",e=>{if(e.key==="Shift")shiftPulsado=false});
+
 function renderBoard(){
+ // Al redibujar, las casillas de antes ya no existen: la ficha quedaria
+ // colgada apuntando a nada.
+ ocultarFicha();
  const b=document.getElementById("board");let out="";
  const cw=100/(W+0.5),ch=100/(1+0.75*(H-1)),rh=ch*0.75;
  const actor=S.phase==="combat"?currentActor():null;
@@ -185,10 +247,17 @@ function renderBoard(){
       medalStyle+=`;--mdx:${desde.left-hasta.left}%;--mdy:${desde.top-hasta.top}%`;
       tokenCls+=" fx-move";
     }
-    content=`<div class="${tokenCls}"><div class="tokshadow"></div><div class="medal ${side}" style="${medalStyle}">${spriteHTML(u.id==="hero"?"hero":u.type,info.icon)}</div></div>${u.n?`<span class="seal">${u.n}</span>`:""}${efectosDe(u).length?`<span class="efectos">${efectosHTML(u)}</span>`:""}<span class="hpbar"><i style="width:${hpPct}%;background:${hpColor}"></i></span>`;
+    // El numero de tropas manda: multiplica el dano de la pila, asi que va
+    // grande y debajo de la ficha. La vida solo se ve de un vistazo en el
+    // heroe (no tiene pila y su muerte acaba la run); la del resto vive en la
+    // ficha de stats, al pasar el raton.
+    content=`<div class="${tokenCls}"><div class="tokshadow"></div><div class="medal ${side}" style="${medalStyle}">${spriteHTML(u.id==="hero"?"hero":u.type,info.icon)}</div></div>${efectosDe(u).length?`<span class="efectos">${efectosHTML(u)}</span>`:""}`
+      +(u.id==="hero"?`<span class="hpbar"><i style="width:${hpPct}%;background:${hpColor}"></i></span>`
+                     :`<span class="tropas ${side}">${u.n}</span>`);
   }
   let left=x*cw+(y%2?cw/2:0),top=y*rh;
-  out+=`<div class="${cls}" style="left:${left}%;top:${top}%;width:${cw}%;height:${ch}%" onclick="cell(${x},${y})">${content}</div>`;
+  const raton=u?` onmouseenter="verFicha('${u.id}',this)" onmouseleave="ocultarFicha()"`:"";
+  out+=`<div class="${cls}" style="left:${left}%;top:${top}%;width:${cw}%;height:${ch}%" onclick="cell(${x},${y})"${raton}>${content}</div>`;
  }
  (S.fxProj||[]).forEach(p=>{
    const x1=p.x1*cw+(p.y1%2?cw/2:0)+cw/2,y1=p.y1*rh+ch/2;
