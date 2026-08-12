@@ -14,7 +14,7 @@ const FACCIONES={
  fortaleza:{name:"Fortaleza",icon:"🪓",color:"#d98a3d",contenido:true},
  bastion:{name:"Bastión",icon:"🌲",color:"#6fae5a",contenido:true},
  torre:{name:"Torre",icon:"🔮",color:"#9b6fd1",contenido:true},
- mazmorra:{name:"Mazmorra",icon:"🕷️",color:"#5b4b8a",contenido:false},
+ mazmorra:{name:"Mazmorra",icon:"🕷️",color:"#5b4b8a",contenido:true},
  inferno:{name:"Inferno",icon:"🔥",color:"#d1495b",contenido:false},
  ciudadela:{name:"Ciudadela",icon:"⚒️",color:"#7d8fa6",contenido:false},
  // No es una faccion jugable: los enemigos que no pertenecen a ninguna.
@@ -137,6 +137,25 @@ const UNIDADES=[
  {id:"unidad_torre_6_mej",faccion:"torre",nivel:6,mejorada:true,hp:95,atk:19,def:16,mv:7,rarity:"Legendario",hab:{sinRespuesta:true,dobleAtaque:true}},
  {id:"unidad_torre_7_mej",faccion:"torre",nivel:7,mejorada:true,hp:220,atk:27,def:24,mv:7,ranged:true,rarity:"Ancestral",hab:{area:true}},
 
+
+ // --- Mazmorra: las Simas de Korth. Ataque puro y control (GDD) ------------
+ // Pega como Fortaleza pero ademas encadena efectos: aturde, ralentiza y
+ // debilita. Su precio es la fragilidad de las pilas bajas.
+ {id:"unidad_mazmorra_1",faccion:"mazmorra",nivel:1,hp:9,atk:6,def:2,mv:4,rarity:"Común",precio:70,lote:9,mejora:"unidad_mazmorra_1_mej",precioMejora:110},
+ {id:"unidad_mazmorra_2",faccion:"mazmorra",nivel:2,hp:14,atk:8,def:3,mv:7,rarity:"Común",precio:120,lote:6,mejora:"unidad_mazmorra_2_mej",precioMejora:160,hab:{vuelo:true}},
+ {id:"unidad_mazmorra_3",faccion:"mazmorra",nivel:3,hp:22,atk:9,def:6,mv:4,ranged:true,rarity:"Poco Común",precio:180,lote:5,mejora:"unidad_mazmorra_3_mej",precioMejora:210},
+ {id:"unidad_mazmorra_4",faccion:"mazmorra",nivel:4,hp:35,atk:11,def:8,mv:5,ranged:true,rarity:"Poco Común",precio:280,lote:3,mejora:"unidad_mazmorra_4_mej",precioMejora:270,hab:{alGolpear:{efecto:"ralentiza",rondas:2,valor:2}}},
+ {id:"unidad_mazmorra_5",faccion:"mazmorra",nivel:5,hp:50,atk:14,def:12,mv:6,rarity:"Raro",precio:360,lote:3,mejora:"unidad_mazmorra_5_mej",precioMejora:320,moral:1},
+ {id:"unidad_mazmorra_6",faccion:"mazmorra",nivel:6,hp:80,atk:18,def:13,mv:9,rarity:"Épico",precio:530,lote:2,mejora:"unidad_mazmorra_6_mej",precioMejora:430,hab:{vuelo:true,alGolpear:{efecto:"veneno",rondas:2,valor:6}}},
+ {id:"unidad_mazmorra_7",faccion:"mazmorra",nivel:7,hp:175,atk:24,def:18,mv:8,rarity:"Legendario",precio:950,lote:1,mejora:"unidad_mazmorra_7_mej",precioMejora:720,hab:{vuelo:true}},
+ {id:"unidad_mazmorra_1_mej",faccion:"mazmorra",nivel:1,mejorada:true,hp:11,atk:7,def:3,mv:5,rarity:"Poco Común"},
+ {id:"unidad_mazmorra_2_mej",faccion:"mazmorra",nivel:2,mejorada:true,hp:16,atk:9,def:4,mv:9,rarity:"Raro",hab:{vuelo:true,sinRespuesta:true}},
+ {id:"unidad_mazmorra_3_mej",faccion:"mazmorra",nivel:3,mejorada:true,hp:25,atk:11,def:7,mv:5,ranged:true,rarity:"Raro",hab:{alGolpear:{efecto:"debilita",rondas:2,valor:2}}},
+ {id:"unidad_mazmorra_4_mej",faccion:"mazmorra",nivel:4,mejorada:true,hp:40,atk:13,def:9,mv:6,ranged:true,rarity:"Épico",hab:{alGolpear:{efecto:"aturde",rondas:1,valor:1}}},
+ {id:"unidad_mazmorra_5_mej",faccion:"mazmorra",nivel:5,mejorada:true,hp:58,atk:16,def:14,mv:7,rarity:"Épico",moral:2,hab:{dobleAtaque:true}},
+ {id:"unidad_mazmorra_6_mej",faccion:"mazmorra",nivel:6,mejorada:true,hp:90,atk:20,def:15,mv:11,rarity:"Legendario",hab:{vuelo:true,alGolpear:{efecto:"veneno",rondas:3,valor:8}}},
+ {id:"unidad_mazmorra_7_mej",faccion:"mazmorra",nivel:7,mejorada:true,hp:205,atk:28,def:21,mv:9,rarity:"Ancestral",hab:{vuelo:true,area:true}},
+
  {id:"unidad_neutral_1",faccion:"neutral",nivel:1,hp:12,atk:4,def:1,mv:3,hab:{alGolpear:{efecto:"veneno",rondas:3,valor:8}}},
  {id:"unidad_neutral_2",faccion:"neutral",nivel:2,hp:35,atk:8,def:5,mv:2},
  {id:"unidad_neutral_3",faccion:"neutral",nivel:3,hp:15,atk:5,def:2,mv:3,hab:{drenaje:50,sinMoral:true}}
@@ -231,6 +250,21 @@ const NOMBRES={
  unidad_torre_5_mej:{name:"Genios Mayores",icon:"🧞"},
  unidad_torre_6_mej:{name:"Reinas Naga",icon:"🐍"},
  unidad_torre_7_mej:{name:"Titanes de Tormenta",icon:"⚡"},
+ // Mazmorra: las Simas de Korth, con el Abismo por hogar.
+ unidad_mazmorra_1:{name:"Troglos de Korth",icon:"🦎"},
+ unidad_mazmorra_2:{name:"Arpías de la Sima",icon:"🦇"},
+ unidad_mazmorra_3:{name:"Ojos del Abismo",icon:"👁️"},
+ unidad_mazmorra_4:{name:"Medusas de Korth",icon:"🐍"},
+ unidad_mazmorra_5:{name:"Minotauros de Korth",icon:"🐂"},
+ unidad_mazmorra_6:{name:"Mantícoras de la Sima",icon:"🦂"},
+ unidad_mazmorra_7:{name:"Dragones de Korth",icon:"🐉"},
+ unidad_mazmorra_1_mej:{name:"Troglos de Sangre",icon:"🦎"},
+ unidad_mazmorra_2_mej:{name:"Arpías Reinas",icon:"🦇"},
+ unidad_mazmorra_3_mej:{name:"Ojos Malignos",icon:"👁️"},
+ unidad_mazmorra_4_mej:{name:"Reinas Medusa",icon:"🐍"},
+ unidad_mazmorra_5_mej:{name:"Señores Minotauro",icon:"🐂"},
+ unidad_mazmorra_6_mej:{name:"Escorpicoras",icon:"🦂"},
+ unidad_mazmorra_7_mej:{name:"Dragones de Obsidiana",icon:"🐉"},
  unidad_neutral_1:{name:"Goblins",icon:"👺"},
  unidad_neutral_2:{name:"Ogros",icon:"👹"},
  unidad_neutral_3:{name:"No muertos",icon:"💀"}
@@ -273,6 +307,10 @@ const HEROES=[
  // --- Necropolis: reanima parte de las bajas del enemigo tras cada victoria --
  {faccion:"necropolis",n:"Lord Karv",cls:"Caballero de la Muerte",startArmy:[["unidad_necropolis_1",15],["unidad_necropolis_2",5],["unidad_necropolis_5",2]],ic:"🐴",hp:84,atk:9,def:6,mv:4,reanima:15,pt:"Reanima el 15% de las bajas enemigas y el ejército gana +1 ataque.",color:"#8a3b6b",quote:"Los míos no descansan. Yo tampoco.",apply:()=>buffAllAtk(1)},
  {faccion:"necropolis",n:"Nerath",cls:"Nigromante",startArmy:[["unidad_necropolis_1",13],["unidad_necropolis_2",4],["unidad_necropolis_5",2]],ic:"💀",hp:66,atk:7,def:4,mv:4,reanima:30,pt:"Reanima el 30% de las bajas enemigas.",color:"#8a3b6b",quote:"Cada batalla me deja más ejército del que traía.",apply:null},
+
+ // --- Mazmorra: ataque puro y control ---------------------------------------
+ {faccion:"mazmorra",n:"Vharn",cls:"Señor de la Guerra",startArmy:[["unidad_mazmorra_1",10],["unidad_mazmorra_3",4]],ic:"🕷️",hp:86,atk:11,def:4,mv:4,pt:"Ejército: +2 ataque. 12% de crítico.",color:"#5b4b8a",quote:"Bajo la piedra no hay piedad, solo turnos.",apply:()=>{buffAllAtk(2);buffCrit(12)}},
+ {faccion:"mazmorra",n:"Isha de Korth",cls:"Hechicera",startArmy:[["unidad_mazmorra_1",9],["unidad_mazmorra_3",4]],ic:"🔯",hp:68,atk:8,def:4,mv:4,libro:true,pt:"Empiezas con el libro de hechizos y +1 Poder mágico.",color:"#5b4b8a",quote:"La Sima susurra, y yo repito.",apply:()=>{S.buffs.poder++}},
 
  // --- Torre: la unica faccion que empieza con el libro de hechizos ----------
  {faccion:"torre",n:"Maestre Orin",cls:"Alquimista",startArmy:[["unidad_torre_1",9],["unidad_torre_4",2]],ic:"⚗️",hp:70,atk:7,def:5,mv:4,libro:true,pt:"Empiezas con el libro de hechizos y +1 Conocimiento.",color:"#9b6fd1",quote:"Todo se transmuta. Incluso una derrota.",apply:()=>{S.buffs.conocimiento++}},

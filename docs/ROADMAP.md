@@ -52,7 +52,8 @@
 - [x] Balance con datos: `node tests/balance.js` mide la tasa de victoria por clase y por facción. Las tres quedaron en 51–61% con 10 puntos de brecha
 - [x] **Bastión** — 14 unidades (Espesura de Nael), 2 clases (Guardabosques, Druida). Tiradores y velocidad
 - [x] **Torre** — 14 unidades (Torre de Sael), 2 clases (Alquimista, Maga). Cara pero letal, y la única que nace con el libro de hechizos
-- [ ] **Mazmorra**, **Inferno**, **Ciudadela** — una por sesión
+- [x] **Mazmorra** — 14 unidades (Simas de Korth), 2 clases (Señor de la Guerra, Hechicera). Ataque puro y control: encadena aturdir, ralentizar, debilitar y veneno
+- [ ] **Inferno**, **Ciudadela** — una por sesión
 - [ ] Encuentros por facción y por tramo de la run
 
 **Criterio de cierre:** una run con Necrópolis y otra con Fortaleza no se parecen en nada.
