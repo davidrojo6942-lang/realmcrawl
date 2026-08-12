@@ -63,8 +63,8 @@
 ## Fase 4 — Meta-progresión
 
 - [x] Fragmentos de alma al terminar una run (ganes o pierdas): `js/progreso.js`, `almasGanadas()` — combates superados y bono por derrotar al jefe. El factor de facción usada queda para la tarea de desbloqueos, cuando haya algo real que premiar. Sin `localStorage` todavía: se calculan y se muestran, no se acumulan entre partidas
-- [ ] Pantalla de desbloqueos: facciones, clases, artefactos, hechizos, ventajas de inicio
-- [ ] Guardado en `localStorage` con opción de borrar el progreso
+- [x] Pantalla de desbloqueos: facciones, clases, artefactos, hechizos, ventajas de inicio (`js/progreso.js`, `mostrarDesbloqueos()`). Empiezas solo con Castillo y su primera clase; el resto se compra con almas
+- [x] Guardado en `localStorage` con opción de borrar el progreso: `cargarProgreso()`/`guardarProgreso()`/`borrarProgreso()`, con almacén en memoria de repuesto fuera del navegador. Botón "🗑️ Borrar progreso" con confirmación
 - [ ] Ajuste de la run a 15–25 min con el contenido ya puesto
 
 **Criterio de cierre:** perder una run apetece porque desbloquea algo.

@@ -18,7 +18,7 @@ const NOMBRES_API = [
   'T','HABILIDADES','EFECTOS','HECHIZOS','ESCUELAS',
   'moralDe','suerteDe','pideTurnoExtra','pierdeTurnoPorMoral',
   'aplicarEfecto','valorEfecto','efectosDe','tickEfectos','curarPila',
-  'lanzarHechizo','puedeLanzar','motivoNoLanzar','hechizosDisponibles',
+  'lanzarHechizo','puedeLanzar','motivoNoLanzar','hechizosDisponibles','hechizosPorAprender',
   'manaMaximo','elegirHechizo','ofertaPergamino',
   'unitMove','unitAt','d','key','pos','libre','vecinos',
   'casillasAlcanzables','lineaDeTiro','hayObstaculo','obstaculoAlto',
@@ -28,7 +28,11 @@ const NOMBRES_API = [
   'FACCIONES','UNIDADES','HEROES','faccionesJugables','ofertasDeRecluta',
   'unidadesReclutables','generateShopOffers','renderHeroSelection','showHeroSelection',
   'reanimarCaidos','addUnit','applyDamage','generarEncuentro','tramoDe',
-  'almasGanadas','ALMAS'
+  'almasGanadas','ALMAS','PROGRESO','PRECIOS','FACCIONES','ARTIFACT_POOL',
+  'progresoPorDefecto','cargarProgreso','guardarProgreso','borrarProgreso',
+  'heroDesbloqueado','contenidoDesbloqueado','desbloquearFaccion',
+  'desbloquearClase','desbloquearContenido','comprarVentaja',
+  'mostrarMenuPrincipal','mostrarDesbloqueos','newGame','defeat'
 ];
 
 // Cada prueba estrena juego: el estado global se ensucia entre unas y otras.
@@ -995,6 +999,144 @@ function conAsedio() {
   api.S.phase = 'dead';
   comprobar('almas: nunca negativas aunque no se supere ningun combate',
     api.almasGanadas() >= 0, '' + api.almasGanadas());
+}
+// --- meta-progresion: desbloqueos y guardado --------------------------------
+
+// 68) Por defecto solo Castillo y su primera clase estan desbloqueados.
+{
+  const api = cargar();
+  const p = api.progresoPorDefecto();
+  comprobar('progreso: solo Castillo desbloqueado de fabrica',
+    p.facciones.castillo === true && Object.keys(p.facciones).length === 1,
+    JSON.stringify(p.facciones));
+  const castillo0 = api.HEROES.findIndex(h => h.faccion === 'castillo' && h.claseInicial);
+  const castillo1 = api.HEROES.findIndex(h => h.faccion === 'castillo' && !h.claseInicial);
+  const necro0 = api.HEROES.findIndex(h => h.faccion === 'necropolis' && h.claseInicial);
+  comprobar('progreso: la primera clase de Castillo esta libre',
+    api.heroDesbloqueado(castillo0), '');
+  comprobar('progreso: la segunda clase de Castillo NO lo esta',
+    !api.heroDesbloqueado(castillo1), '');
+  comprobar('progreso: ninguna clase de una faccion cerrada esta disponible',
+    !api.heroDesbloqueado(necro0), '');
+}
+// 69) Desbloquear una faccion cuesta almas y las descuenta.
+{
+  const api = cargar();
+  api.PROGRESO.almas = api.PRECIOS.faccion - 1;
+  comprobar('desbloqueo: sin saldo suficiente no pasa nada',
+    api.desbloquearFaccion('necropolis') === false && !api.PROGRESO.facciones.necropolis, '');
+  api.PROGRESO.almas = api.PRECIOS.faccion;
+  const ok = api.desbloquearFaccion('necropolis');
+  comprobar('desbloqueo: con saldo justo se desbloquea',
+    ok === true && api.PROGRESO.facciones.necropolis === true, '');
+  comprobar('desbloqueo: el precio se descuenta del saldo',
+    api.PROGRESO.almas === 0, 'almas ' + api.PROGRESO.almas);
+  comprobar('desbloqueo: la primera clase de Necropolis ya se puede elegir',
+    api.heroDesbloqueado(api.HEROES.findIndex(h => h.faccion === 'necropolis' && h.claseInicial)), '');
+  comprobar('desbloqueo: no se puede comprar dos veces',
+    api.desbloquearFaccion('necropolis') === false, '');
+}
+// 70) Desbloquear una clase exige que su faccion este abierta.
+{
+  const api = cargar();
+  const h = api.HEROES.find(x => x.faccion === 'necropolis' && !x.claseInicial);
+  api.PROGRESO.almas = 999;
+  comprobar('clase: no se compra si la faccion sigue cerrada',
+    api.desbloquearClase(h.id) === false, '');
+  api.PROGRESO.facciones.necropolis = true;
+  comprobar('clase: se compra en cuanto la faccion esta abierta',
+    api.desbloquearClase(h.id) === true && api.PROGRESO.clases[h.id] === true, '');
+}
+// 71) Artefactos y hechizos meta:true solo entran en la reserva desbloqueados.
+{
+  const api = cargar();
+  const artefactoMeta = api.ARTIFACT_POOL.find(a => a.meta);
+  const api2 = conLibro([]);
+  const hechizoMeta = Object.keys(api2.HECHIZOS).find(id => api2.HECHIZOS[id].meta);
+  comprobar('contenido: hay artefactos y hechizos marcados meta', !!artefactoMeta && !!hechizoMeta, '');
+  comprobar('contenido: sin desbloquear, no aparecen en la reserva',
+    !api2.contenidoDesbloqueado(artefactoMeta) && !api2.hechizosPorAprender().includes(hechizoMeta), '');
+  api2.PROGRESO.contenido[artefactoMeta.id] = true;
+  api2.PROGRESO.contenido[hechizoMeta] = true;
+  comprobar('contenido: desbloqueados, ya aparecen',
+    api2.contenidoDesbloqueado(artefactoMeta) && api2.hechizosPorAprender().includes(hechizoMeta), '');
+}
+// 72) borrarProgreso deja el estado por defecto, incluso con referencias vivas.
+{
+  const api = cargar();
+  api.PROGRESO.almas = 500;
+  api.PROGRESO.facciones.necropolis = true;
+  api.PROGRESO.clases['x'] = true;
+  const mismaReferencia = api.PROGRESO;
+  api.borrarProgreso();
+  comprobar('borrar: vuelve al estado por defecto', api.PROGRESO.almas === 0 &&
+    !api.PROGRESO.facciones.necropolis && Object.keys(api.PROGRESO.clases).length === 0, '');
+  comprobar('borrar: quien ya tenia la referencia ve el cambio (se muta, no se reasigna)',
+    mismaReferencia === api.PROGRESO && mismaReferencia.almas === 0, '');
+}
+// 73) Ganar o perder una run suma almas a PROGRESO y persiste entre partidas.
+// El disco es el mismo objeto entre las dos cargas: simula recargar la
+// pestana, no abrir una nueva.
+{
+  const disco = entorno.crearAlmacenamiento();
+  const api = entorno.cargarJuego(CODIGO, entorno.generadorAleatorio(SEMILLA++), NOMBRES_API, disco);
+  api.selectHero(0);
+  api.S.stage = 4; api.S.phase = 'dead';
+  const antes = api.PROGRESO.almas;
+  api.defeat();
+  comprobar('run: la derrota suma almas a PROGRESO', api.PROGRESO.almas > antes,
+    antes + ' -> ' + api.PROGRESO.almas);
+
+  const guardado = api.PROGRESO.almas;
+  const api2 = entorno.cargarJuego(CODIGO, entorno.generadorAleatorio(SEMILLA++), NOMBRES_API, disco);
+  comprobar('run: el saldo sobrevive a una recarga (mismo localStorage)',
+    api2.PROGRESO.almas === guardado, guardado + ' vs ' + api2.PROGRESO.almas);
+
+  const api3 = cargar(); // sin disco compartido: pestana nueva, en blanco
+  comprobar('run: sin localStorage compartido, cada partida arranca en blanco',
+    api3.PROGRESO.almas === 0, '' + api3.PROGRESO.almas);
+}
+// 74) La ventaja de inicio "hechizo inicial" concede libro o un hechizo mas.
+{
+  const api = cargar();
+  api.PROGRESO.ventajas.hechizoInicial = true;
+  const sinLibro = api.HEROES.findIndex(h => !h.libro);
+  api.newGame();
+  api.selectHero(sinLibro);
+  comprobar('ventaja: concede el libro a quien no lo tenia',
+    api.S.libro === true && api.hechizosDisponibles().length >= 1,
+    'libro ' + api.S.libro + ', hechizos ' + api.hechizosDisponibles().length);
+
+  const api3 = cargar();
+  api3.PROGRESO.ventajas.hechizoInicial = true;
+  const conLibroYa = api3.HEROES.findIndex(h => h.libro);
+  api3.newGame();
+  api3.selectHero(conLibroYa);
+  comprobar('ventaja: sobre una clase que ya trae libro, da un hechizo extra',
+    api3.hechizosDisponibles().length === 3, '' + api3.hechizosDisponibles().length);
+}
+// 75) Las ventajas de oro y reroll se aplican al empezar la run.
+{
+  const api = cargar();
+  const sinVentaja = cargar();
+  api.PROGRESO.ventajas.oroExtra = true;
+  api.PROGRESO.ventajas.rerollExtra = true;
+  api.newGame();
+  sinVentaja.newGame();
+  comprobar('ventaja: oro extra al empezar', api.S.gold > sinVentaja.S.gold,
+    sinVentaja.S.gold + ' -> ' + api.S.gold);
+  comprobar('ventaja: un reroll mas al empezar', api.S.heroRerollsLeft > sinVentaja.S.heroRerollsLeft,
+    sinVentaja.S.heroRerollsLeft + ' -> ' + api.S.heroRerollsLeft);
+}
+// 76) La pantalla de desbloqueos se dibuja sin reventar.
+{
+  const api = cargar();
+  api.PROGRESO.almas = 200;
+  api.mostrarDesbloqueos();
+  const html = elemento(api, 'modalBox').innerHTML;
+  comprobar('pantalla: muestra el saldo y las cuatro secciones',
+    html.includes('200') && html.includes('Facciones') && html.includes('Clases') &&
+    html.includes('Ventajas'), '');
 }
 
 // ------------------------------------------------------------------ informe

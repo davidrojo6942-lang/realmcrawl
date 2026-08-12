@@ -18,7 +18,9 @@ function generateShopOffers(isBoss){
  let recruitArr=ofertasDeRecluta(S.faccion);
  S.shopRecruits=[];
  for(let i=0;i<3&&recruitArr.length;i++)S.shopRecruits.push({...recruitArr.splice(rand(recruitArr.length),1)[0],sold:false});
- let artifactArr=[...ARTIFACT_POOL];S.shopArtifacts=[];for(let i=0;i<2;i++)S.shopArtifacts.push({...artifactArr.splice(rand(artifactArr.length),1)[0],sold:false});
+ // Solo artefactos ya desbloqueados en la meta-progresion (js/progreso.js).
+ let artifactArr=ARTIFACT_POOL.filter(contenidoDesbloqueado);
+ S.shopArtifacts=[];for(let i=0;i<2&&artifactArr.length;i++)S.shopArtifacts.push({...artifactArr.splice(rand(artifactArr.length),1)[0],sold:false});
  // El libro es la puerta a la magia: se ofrece siempre hasta que se compra,
  // en vez de dejarlo al azar del surtido.
  // Con el libro ya comprado, la tienda ensena un hechizo nuevo cada vez.

@@ -31,6 +31,7 @@ const HECHIZOS={
    lanzar:(objetivo,p)=>{danoMagico(objetivo,8+6*p,`🔥 Saeta Ardiente golpea a ${unitInfo(objetivo).name}: ${8+6*p} de dano.`);return true}
  },
  hechizo_fuego_2:{
+   meta:true,
    name:"Llamarada",icon:"🌋",escuela:"fuego",coste:8,objetivo:"enemigo",
    desc:"Dano al objetivo y la mitad a los enemigos pegados a el.",
    texto:p=>`${6+4*p} de dano en area`,
@@ -58,6 +59,7 @@ const HECHIZOS={
    lanzar:(objetivo,p)=>{aplicarEfecto(objetivo,"bendice",2+p,1+p);log(`✨ ${nombreDe(objetivo)} recibe la Bendicion.`);return true}
  },
  hechizo_agua_2:{
+   meta:true,
    name:"Marea Curativa",icon:"🌊",escuela:"agua",coste:5,objetivo:"aliado",
    desc:"Cura a una tropa tuya y puede devolver bajas.",
    texto:p=>`cura ${15+10*p}`,
@@ -89,6 +91,7 @@ const HECHIZOS={
    lanzar:(objetivo,p)=>{aplicarEfecto(objetivo,"acelera",2+p,1+p);log(`💨 ${nombreDe(objetivo)} se mueve con prisa.`);return true}
  },
  hechizo_aire_3:{
+   meta:true,
    name:"Vendaval",icon:"🌀",escuela:"aire",coste:7,objetivo:"enemigo",
    desc:"La pila enemiga pierde su proximo turno.",
    texto:p=>`aturde ${p>=3?2:1} ronda${p>=3?"s":""}`,
@@ -103,6 +106,7 @@ const HECHIZOS={
    lanzar:(objetivo,p)=>{danoMagico(objetivo,7+5*p,`🪨 Lanza de Piedra sobre ${unitInfo(objetivo).name}: ${7+5*p} de dano.`);return true}
  },
  hechizo_tierra_2:{
+   meta:true,
    name:"Maldicion",icon:"💀",escuela:"tierra",coste:3,objetivo:"enemigo",
    desc:"La pila enemiga golpea mas flojo durante unas rondas.",
    texto:p=>`-${1+p} ataque, ${2+p} rondas`,
@@ -115,6 +119,9 @@ const HECHIZOS={
    lanzar:(objetivo,p)=>{aplicarEfecto(objetivo,"ralentiza",2+p,1+p);log(`🕸️ ${unitInfo(objetivo).name} se hunde en el lodo.`);return true}
  }
 };
+// La clave del diccionario es el id, pero contenidoDesbloqueado() (js/progreso.js)
+// necesita leerlo como propiedad del propio hechizo, igual que en ARTIFACT_POOL.
+for(const clave of Object.keys(HECHIZOS))HECHIZOS[clave].id=clave;
 
 function poderMagico(){return T.hero.poder+(S.buffs.poder||0)}
 function conocimiento(){return T.hero.conocimiento+(S.buffs.conocimiento||0)}
@@ -164,7 +171,12 @@ function aprenderHechizosIniciales(cuantos){
  S.hechizos=S.hechizos||[];
  for(let i=0;i<cuantos&&bolsa.length;i++)S.hechizos.push(bolsa.splice(rand(bolsa.length),1)[0]);
 }
-function hechizosPorAprender(){return Object.keys(HECHIZOS).filter(id=>!(S.hechizos||[]).includes(id))}
+// Excluye lo ya conocido y lo marcado meta:true que aun no esta desbloqueado
+// en PROGRESO (js/progreso.js): un solo punto, asi que pergaminos y libro
+// inicial quedan cubiertos con el mismo filtro.
+function hechizosPorAprender(){
+ return Object.keys(HECHIZOS).filter(id=>!(S.hechizos||[]).includes(id)&&contenidoDesbloqueado(HECHIZOS[id]));
+}
 function aprenderHechizo(id){
  if(!HECHIZOS[id]||(S.hechizos||[]).includes(id))return false;
  S.hechizos.push(id);

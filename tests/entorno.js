@@ -92,10 +92,23 @@ function leerCodigo() {
 // El juego muta objetos globales (T.hero, por ejemplo) que en el navegador se
 // reinician al recargar la pagina. Aqui cada partida necesita un contexto nuevo.
 //
+// Almacen tipo localStorage para probar que algo persiste ENTRE partidas: dos
+// llamadas a cargarJuego con el mismo objeto comparten "disco", como dos
+// recargas de la misma pestana. Sin pasarlo, cada partida arranca en blanco
+// (una pestana nueva).
+function crearAlmacenamiento() {
+  const datos = new Map();
+  return {
+    getItem: (k) => (datos.has(k) ? datos.get(k) : null),
+    setItem: (k, v) => { datos.set(k, String(v)); },
+    removeItem: (k) => { datos.delete(k); }
+  };
+}
+
 // nombres: lo que la prueba quiere sacar del juego. Las funciones y constantes
 // del juego son globales, pero declaradas con const/function, asi que no se
 // pueden leer desde fuera sin este puente.
-function cargarJuego(codigo, aleatorio, nombres) {
+function cargarJuego(codigo, aleatorio, nombres, almacenamiento) {
   const documento = crearDocumento();
   const contexto = vm.createContext({
     document: documento,
@@ -104,7 +117,8 @@ function cargarJuego(codigo, aleatorio, nombres) {
     setTimeout: (fn) => { if (typeof fn === 'function') fn(); return 0; },
     clearTimeout() {},
     requestAnimationFrame: (fn) => { if (typeof fn === 'function') fn(0); return 0; },
-    __random: aleatorio
+    __random: aleatorio,
+    ...(almacenamiento ? { localStorage: almacenamiento } : {})
   });
   contexto.window = contexto;
   contexto.globalThis = contexto;
@@ -122,4 +136,4 @@ function cargarJuego(codigo, aleatorio, nombres) {
   return api;
 }
 
-module.exports = { RAIZ, ARCHIVO_JUEGO, generadorAleatorio, crearDocumento, leerCodigo, cargarJuego };
+module.exports = { RAIZ, ARCHIVO_JUEGO, generadorAleatorio, crearDocumento, leerCodigo, cargarJuego, crearAlmacenamiento };

@@ -10,8 +10,10 @@ function newGame(){
  libro:false,hechizos:[],mana:10,manaMax:10,hechizoPendiente:null,hechizoRonda:false,
  faccion:null,reanima:0,sacrificio:0,tropasEnemigas:0
  };
+ // Ventajas de inicio compradas en la meta-progresion (js/progreso.js).
+ if(PROGRESO.ventajas.oroExtra)S.gold+=75;
+ if(PROGRESO.ventajas.rerollExtra)S.heroRerollsLeft+=1;
  log("Tu aventura comienza. Elige a tu héroe.");
- showHeroSelection();
 }
 function makeUnit(type,n,x,y){return{id:"u"+(S.nextId++),type,n,x,y,hp:n*T[type].hp,maxHp:n*T[type].hp,alive:true}}
 function allPlayer(){return [S.hero,...S.units.filter(u=>u.alive)]}

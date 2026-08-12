@@ -350,36 +350,36 @@ function buffSuerte(v){S.buffs.suerte=Math.max(-3,Math.min(3,S.buffs.suerte+v))}
 
 const HEROES=[
  // --- Castillo: las dos clases del GDD -------------------------------------
- {faccion:"castillo",n:"Sir Aldemar",cls:"Caballero",startArmy:[["unidad_castillo_1",10],["unidad_castillo_2",6]],ic:"🏰",hp:88,atk:9,def:6,mv:4,pt:"Ejército: +2 ataque y +1 defensa.",color:"#e8bd55",quote:"Arn no cayó ayer. Tampoco caerá hoy.",apply:()=>{buffAllAtk(2);buffAllDef(1)}},
- {faccion:"castillo",n:"Hermana Veyla",cls:"Clériga",startArmy:[["unidad_castillo_1",9],["unidad_castillo_2",6]],ic:"📿",hp:75,atk:6,def:5,mv:4,pt:"+1 moral y el héroe cura 8 HP tras cada victoria.",color:"#f0d98c",quote:"El Alba no llega para todos, pero llega.",apply:()=>{buffMoral(1);buffVitality(8)}},
+ {id:"heroe_castillo_1",claseInicial:true,faccion:"castillo",n:"Sir Aldemar",cls:"Caballero",startArmy:[["unidad_castillo_1",10],["unidad_castillo_2",6]],ic:"🏰",hp:88,atk:9,def:6,mv:4,pt:"Ejército: +2 ataque y +1 defensa.",color:"#e8bd55",quote:"Arn no cayó ayer. Tampoco caerá hoy.",apply:()=>{buffAllAtk(2);buffAllDef(1)}},
+ {id:"heroe_castillo_2",faccion:"castillo",n:"Hermana Veyla",cls:"Clériga",startArmy:[["unidad_castillo_1",9],["unidad_castillo_2",6]],ic:"📿",hp:75,atk:6,def:5,mv:4,pt:"+1 moral y el héroe cura 8 HP tras cada victoria.",color:"#f0d98c",quote:"El Alba no llega para todos, pero llega.",apply:()=>{buffMoral(1);buffVitality(8)}},
 
  // --- Necropolis: reanima parte de las bajas del enemigo tras cada victoria --
- {faccion:"necropolis",n:"Lord Karv",cls:"Caballero de la Muerte",startArmy:[["unidad_necropolis_1",15],["unidad_necropolis_2",5],["unidad_necropolis_5",2]],ic:"🐴",hp:84,atk:9,def:6,mv:4,reanima:15,pt:"Reanima el 15% de las bajas enemigas y el ejército gana +1 ataque.",color:"#8a3b6b",quote:"Los míos no descansan. Yo tampoco.",apply:()=>buffAllAtk(1)},
- {faccion:"necropolis",n:"Nerath",cls:"Nigromante",startArmy:[["unidad_necropolis_1",13],["unidad_necropolis_2",4],["unidad_necropolis_5",2]],ic:"💀",hp:66,atk:7,def:4,mv:4,reanima:30,pt:"Reanima el 30% de las bajas enemigas.",color:"#8a3b6b",quote:"Cada batalla me deja más ejército del que traía.",apply:null},
+ {id:"heroe_necropolis_1",claseInicial:true,faccion:"necropolis",n:"Lord Karv",cls:"Caballero de la Muerte",startArmy:[["unidad_necropolis_1",15],["unidad_necropolis_2",5],["unidad_necropolis_5",2]],ic:"🐴",hp:84,atk:9,def:6,mv:4,reanima:15,pt:"Reanima el 15% de las bajas enemigas y el ejército gana +1 ataque.",color:"#8a3b6b",quote:"Los míos no descansan. Yo tampoco.",apply:()=>buffAllAtk(1)},
+ {id:"heroe_necropolis_2",faccion:"necropolis",n:"Nerath",cls:"Nigromante",startArmy:[["unidad_necropolis_1",13],["unidad_necropolis_2",4],["unidad_necropolis_5",2]],ic:"💀",hp:66,atk:7,def:4,mv:4,reanima:30,pt:"Reanima el 30% de las bajas enemigas.",color:"#8a3b6b",quote:"Cada batalla me deja más ejército del que traía.",apply:null},
 
  // --- Ciudadela: aguantar mientras el veneno trabaja ------------------------
- {faccion:"ciudadela",n:"Zoltak",cls:"Bestiario",startArmy:[["unidad_ciudadela_1",10],["unidad_ciudadela_2",5]],ic:"⚒️",hp:90,atk:8,def:8,mv:4,pt:"Ejército: +2 defensa. El héroe refleja 15% del daño recibido.",color:"#7d8fa6",quote:"El pantano no corre. El pantano espera.",apply:()=>{buffAllDef(2);buffThorns(15)}},
- {faccion:"ciudadela",n:"Mura",cls:"Bruja",startArmy:[["unidad_ciudadela_1",9],["unidad_ciudadela_2",5]],ic:"🧪",hp:72,atk:7,def:6,mv:4,libro:true,pt:"Empiezas con el libro y el ejército gana +1 defensa.",color:"#7d8fa6",quote:"Todo lo que respira admite una dosis.",apply:()=>buffAllDef(1)},
+ {id:"heroe_ciudadela_1",claseInicial:true,faccion:"ciudadela",n:"Zoltak",cls:"Bestiario",startArmy:[["unidad_ciudadela_1",10],["unidad_ciudadela_2",5]],ic:"⚒️",hp:90,atk:8,def:8,mv:4,pt:"Ejército: +2 defensa. El héroe refleja 15% del daño recibido.",color:"#7d8fa6",quote:"El pantano no corre. El pantano espera.",apply:()=>{buffAllDef(2);buffThorns(15)}},
+ {id:"heroe_ciudadela_2",faccion:"ciudadela",n:"Mura",cls:"Bruja",startArmy:[["unidad_ciudadela_1",9],["unidad_ciudadela_2",5]],ic:"🧪",hp:72,atk:7,def:6,mv:4,libro:true,pt:"Empiezas con el libro y el ejército gana +1 defensa.",color:"#7d8fa6",quote:"Todo lo que respira admite una dosis.",apply:()=>buffAllDef(1)},
 
  // --- Inferno: la unica faccion a la que le sirve perder tropas -------------
- {faccion:"inferno",n:"Grahl",cls:"Demoníaco",startArmy:[["unidad_inferno_1",10],["unidad_inferno_2",4]],ic:"😈",hp:82,atk:11,def:5,mv:5,sacrificio:2,pt:"Cada pila tuya que cae da +2 ataque a las demás.",color:"#d1495b",quote:"Arded todos. Yo iré el último.",apply:null},
- {faccion:"inferno",n:"Sarque",cls:"Hereje",startArmy:[["unidad_inferno_1",9],["unidad_inferno_2",4]],ic:"🕯️",hp:70,atk:8,def:5,mv:4,sacrificio:1,libro:true,pt:"Empiezas con el libro. Cada pila caída da +1 ataque a las demás.",color:"#d1495b",quote:"El Pacto se firma con lo que más duele.",apply:null},
+ {id:"heroe_inferno_1",claseInicial:true,faccion:"inferno",n:"Grahl",cls:"Demoníaco",startArmy:[["unidad_inferno_1",10],["unidad_inferno_2",4]],ic:"😈",hp:82,atk:11,def:5,mv:5,sacrificio:2,pt:"Cada pila tuya que cae da +2 ataque a las demás.",color:"#d1495b",quote:"Arded todos. Yo iré el último.",apply:null},
+ {id:"heroe_inferno_2",faccion:"inferno",n:"Sarque",cls:"Hereje",startArmy:[["unidad_inferno_1",9],["unidad_inferno_2",4]],ic:"🕯️",hp:70,atk:8,def:5,mv:4,sacrificio:1,libro:true,pt:"Empiezas con el libro. Cada pila caída da +1 ataque a las demás.",color:"#d1495b",quote:"El Pacto se firma con lo que más duele.",apply:null},
 
  // --- Mazmorra: ataque puro y control ---------------------------------------
- {faccion:"mazmorra",n:"Vharn",cls:"Señor de la Guerra",startArmy:[["unidad_mazmorra_1",10],["unidad_mazmorra_3",4]],ic:"🕷️",hp:86,atk:11,def:4,mv:4,pt:"Ejército: +2 ataque. 12% de crítico.",color:"#5b4b8a",quote:"Bajo la piedra no hay piedad, solo turnos.",apply:()=>{buffAllAtk(2);buffCrit(12)}},
- {faccion:"mazmorra",n:"Isha de Korth",cls:"Hechicera",startArmy:[["unidad_mazmorra_1",9],["unidad_mazmorra_3",4]],ic:"🔯",hp:68,atk:8,def:4,mv:4,libro:true,pt:"Empiezas con el libro de hechizos y +1 Poder mágico.",color:"#5b4b8a",quote:"La Sima susurra, y yo repito.",apply:()=>{S.buffs.poder++}},
+ {id:"heroe_mazmorra_1",claseInicial:true,faccion:"mazmorra",n:"Vharn",cls:"Señor de la Guerra",startArmy:[["unidad_mazmorra_1",10],["unidad_mazmorra_3",4]],ic:"🕷️",hp:86,atk:11,def:4,mv:4,pt:"Ejército: +2 ataque. 12% de crítico.",color:"#5b4b8a",quote:"Bajo la piedra no hay piedad, solo turnos.",apply:()=>{buffAllAtk(2);buffCrit(12)}},
+ {id:"heroe_mazmorra_2",faccion:"mazmorra",n:"Isha de Korth",cls:"Hechicera",startArmy:[["unidad_mazmorra_1",9],["unidad_mazmorra_3",4]],ic:"🔯",hp:68,atk:8,def:4,mv:4,libro:true,pt:"Empiezas con el libro de hechizos y +1 Poder mágico.",color:"#5b4b8a",quote:"La Sima susurra, y yo repito.",apply:()=>{S.buffs.poder++}},
 
  // --- Torre: la unica faccion que empieza con el libro de hechizos ----------
- {faccion:"torre",n:"Maestre Orin",cls:"Alquimista",startArmy:[["unidad_torre_1",9],["unidad_torre_4",2]],ic:"⚗️",hp:70,atk:7,def:5,mv:4,libro:true,pt:"Empiezas con el libro de hechizos y +1 Conocimiento.",color:"#9b6fd1",quote:"Todo se transmuta. Incluso una derrota.",apply:()=>{S.buffs.conocimiento++}},
- {faccion:"torre",n:"Vessa",cls:"Maga",startArmy:[["unidad_torre_1",8],["unidad_torre_4",2]],ic:"🔮",hp:62,atk:6,def:4,mv:4,libro:true,pt:"Empiezas con el libro de hechizos y +2 Poder mágico.",color:"#9b6fd1",quote:"La Aguja escribe lo que el mundo obedece.",apply:()=>{S.buffs.poder+=2}},
+ {id:"heroe_torre_1",claseInicial:true,faccion:"torre",n:"Maestre Orin",cls:"Alquimista",startArmy:[["unidad_torre_1",9],["unidad_torre_4",2]],ic:"⚗️",hp:70,atk:7,def:5,mv:4,libro:true,pt:"Empiezas con el libro de hechizos y +1 Conocimiento.",color:"#9b6fd1",quote:"Todo se transmuta. Incluso una derrota.",apply:()=>{S.buffs.conocimiento++}},
+ {id:"heroe_torre_2",faccion:"torre",n:"Vessa",cls:"Maga",startArmy:[["unidad_torre_1",8],["unidad_torre_4",2]],ic:"🔮",hp:62,atk:6,def:4,mv:4,libro:true,pt:"Empiezas con el libro de hechizos y +2 Poder mágico.",color:"#9b6fd1",quote:"La Aguja escribe lo que el mundo obedece.",apply:()=>{S.buffs.poder+=2}},
 
  // --- Bastion: tiradores y velocidad ----------------------------------------
- {faccion:"bastion",n:"Ilya",cls:"Guardabosques",startArmy:[["unidad_bastion_1",10],["unidad_bastion_3",6]],ic:"🏹",hp:75,atk:9,def:4,mv:5,pt:"Arqueros: +2 ataque y 12% de crítico.",color:"#6fae5a",quote:"La Espesura ve antes de que llegues.",apply:()=>{buffArcher(2);buffCrit(12)}},
- {faccion:"bastion",n:"Sylvaine",cls:"Druida",startArmy:[["unidad_bastion_1",9],["unidad_bastion_2",5],["unidad_bastion_3",5]],ic:"🌿",hp:70,atk:7,def:5,mv:5,pt:"+1 Poder mágico y el héroe cura 6 HP tras cada victoria.",color:"#6fae5a",quote:"La savia recuerda cada herida del bosque.",apply:()=>{S.buffs.poder++;buffVitality(6)}},
+ {id:"heroe_bastion_1",claseInicial:true,faccion:"bastion",n:"Ilya",cls:"Guardabosques",startArmy:[["unidad_bastion_1",10],["unidad_bastion_3",6]],ic:"🏹",hp:75,atk:9,def:4,mv:5,pt:"Arqueros: +2 ataque y 12% de crítico.",color:"#6fae5a",quote:"La Espesura ve antes de que llegues.",apply:()=>{buffArcher(2);buffCrit(12)}},
+ {id:"heroe_bastion_2",faccion:"bastion",n:"Sylvaine",cls:"Druida",startArmy:[["unidad_bastion_1",9],["unidad_bastion_2",5],["unidad_bastion_3",5]],ic:"🌿",hp:70,atk:7,def:5,mv:5,pt:"+1 Poder mágico y el héroe cura 6 HP tras cada victoria.",color:"#6fae5a",quote:"La savia recuerda cada herida del bosque.",apply:()=>{S.buffs.poder++;buffVitality(6)}},
 
  // --- Fortaleza: la furia como pasiva ---------------------------------------
- {faccion:"fortaleza",n:"Gorak",cls:"Bárbaro",startArmy:[["unidad_fortaleza_1",10],["unidad_fortaleza_2",4],["unidad_fortaleza_3",4]],ic:"🪓",hp:92,atk:11,def:3,mv:5,pt:"+2 moral: tus tropas repiten turno a menudo.",color:"#d98a3d",quote:"Gorr no reza. Gorr golpea.",apply:()=>buffMoral(2)},
- {faccion:"fortaleza",n:"Ysha",cls:"Chamana",startArmy:[["unidad_fortaleza_1",10],["unidad_fortaleza_3",4]],ic:"🌀",hp:75,atk:8,def:4,mv:4,pt:"+1 moral y +1 Poder mágico.",color:"#d98a3d",quote:"Los espíritus de la estepa gritan conmigo.",apply:()=>{buffMoral(1);S.buffs.poder++}},
+ {id:"heroe_fortaleza_1",claseInicial:true,faccion:"fortaleza",n:"Gorak",cls:"Bárbaro",startArmy:[["unidad_fortaleza_1",10],["unidad_fortaleza_2",4],["unidad_fortaleza_3",4]],ic:"🪓",hp:92,atk:11,def:3,mv:5,pt:"+2 moral: tus tropas repiten turno a menudo.",color:"#d98a3d",quote:"Gorr no reza. Gorr golpea.",apply:()=>buffMoral(2)},
+ {id:"heroe_fortaleza_2",faccion:"fortaleza",n:"Ysha",cls:"Chamana",startArmy:[["unidad_fortaleza_1",10],["unidad_fortaleza_3",4]],ic:"🌀",hp:75,atk:8,def:4,mv:4,pt:"+1 moral y +1 Poder mágico.",color:"#d98a3d",quote:"Los espíritus de la estepa gritan conmigo.",apply:()=>{buffMoral(1);S.buffs.poder++}},
 
 ];
 const RARITY_COLORS={"Común":"#9aa5b1","Poco Común":"#6bd18b","Raro":"#4f9dde","Épico":"#b16fe0","Legendario":"#e8bd55","Ancestral":"#ff4d6d"};
@@ -469,13 +469,15 @@ function ofertasDeRecluta(faccion){
    fn:()=>addUnit(u.id,u.lote)
  }));
 }
+// meta:true = solo entra en la reserva si esta desbloqueado en PROGRESO
+// (js/progreso.js). El resto esta disponible desde la primera partida.
 const ARTIFACT_POOL=[
- {name:"💎 Estandarte de Guerra",desc:"Tus tropas +1 ataque",price:180,fn:()=>{S.buffs.allAtk+=1;S.items.push("Estandarte de Guerra")}},
- {name:"🩸 Reliquia de Sangre",desc:"El héroe recupera 3 vida tras cada combate",price:200,fn:()=>{S.buffs.heal+=3;S.items.push("Reliquia de Sangre")}},
- {name:"🔥 Núcleo Ígneo",desc:"El héroe hace +4 daño",price:230,fn:()=>{S.buffs.fire=true;S.buffs.fireDmg=(S.buffs.fireDmg||0)+4;S.items.push("Núcleo Ígneo")}},
- {name:"🛡️ Armadura Real",desc:"Héroe +3 defensa",price:190,fn:()=>{S.buffs.heroDef+=3;S.items.push("Armadura Real")}},
- {name:"👁️ Anillo del Vidente",desc:"+15% oro en victorias",price:210,fn:()=>{S.heroGoldFind=(S.heroGoldFind||0)+15;S.items.push("Anillo del Vidente")}},
- {name:"🌬️ Talismán del Viento",desc:"Héroe +1 movimiento",price:170,fn:()=>{T.hero.mv+=1;S.hero.mv=T.hero.mv;S.items.push("Talismán del Viento")}},
- {name:"🎖️ Estandarte de Victoria",desc:"+2 moral: tus tropas repiten turno más a menudo",price:220,fn:()=>{buffMoral(2);S.items.push("Estandarte de Victoria")}},
- {name:"🍀 Amuleto del Trébol",desc:"+2 suerte: más golpes de daño doble",price:220,fn:()=>{buffSuerte(2);S.items.push("Amuleto del Trébol")}}
+ {id:"artefacto_estandarte_guerra",name:"💎 Estandarte de Guerra",desc:"Tus tropas +1 ataque",price:180,fn:()=>{S.buffs.allAtk+=1;S.items.push("Estandarte de Guerra")}},
+ {id:"artefacto_reliquia_sangre",name:"🩸 Reliquia de Sangre",desc:"El héroe recupera 3 vida tras cada combate",price:200,fn:()=>{S.buffs.heal+=3;S.items.push("Reliquia de Sangre")}},
+ {id:"artefacto_nucleo_igneo",name:"🔥 Núcleo Ígneo",desc:"El héroe hace +4 daño",price:230,meta:true,fn:()=>{S.buffs.fire=true;S.buffs.fireDmg=(S.buffs.fireDmg||0)+4;S.items.push("Núcleo Ígneo")}},
+ {id:"artefacto_armadura_real",name:"🛡️ Armadura Real",desc:"Héroe +3 defensa",price:190,fn:()=>{S.buffs.heroDef+=3;S.items.push("Armadura Real")}},
+ {id:"artefacto_anillo_vidente",name:"👁️ Anillo del Vidente",desc:"+15% oro en victorias",price:210,fn:()=>{S.heroGoldFind=(S.heroGoldFind||0)+15;S.items.push("Anillo del Vidente")}},
+ {id:"artefacto_talisman_viento",name:"🌬️ Talismán del Viento",desc:"Héroe +1 movimiento",price:170,fn:()=>{T.hero.mv+=1;S.hero.mv=T.hero.mv;S.items.push("Talismán del Viento")}},
+ {id:"artefacto_estandarte_victoria",name:"🎖️ Estandarte de Victoria",desc:"+2 moral: tus tropas repiten turno más a menudo",price:220,fn:()=>{buffMoral(2);S.items.push("Estandarte de Victoria")}},
+ {id:"artefacto_amuleto_trebol",name:"🍀 Amuleto del Trébol",desc:"+2 suerte: más golpes de daño doble",price:220,meta:true,fn:()=>{buffSuerte(2);S.items.push("Amuleto del Trébol")}}
 ];

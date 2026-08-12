@@ -30,7 +30,9 @@ function efectosHTML(u){
 }
 
 function pick3Heroes(){
- const pool=HEROES.map((h,i)=>i);
+ // Solo entran heroes de facciones desbloqueadas (js/progreso.js): "empiezas
+ // solo con Castillo" del GDD.
+ const pool=HEROES.map((h,i)=>i).filter(heroDesbloqueado);
  const picks=[];for(let k=0;k<3&&pool.length;k++)picks.push(pool.splice(rand(pool.length),1)[0]);
  return picks;
 }
@@ -66,6 +68,12 @@ function selectHero(i){
  // Hay clases que nacen con el libro: es un dato del heroe, no un caso
  // especial de la faccion magica.
  if(h.libro){S.libro=true;aprenderHechizosIniciales(2)}
+ // Ventaja de inicio "empieza con un hechizo": si la clase ya trae libro, un
+ // hechizo mas; si no lo trae, se lo concede. Nunca duplica lo de la clase.
+ if(PROGRESO.ventajas.hechizoInicial){
+   if(!S.libro)S.libro=true;
+   aprenderHechizosIniciales(1);
+ }
  S.units=[];
  (h.startArmy||[]).forEach(([type,n])=>S.units.push(makeUnit(type,n,1,4)));
  document.getElementById("modalBox").className="modalbox";
