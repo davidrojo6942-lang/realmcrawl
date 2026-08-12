@@ -62,6 +62,7 @@ function selectHero(i){
  // y se mejora dentro de ella.
  S.faccion=h.faccion;
  S.reanima=h.reanima||0;
+ S.sacrificio=h.sacrificio||0;
  // Hay clases que nacen con el libro: es un dato del heroe, no un caso
  // especial de la faccion magica.
  if(h.libro){S.libro=true;aprenderHechizosIniciales(2)}

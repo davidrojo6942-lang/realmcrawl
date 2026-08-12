@@ -8,7 +8,7 @@ function newGame(){
  buffs:{soldierAtk:0,archerAtk:0,allAtk:0,allDef:0,heroAtk:0,heroDef:0,heroSkill:0,fire:false,heal:0,moral:0,suerte:0,poder:0,conocimiento:0},
  nextId:1,fxAtk:[],fxHurt:[],fxDir:{},fxProj:[],pendingTarget:null,heroRerollsLeft:2,
  libro:false,hechizos:[],mana:10,manaMax:10,hechizoPendiente:null,hechizoRonda:false,
- faccion:null,reanima:0,tropasEnemigas:0
+ faccion:null,reanima:0,sacrificio:0,tropasEnemigas:0
  };
  log("Tu aventura comienza. Elige a tu héroe.");
  showHeroSelection();

@@ -192,9 +192,21 @@ function cell(x,y){
  S.pendingTarget=null;render();
 }
 function applyDamage(unit,amount){
+ const vivaAntes=unit.alive!==false;
  unit.hp-=amount;
  if(unit.id!=="hero"){const perHp=T[unit.type].hp;unit.n=Math.max(0,Math.ceil(unit.hp/perHp));}
  if(unit.hp<=0||(unit.id!=="hero"&&unit.n<=0)){unit.alive=false;unit.hp=Math.max(0,unit.hp);}
+ if(vivaAntes&&unit.alive===false)alCaerUnidad(unit);
+}
+
+// El sacrificio: cada pila propia que cae enfurece al resto durante el combate.
+// Como la reanimacion, es un dato del heroe (`sacrificio`), asi que el motor no
+// sabe de que faccion viene y cualquier artefacto podria concederlo.
+function alCaerUnidad(u){
+ const furia=S.sacrificio||0;
+ if(furia<=0||u.id==="hero"||!S.units.some(x=>x.id===u.id))return;
+ S.buffs.allAtk+=furia;
+ log(`🔥 La caída de ${unitInfo(u).name} enfurece al ejército: +${furia} ataque.`);
 }
 function estimateAttack(attacker,defender){
  const isHeroAtk=attacker.id==="hero";

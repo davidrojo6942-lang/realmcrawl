@@ -27,7 +27,7 @@ const NOMBRES_API = [
   'dispararCatapulta','dispararTorres','hayAsedio','danarMuro',
   'FACCIONES','UNIDADES','HEROES','faccionesJugables','ofertasDeRecluta',
   'unidadesReclutables','generateShopOffers','renderHeroSelection','showHeroSelection',
-  'reanimarCaidos','addUnit'
+  'reanimarCaidos','addUnit','applyDamage'
 ];
 
 // Cada prueba estrena juego: el estado global se ensucia entre unas y otras.
@@ -871,6 +871,50 @@ function conAsedio() {
   api2.selectHero(sinLibro);
   comprobar('magia: el resto sigue empezando sin libro',
     api2.S.libro === false && api2.hechizosDisponibles().length === 0, '');
+}
+// 59) El sacrificio: cada pila propia que cae enfurece al resto.
+{
+  const api = cargar();
+  const demoniaco = api.HEROES.findIndex(h => h.sacrificio > 0);
+  comprobar('sacrificio: alguna clase lo tiene', demoniaco >= 0,
+    demoniaco >= 0 ? api.HEROES[demoniaco].cls : 'ninguna');
+  api.selectHero(demoniaco);
+  const S = api.S;
+  S.phase = 'combat';
+  const furia = api.HEROES[demoniaco].sacrificio;
+  const antes = S.buffs.allAtk;
+  const propia = S.units[0];
+  api.applyDamage(propia, propia.hp + 10);   // cae la pila entera
+  comprobar('sacrificio: al caer una pila propia sube el ataque del resto',
+    S.buffs.allAtk === antes + furia, antes + ' -> ' + S.buffs.allAtk);
+
+  // Y no vale caer dos veces: la pila ya estaba muerta.
+  api.applyDamage(propia, 50);
+  comprobar('sacrificio: una pila ya caida no vuelve a contar',
+    S.buffs.allAtk === antes + furia, 'ataque ' + S.buffs.allAtk);
+}
+// 60) Sin la mecanica, perder tropas no da nada.
+{
+  const api = cargar();
+  const otro = api.HEROES.findIndex(h => !h.sacrificio && h.faccion !== 'prov');
+  api.selectHero(otro);
+  const S = api.S;
+  const antes = S.buffs.allAtk;
+  api.applyDamage(S.units[0], S.units[0].hp + 10);
+  comprobar('sacrificio: sin la mecanica, perder una pila no da ataque',
+    S.buffs.allAtk === antes, 'ataque ' + S.buffs.allAtk);
+}
+// 61) Las bajas del enemigo no enfurecen a nadie.
+{
+  const api = cargar();
+  const demoniaco = api.HEROES.findIndex(h => h.sacrificio > 0);
+  api.selectHero(demoniaco);
+  api.startCombat();
+  const S = api.S;
+  const antes = S.buffs.allAtk;
+  api.applyDamage(S.enemy[0], S.enemy[0].hp + 10);
+  comprobar('sacrificio: solo cuentan las bajas propias',
+    S.buffs.allAtk === antes, 'ataque ' + S.buffs.allAtk);
 }
 
 // ------------------------------------------------------------------ informe

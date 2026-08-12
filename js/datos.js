@@ -15,7 +15,7 @@ const FACCIONES={
  bastion:{name:"Bastión",icon:"🌲",color:"#6fae5a",contenido:true},
  torre:{name:"Torre",icon:"🔮",color:"#9b6fd1",contenido:true},
  mazmorra:{name:"Mazmorra",icon:"🕷️",color:"#5b4b8a",contenido:true},
- inferno:{name:"Inferno",icon:"🔥",color:"#d1495b",contenido:false},
+ inferno:{name:"Inferno",icon:"🔥",color:"#d1495b",contenido:true},
  ciudadela:{name:"Ciudadela",icon:"⚒️",color:"#7d8fa6",contenido:false},
  // No es una faccion jugable: los enemigos que no pertenecen a ninguna.
  neutral:{name:"Neutrales",icon:"🐾",color:"#7d8fa6",contenido:true,jugable:false}
@@ -156,6 +156,25 @@ const UNIDADES=[
  {id:"unidad_mazmorra_6_mej",faccion:"mazmorra",nivel:6,mejorada:true,hp:90,atk:20,def:15,mv:11,rarity:"Legendario",hab:{vuelo:true,alGolpear:{efecto:"veneno",rondas:3,valor:8}}},
  {id:"unidad_mazmorra_7_mej",faccion:"mazmorra",nivel:7,mejorada:true,hp:205,atk:28,def:21,mv:9,rarity:"Ancestral",hab:{vuelo:true,area:true}},
 
+
+ // --- Inferno: la Hoguera de Ruun. Dano y sacrificio (GDD) ----------------
+ // Cada pila propia que cae enfurece al resto: es la unica faccion a la que
+ // le sirve de algo perder tropas.
+ {id:"unidad_inferno_1",faccion:"inferno",nivel:1,hp:8,atk:5,def:3,mv:5,rarity:"Común",precio:65,lote:9,mejora:"unidad_inferno_1_mej",precioMejora:100},
+ {id:"unidad_inferno_2",faccion:"inferno",nivel:2,hp:15,atk:8,def:4,mv:4,ranged:true,rarity:"Común",precio:130,lote:5,mejora:"unidad_inferno_2_mej",precioMejora:170},
+ {id:"unidad_inferno_3",faccion:"inferno",nivel:3,hp:22,atk:9,def:5,mv:8,rarity:"Poco Común",precio:190,lote:4,mejora:"unidad_inferno_3_mej",precioMejora:210,hab:{area:true}},
+ {id:"unidad_inferno_4",faccion:"inferno",nivel:4,hp:38,atk:11,def:9,mv:5,rarity:"Poco Común",precio:270,lote:3,mejora:"unidad_inferno_4_mej",precioMejora:260},
+ {id:"unidad_inferno_5",faccion:"inferno",nivel:5,hp:48,atk:14,def:11,mv:6,rarity:"Raro",precio:350,lote:3,mejora:"unidad_inferno_5_mej",precioMejora:310,hab:{alGolpear:{efecto:"debilita",rondas:2,valor:2}}},
+ {id:"unidad_inferno_6",faccion:"inferno",nivel:6,hp:75,atk:18,def:12,mv:9,rarity:"Épico",precio:520,lote:2,mejora:"unidad_inferno_6_mej",precioMejora:420,hab:{vuelo:true}},
+ {id:"unidad_inferno_7",faccion:"inferno",nivel:7,hp:165,atk:25,def:20,mv:9,rarity:"Legendario",precio:960,lote:1,mejora:"unidad_inferno_7_mej",precioMejora:730,hab:{vuelo:true,sinRespuesta:true}},
+ {id:"unidad_inferno_1_mej",faccion:"inferno",nivel:1,mejorada:true,hp:10,atk:6,def:3,mv:6,rarity:"Poco Común"},
+ {id:"unidad_inferno_2_mej",faccion:"inferno",nivel:2,mejorada:true,hp:17,atk:10,def:5,mv:5,ranged:true,rarity:"Raro",hab:{alGolpear:{efecto:"veneno",rondas:2,valor:5}}},
+ {id:"unidad_inferno_3_mej",faccion:"inferno",nivel:3,mejorada:true,hp:25,atk:11,def:6,mv:9,rarity:"Raro",hab:{area:true,sinRespuesta:true}},
+ {id:"unidad_inferno_4_mej",faccion:"inferno",nivel:4,mejorada:true,hp:44,atk:13,def:10,mv:6,rarity:"Épico",moral:1},
+ {id:"unidad_inferno_5_mej",faccion:"inferno",nivel:5,mejorada:true,hp:56,atk:17,def:13,mv:7,rarity:"Épico",hab:{dobleAtaque:true}},
+ {id:"unidad_inferno_6_mej",faccion:"inferno",nivel:6,mejorada:true,hp:85,atk:21,def:14,mv:11,rarity:"Legendario",hab:{vuelo:true,area:true}},
+ {id:"unidad_inferno_7_mej",faccion:"inferno",nivel:7,mejorada:true,hp:195,atk:29,def:23,mv:11,rarity:"Ancestral",hab:{vuelo:true,sinRespuesta:true,dobleAtaque:true}},
+
  {id:"unidad_neutral_1",faccion:"neutral",nivel:1,hp:12,atk:4,def:1,mv:3,hab:{alGolpear:{efecto:"veneno",rondas:3,valor:8}}},
  {id:"unidad_neutral_2",faccion:"neutral",nivel:2,hp:35,atk:8,def:5,mv:2},
  {id:"unidad_neutral_3",faccion:"neutral",nivel:3,hp:15,atk:5,def:2,mv:3,hab:{drenaje:50,sinMoral:true}}
@@ -265,6 +284,21 @@ const NOMBRES={
  unidad_mazmorra_5_mej:{name:"Señores Minotauro",icon:"🐂"},
  unidad_mazmorra_6_mej:{name:"Escorpicoras",icon:"🦂"},
  unidad_mazmorra_7_mej:{name:"Dragones de Obsidiana",icon:"🐉"},
+ // Inferno: la Hoguera de Ruun, con la Pira y el Pacto.
+ unidad_inferno_1:{name:"Diablillos de Ruun",icon:"👿"},
+ unidad_inferno_2:{name:"Brasas de la Pira",icon:"🔥"},
+ unidad_inferno_3:{name:"Canes de Ruun",icon:"🐕"},
+ unidad_inferno_4:{name:"Demonios del Pacto",icon:"😈"},
+ unidad_inferno_5:{name:"Verdugos del Foso",icon:"🪝"},
+ unidad_inferno_6:{name:"Efrits de la Pira",icon:"🌋"},
+ unidad_inferno_7:{name:"Diablos de Ruun",icon:"👹"},
+ unidad_inferno_1_mej:{name:"Diablillos Mayores",icon:"👿"},
+ unidad_inferno_2_mej:{name:"Brasas Ardientes",icon:"🔥"},
+ unidad_inferno_3_mej:{name:"Canes de Tres Fauces",icon:"🐕"},
+ unidad_inferno_4_mej:{name:"Demonios Mayores",icon:"😈"},
+ unidad_inferno_5_mej:{name:"Señores del Foso",icon:"🪝"},
+ unidad_inferno_6_mej:{name:"Efrits Ardientes",icon:"🌋"},
+ unidad_inferno_7_mej:{name:"Archidiablos de Ruun",icon:"👹"},
  unidad_neutral_1:{name:"Goblins",icon:"👺"},
  unidad_neutral_2:{name:"Ogros",icon:"👹"},
  unidad_neutral_3:{name:"No muertos",icon:"💀"}
@@ -307,6 +341,10 @@ const HEROES=[
  // --- Necropolis: reanima parte de las bajas del enemigo tras cada victoria --
  {faccion:"necropolis",n:"Lord Karv",cls:"Caballero de la Muerte",startArmy:[["unidad_necropolis_1",15],["unidad_necropolis_2",5],["unidad_necropolis_5",2]],ic:"🐴",hp:84,atk:9,def:6,mv:4,reanima:15,pt:"Reanima el 15% de las bajas enemigas y el ejército gana +1 ataque.",color:"#8a3b6b",quote:"Los míos no descansan. Yo tampoco.",apply:()=>buffAllAtk(1)},
  {faccion:"necropolis",n:"Nerath",cls:"Nigromante",startArmy:[["unidad_necropolis_1",13],["unidad_necropolis_2",4],["unidad_necropolis_5",2]],ic:"💀",hp:66,atk:7,def:4,mv:4,reanima:30,pt:"Reanima el 30% de las bajas enemigas.",color:"#8a3b6b",quote:"Cada batalla me deja más ejército del que traía.",apply:null},
+
+ // --- Inferno: la unica faccion a la que le sirve perder tropas -------------
+ {faccion:"inferno",n:"Grahl",cls:"Demoníaco",startArmy:[["unidad_inferno_1",10],["unidad_inferno_2",4]],ic:"😈",hp:82,atk:11,def:5,mv:5,sacrificio:2,pt:"Cada pila tuya que cae da +2 ataque a las demás.",color:"#d1495b",quote:"Arded todos. Yo iré el último.",apply:null},
+ {faccion:"inferno",n:"Sarque",cls:"Hereje",startArmy:[["unidad_inferno_1",9],["unidad_inferno_2",4]],ic:"🕯️",hp:70,atk:8,def:5,mv:4,sacrificio:1,libro:true,pt:"Empiezas con el libro. Cada pila caída da +1 ataque a las demás.",color:"#d1495b",quote:"El Pacto se firma con lo que más duele.",apply:null},
 
  // --- Mazmorra: ataque puro y control ---------------------------------------
  {faccion:"mazmorra",n:"Vharn",cls:"Señor de la Guerra",startArmy:[["unidad_mazmorra_1",10],["unidad_mazmorra_3",4]],ic:"🕷️",hp:86,atk:11,def:4,mv:4,pt:"Ejército: +2 ataque. 12% de crítico.",color:"#5b4b8a",quote:"Bajo la piedra no hay piedad, solo turnos.",apply:()=>{buffAllAtk(2);buffCrit(12)}},
