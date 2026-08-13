@@ -91,6 +91,16 @@
 
 **Criterio de cierre:** el autor juega una run y le apetece la siguiente.
 
+## Fase 5.6 — El castillo y el equipo
+
+*Decisión del autor fuera del roadmap original: entre combates ya no hay una tienda de ofertas al azar, sino un castillo que se construye. Contradice el "nada de gestión de ciudad" del GDD, así que se acotó a **un solo recurso (oro) y sin crecimiento por turnos**: ocupa el hueco de la tienda, no se suma a él. El GDD queda pendiente de actualizar con esta decisión.*
+
+- [x] **Inventario del héroe** (`js/equipo.js`): siete ranuras (arma, armadura, casco, amuleto, dos anillos, estandarte), mochila para lo que no cabe, y los 8 artefactos convertidos a declarativos (`slot` + `efectos`) más 8 nuevos para que las ranuras obliguen a elegir. Poner y quitar es simétrico y hay prueba que lo verifica
+- [x] **Castillo** (`js/castillo.js`): siete niveles que se construyen en orden y abren el recluta de ese nivel, más la herrería que habilita las mejoras. Sustituye al surtido aleatorio de tropas
+- [ ] **Rebalancear tras el castillo** — brecha entre facciones **13 → 55 puntos**. Cambia la economía entera. Antes de tocar precios, comprobar si la culpa es del bot del simulador, que construye en cuanto puede pagar: ver `docs/IDEAS.md`
+- [ ] **Actualizar el GDD** con la decisión del castillo: hoy el documento dice "ni gestión de ciudad"
+- [ ] **La run sigue corta**: 13.4 min frente al objetivo de 15–25
+
 ## Fase 6 — Salida
 
 - [ ] Repositorio en GitHub y GitHub Pages activado (se puede adelantar en cuanto apetezca: son 10 min y deja el juego en línea con cada commit)
