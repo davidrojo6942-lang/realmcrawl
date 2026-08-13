@@ -85,7 +85,8 @@
 
 - [x] **Mover y atacar en el mismo turno** (como HOMM3): una unidad cuerpo a cuerpo que no llega se desplaza a un hueco pegado al enemigo y golpea, todo en su turno. `casillasDeAtaque`/`casillaDeAproximacion` en `js/tablero.js`, rama de ataque de `cell()` en `js/combate.js`, y la IA con la misma regla en `js/ia.js` (salvo tiradores con flechas, que perderían la mitad del daño). 13 comprobaciones nuevas en `tests/reglas.js`
 - [x] **Elegir el flanco con el ratón**: el ángulo dentro de la casilla enemiga decide desde qué lado se entra, con la casilla de aproximación resaltada y cursor de espada girado o de arco al disparar (`js/render.js`, `styles.css`)
-- [ ] **Rebalancear tras la carga** — `tests/balance.js` empeoró de brecha 33 a 67 puntos y de 4 a 9 clases fuera de rango: cargar premia la velocidad y hunde a las facciones lentas (Ciudadela 60→30, Necrópolis 40→23) mientras dispara a las rápidas (Fortaleza 63→87, Bastión 73→90). Ya estaba fuera de tolerancia antes. Detalle y primera palanca en `docs/IDEAS.md`
+- [x] **Rebalanceado tras la carga**, sin tocar la fórmula de daño de HOMM3 (+5% por punto de ataque, −2,5% por punto de defensa): solo `precio` y `precioMejora` en `js/datos.js`. Brecha entre facciones **67 → 13 puntos** (tolerancia 15) y clases fuera de rango **9 → 1**, en cuatro tandas medidas con `balance.js`. Queda mejor que antes de meter la carga (brecha 33). La causa real era la defensa, no la velocidad: ver `docs/IDEAS.md`
+- [ ] **La run se ha quedado corta**: 13.9 min frente al objetivo de 15–25. Los combates se cierran antes desde que las tropas se tocan una ronda antes. El rebalanceo por precio no lo ha corregido
 - [ ] **Jugar una run entera y anotar dónde aburre** — sigue sin hacerse; es lo que de verdad contesta la pregunta de si es divertido
 
 **Criterio de cierre:** el autor juega una run y le apetece la siguiente.
