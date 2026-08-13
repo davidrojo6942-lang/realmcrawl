@@ -43,9 +43,9 @@ function aiAct(e){
    const presa=lista.reduce((mejor,t)=>!mejor||t.hp<mejor.hp?t:mejor,null);
    const desde=casillaDeAproximacion(e,presa,null);
    if(desde){
-     const fromX=e.x,fromY=e.y;
+     const camino=caminoHasta(e,desde);
      e.x=desde.x;e.y=desde.y;
-     S.fxMove=S.fxMove||{};S.fxMove[e.id]={fromX,fromY};
+     S.fxMove=S.fxMove||{};S.fxMove[e.id]={camino};
      performAttack(e,presa);
      return;
    }
@@ -65,7 +65,12 @@ function aiAct(e){
    const dist=distDe(c);
    if(dist<distDestino){distDestino=dist;destino=c}
  }
- if(destino){e.x=destino.x;e.y=destino.y;return}
+ if(destino){
+   const camino=caminoHasta(e,destino);
+   e.x=destino.x;e.y=destino.y;
+   S.fxMove=S.fxMove||{};S.fxMove[e.id]={camino};
+   return;
+ }
 
  // Ni atacar ni avanzar: al menos cubrirse.
  e.defending=true;

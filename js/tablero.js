@@ -46,6 +46,38 @@ function casillasAlcanzables(u){
 }
 function puedeIr(u,x,y){return casillasAlcanzables(u).has(key(x,y))}
 
+// Camino real que recorreria la unidad, casilla a casilla, para poder animarlo.
+// Es la misma busqueda en anchura de casillasAlcanzables, pero guardando de
+// donde se llego a cada casilla para poder rehacer la ruta hacia atras.
+// Volando no hay ruta que seguir: se va en linea recta.
+function caminoHasta(u,destino){
+ if(!u||!destino)return [];
+ const fin=key(destino.x,destino.y);
+ if(fin===key(u.x,u.y))return [];
+ if(tieneHab(u,"vuelo"))return [{x:u.x,y:u.y},{x:destino.x,y:destino.y}];
+ const padre=new Map([[key(u.x,u.y),null]]);
+ let frontera=[{x:u.x,y:u.y}];
+ const alcance=unitMove(u);
+ for(let paso=0;paso<alcance&&frontera.length;paso++){
+   const siguiente=[];
+   for(const c of frontera)for(const v of vecinos(c.x,c.y)){
+     const k=key(v.x,v.y);
+     if(padre.has(k)||!libre(v.x,v.y))continue;
+     padre.set(k,{x:c.x,y:c.y});
+     siguiente.push(v);
+   }
+   frontera=siguiente;
+ }
+ if(!padre.has(fin))return [{x:u.x,y:u.y},{x:destino.x,y:destino.y}];
+ const ruta=[];
+ let actual={x:destino.x,y:destino.y};
+ while(actual){
+   ruta.unshift(actual);
+   actual=padre.get(key(actual.x,actual.y));
+ }
+ return ruta; // incluye la casilla de origen: la animacion sale de ahi
+}
+
 // --- Mover y atacar en el mismo turno --------------------------------------
 // Como en HOMM3: una unidad cuerpo a cuerpo que no llega pegada al enemigo se
 // desplaza a un hueco contiguo a el y golpea, todo en su turno. Aqui solo va la

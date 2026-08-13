@@ -38,7 +38,7 @@ const NOMBRES_API = [
   'obtenerArtefacto','ranuraLibrePara','equiparDesdeMochila',
   'construir','construirHerreria','nivelCastillo','tieneHerreria',
   'precioSiguiente','precioHerreria','reclutasDelCastillo','EDIFICIOS',
-  'shop','construirEdificio','construirLaHerreria','generateShopOffers'
+  'shop','construirEdificio','construirLaHerreria','generateShopOffers','caminoHasta'
 ];
 
 // Cada prueba estrena juego: el estado global se ensucia entre unas y otras.
@@ -1375,6 +1375,40 @@ function conAsedio() {
   const despues = api.S.shopRecruits.length;
   comprobar('castillo: al construir aparecen las tropas del nivel nuevo',
     despues > antes, antes + ' -> ' + despues + ' ofertas');
+}
+
+// --- camino recorrido (para la animacion de andar) ---------------------------
+
+// 93) El camino sale del origen, llega al destino y pisa casillas contiguas.
+{
+  const api = cargar();
+  api.selectHero(0);
+  api.S.obstaculos = [];
+  api.S.enemy = [];
+  const u = api.S.units[0];
+  u.x = 1; u.y = 3;
+  const camino = api.caminoHasta(u, { x: 4, y: 3 });
+  const contiguas = camino.every((c, i) => i === 0 || api.d(camino[i - 1], c) === 1);
+  comprobar('camino: empieza donde esta la unidad',
+    camino[0] && camino[0].x === 1 && camino[0].y === 3, JSON.stringify(camino[0]));
+  comprobar('camino: termina en el destino',
+    camino[camino.length - 1].x === 4 && camino[camino.length - 1].y === 3,
+    JSON.stringify(camino[camino.length - 1]));
+  comprobar('camino: cada paso es a una casilla contigua', contiguas,
+    camino.map(c => c.x + ',' + c.y).join(' -> '));
+}
+// 94) Con una roca en medio, el camino la rodea en vez de atravesarla.
+{
+  const api = cargar();
+  api.selectHero(0);
+  api.S.enemy = [];
+  const u = api.S.units[0];
+  u.x = 1; u.y = 3;
+  api.S.obstaculos = [{ x: 2, y: 3, icon: '🪨', name: 'Roca', alto: true }];
+  const camino = api.caminoHasta(u, { x: 3, y: 3 });
+  comprobar('camino: no pisa el obstaculo',
+    !camino.some(c => api.hayObstaculo(c.x, c.y)),
+    camino.map(c => c.x + ',' + c.y).join(' -> '));
 }
 
 // ------------------------------------------------------------------ informe

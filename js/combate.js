@@ -193,9 +193,9 @@ function cell(x,y){
    if(golpeDirecto||desde){
      resetFx();
      if(desde){
-       const fromX=actor.x,fromY=actor.y;
+       const camino=caminoHasta(actor,desde);
        actor.x=desde.x;actor.y=desde.y;
-       S.fxMove={[actor.id]:{fromX,fromY}};
+       S.fxMove={[actor.id]:{camino}};
        log(`${nombreDe(actor)} carga contra ${nombreDe(target)}.`);
      }
      performAttack(actor,target);advance();
@@ -207,9 +207,9 @@ function cell(x,y){
  if(!target){
    if(puedeIr(actor,x,y)){
      resetFx();
-     const fromX=actor.x,fromY=actor.y;
+     const camino=caminoHasta(actor,{x,y});
      actor.x=x;actor.y=y;
-     S.fxMove={[actor.id]:{fromX,fromY}};
+     S.fxMove={[actor.id]:{camino}};
      log(`${unitInfo(actor).name} se mueve.`);advance();
    }
    else{if(hayObstaculo(x,y))log("Ahí no se puede pasar.");render()}

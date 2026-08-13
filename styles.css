@@ -18,7 +18,18 @@
 .cell{position:absolute;background:rgba(255,255,255,.02);border:1px solid rgba(180,200,150,.28);display:flex;align-items:center;justify-content:center;font-size:clamp(16px,3vw,26px);cursor:pointer;clip-path:polygon(50% 2%,96% 26%,96% 74%,50% 98%,4% 74%,4% 26%);transition:.12s;text-shadow:0 2px 4px #000}
 .cell.alt{background:rgba(0,0,0,.04)}
 .cell:hover{background:rgba(255,255,255,.1)}
-.cell.sel{animation:pulseGold 1.5s infinite}
+.cell.sel.mio{animation:pulseGold 1.5s infinite}
+.cell.sel.suyo{animation:pulseEnemigo 1.5s infinite}
+@keyframes pulseEnemigo{0%{box-shadow:inset 0 0 0 2px #e2585c,0 0 0 0 #e2585c99}70%{box-shadow:inset 0 0 0 2px #e2585c,0 0 0 10px #e2585c00}100%{box-shadow:inset 0 0 0 2px #e2585c,0 0 0 0 #e2585c00}}
+/* Flecha sobre quien tiene el turno: se ve de un vistazo sin buscar el brillo.
+   Va dentro del hexagono a proposito: la casilla lleva clip-path y todo lo que
+   asome por encima del vertice superior se recorta. */
+.flecha{position:absolute;top:9%;left:50%;transform:translateX(-50%);font-size:13px;line-height:1;z-index:6;pointer-events:none;animation:botar 1s infinite;text-shadow:0 1px 2px #000,0 0 4px #000}
+.flecha.mio{color:#ffd76a}
+.flecha.suyo{color:#ff8a8a}
+@keyframes botar{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-22%)}}
+.phase.mio{color:var(--gold)}
+.phase.suyo{color:#ff9a9a}
 .cell.pending{animation:pulseRed 1s infinite}
 @keyframes pulseRed{0%{box-shadow:inset 0 0 0 3px #ff5a5a,0 0 0 0 #ff5a5a99}70%{box-shadow:inset 0 0 0 3px #ff5a5a,0 0 0 12px #ff5a5a00}100%{box-shadow:inset 0 0 0 3px #ff5a5a,0 0 0 0 #ff5a5a00}}
 .preview{background:#1a1116;border:1px solid var(--enemy);border-radius:9px;padding:9px 11px;margin:8px 0}
@@ -32,10 +43,8 @@
 @keyframes pulseGold{0%{box-shadow:inset 0 0 0 2px #e8bd55,0 0 0 0 #e8bd5599}70%{box-shadow:inset 0 0 0 2px #e8bd55,0 0 0 10px #e8bd5500}100%{box-shadow:inset 0 0 0 2px #e8bd55,0 0 0 0 #e8bd5500}}
 @keyframes hitFlash{0%{filter:brightness(2.4) saturate(1.7);transform:translate(calc(var(--dx,0)*22%),calc(var(--dy,0)*22%)) scale(1.2)}60%{filter:brightness(1.3);transform:translate(calc(var(--dx,0)*8%),calc(var(--dy,0)*8%)) scale(1.05)}100%{filter:none;transform:translate(0,0) scale(1)}}
 @keyframes lunge{0%{transform:translate(0,0) rotate(0)}22%{transform:translate(calc(var(--dx,0)*-10%),calc(var(--dy,0)*-10%)) rotate(calc(var(--dx,0)*-6deg))}55%{transform:translate(calc(var(--dx,0)*48%),calc(var(--dy,0)*48%)) scale(1.18) rotate(calc(var(--dx,0)*10deg))}100%{transform:translate(0,0) scale(1) rotate(0)}}
-@keyframes walkIn{0%{transform:translate(var(--mdx,0),var(--mdy,0))}50%{transform:translate(calc(var(--mdx,0)*.35),calc(var(--mdy,0)*.35 - 6%))}100%{transform:translate(0,0)}}
 .cell.fx-hurt .medal{animation:hitFlash .45s ease-out}
 .cell.fx-atk .medal{animation:lunge .4s ease-out}
-.fx-move .medal{animation:walkIn .3s ease-out}
 .projectile{position:absolute;width:9px;height:9px;margin:-4.5px;border-radius:50%;background:radial-gradient(circle,#fff,var(--pc,#e8bd55));box-shadow:0 0 10px var(--pc,#e8bd55),0 0 3px #fff;z-index:10;pointer-events:none;animation:flyProjectile .38s linear forwards}
 @keyframes flyProjectile{0%{left:var(--x1);top:var(--y1);opacity:1}100%{left:var(--x2);top:var(--y2);opacity:.3}}
 .token{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center;padding-bottom:9%}
@@ -84,7 +93,10 @@
 .turnicon.hero{border-color:var(--gold)}
 .turnicon.ally{border-color:var(--ally)}
 .turnicon.enemy{border-color:var(--enemy)}
-.turnicon.now{opacity:1;transform:scale(1.25);box-shadow:0 0 10px #e8bd5599}
+.turnicon.now{opacity:1;transform:scale(1.4);box-shadow:0 0 12px #e8bd55cc;border-width:2px}
+.turnicon.now.enemy{box-shadow:0 0 12px #e2585ccc}
+/* El siguiente en la cola, un poco mas vivo que el resto */
+.turnicon.luego{opacity:.8}
 .side{padding:13px}.sec{margin-bottom:14px}.sec h3{margin:0 0 8px;color:var(--gold);font-size:13px;text-transform:uppercase;letter-spacing:.08em}.hero{display:flex;gap:9px;align-items:center}.avatar{flex-shrink:0}.bar{height:7px;background:#101319;border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--good)}.armyrow{display:flex;justify-content:space-between;align-items:flex-start;padding:7px 4px;border-bottom:1px solid #2c3345}.log{height:180px;overflow:auto;background:#10131a;border-radius:8px;padding:8px;color:#cbd1df}.log div{margin-bottom:5px}.small{font-size:12px;color:var(--muted)}
 .modal{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;padding:14px;z-index:20}.modalbox{position:relative;width:min(760px,100%);max-height:88vh;overflow-y:auto;background:#1b2030;border:1px solid #4a5673;border-radius:14px;padding:18px;box-shadow:0 20px 60px #000}.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}@media(max-width:650px){.choices{grid-template-columns:1fr}}.choice{text-align:left;min-height:115px}.choice strong{display:block;font-size:17px;margin-bottom:6px;color:var(--gold)}.shopgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}@media(max-width:650px){.shopgrid{grid-template-columns:1fr 1fr}}.shop{min-height:120px;text-align:left}.shop b{display:block;color:var(--gold);margin-bottom:5px}.shop .price{margin-top:8px;color:#e9d68b}.win{color:var(--good)}.lose{color:var(--bad)}
 .herogrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding-right:4px}

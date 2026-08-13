@@ -326,14 +326,15 @@ function renderBoard(){
  const actor=S.phase==="combat"?currentActor():null;
  const actorIsPlayer=actor&&isPlayerActor(actor);
  const fxAtk=S.fxAtk||[],fxHurt=S.fxHurt||[],fxDir=S.fxDir||{},fxMove=S.fxMove||{};
- const posOf=(cx,cy)=>({left:cx*cw+(cy%2?cw/2:0),top:cy*rh});
  // Se calcula una vez por dibujado, no una por casilla.
  const alcanzables=actorIsPlayer?casillasAlcanzables(actor):null;
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
   let u=unitAt(x,y),cls="cell"+((x+y)%2?" alt":"");
   const obs=(S.obstaculos||[]).find(o=>o.x===x&&o.y===y);
   if(obs)cls+=" obstaculo";
-  if(actor&&u&&u.id===actor.id)cls+=" sel";
+  // De quien es el turno: la casilla se marca, y ademas se distingue si el
+  // turno es tuyo o del enemigo, que antes se pintaban igual.
+  if(actor&&u&&u.id===actor.id)cls+=" sel"+(actorIsPlayer?" mio":" suyo");
   if(actorIsPlayer){
     if(!u&&!obs&&alcanzables.has(key(x,y)))cls+=" move";
     if(u&&S.enemy.includes(u)){
@@ -368,17 +369,13 @@ function renderBoard(){
     const hpColor=hpPct>60?"#5fd88f":hpPct>30?"#e8c15a":"#e2585c";
     let medalStyle=`--dx:${(fxDir[u.id]&&fxDir[u.id].dx)||0};--dy:${(fxDir[u.id]&&fxDir[u.id].dy)||0}`;
     if(side==="hero"&&S.heroColor)medalStyle+=`;box-shadow:0 0 12px ${S.heroColor}aa,0 3px 6px #0009,inset 0 2px 3px #ffffff2e`;
-    let tokenCls="token";
-    if(fxMove[u.id]){
-      const desde=posOf(fxMove[u.id].fromX,fxMove[u.id].fromY),hasta=posOf(x,y);
-      medalStyle+=`;--mdx:${desde.left-hasta.left}%;--mdy:${desde.top-hasta.top}%`;
-      tokenCls+=" fx-move";
-    }
+    const tokenCls="token";
     // El numero de tropas manda: multiplica el dano de la pila, asi que va
     // grande y debajo de la ficha. La vida solo se ve de un vistazo en el
     // heroe (no tiene pila y su muerte acaba la run); la del resto vive en la
     // ficha de stats, al pasar el raton.
-    content=`<div class="${tokenCls}"><div class="tokshadow"></div><div class="medal ${side}" style="${medalStyle}">${spriteHTML(u.id==="hero"?"hero":u.type,info.icon)}</div></div>${efectosDe(u).length?`<span class="efectos">${efectosHTML(u)}</span>`:""}`
+    const esElDeTurno=actor&&u.id===actor.id;
+    content=`<div class="${tokenCls}">${esElDeTurno?`<span class="flecha ${actorIsPlayer?"mio":"suyo"}">▼</span>`:""}<div class="tokshadow"></div><div class="medal ${side}" style="${medalStyle}">${spriteHTML(u.id==="hero"?"hero":u.type,info.icon)}</div></div>${efectosDe(u).length?`<span class="efectos">${efectosHTML(u)}</span>`:""}`
       +(u.id==="hero"?`<span class="hpbar"><i style="width:${hpPct}%;background:${hpColor}"></i></span>`
                      :`<span class="tropas ${side}">${u.n}</span>`);
   }
@@ -395,15 +392,55 @@ function renderBoard(){
  b.innerHTML=out;
  // Las casillas de antes ya no existen: el resaltado lo repone el raton.
  aproxMarcada=null;
+ animarCaminos(b);
+}
+
+// Anda el camino casilla a casilla en vez de aparecer en el destino.
+//
+// Se anima el `.token`, que mide exactamente una casilla: en `transform:
+// translate()` los porcentajes se resuelven contra el propio elemento, asi que
+// sobre `.medal` (58% de la casilla) el paso salia diez veces mas corto de lo
+// debido y el movimiento parecia un tic. Una casilla a lo ancho es 100%; una
+// fila a lo alto es 75%, porque los hexagonos se solapan (rh = ch * 0.75).
+function animarCaminos(tablero){
+ // Fuera del navegador (simulador) no hay nodos que animar: se sale sin ruido.
+ if(!tablero||!tablero.children)return;
+ const fxMove=S.fxMove||{};
+ for(const id of Object.keys(fxMove)){
+   const camino=fxMove[id].camino;
+   if(!camino||camino.length<2)continue;
+   const u=findId(id);
+   if(!u||u.alive===false)continue;
+   const celda=tablero.children[u.y*W+u.x];
+   const token=celda&&celda.querySelector?celda.querySelector(".token"):null;
+   if(!token||!token.animate)continue;
+   const fin=camino[camino.length-1];
+   const desplazamiento=(c)=>{
+     const dx=(c.x-fin.x)+((c.y&1)-(fin.y&1))*0.5;
+     const dy=(c.y-fin.y)*0.75;
+     return `translate(${dx*100}%, ${dy*100}%)`;
+   };
+   const fotogramas=camino.map((c,i)=>({
+     transform:desplazamiento(c),
+     offset:i/(camino.length-1)
+   }));
+   // Ritmo de paso: ni instantaneo ni eterno aunque cruce el tablero.
+   const dur=Math.min(800,150*(camino.length-1));
+   try{token.animate(fotogramas,{duration:dur,easing:"linear"})}catch(e){}
+ }
 }
 function renderActions(){
  const el=document.getElementById("actions");
  if(S.phase!=="combat"){el.innerHTML="";return}
  const actor=currentActor();
- if(!actor||!isPlayerActor(actor)){el.innerHTML=`<div class="phase">Turno enemigo…</div>`;return}
+ if(!actor||!isPlayerActor(actor)){
+   const info2=actor?unitInfo(actor):null;
+   el.innerHTML=`<div class="phase suyo">⏳ Turno enemigo${info2?` — ${info2.icon} ${info2.name}`:""}…</div>`;
+   return;
+ }
  const info=unitInfo(actor);
  const waited=(S.waitedIds||[]).includes(actor.id);
- let html=`<div class="phase">Ronda ${S.round} — turno de ${info.icon} ${actor.id==="hero"?S.heroName:info.name}</div>`;
+ let html=`<div class="phase mio">▶ Ronda ${S.round} — te toca: ${info.icon} <b>${actor.id==="hero"?S.heroName:info.name}</b>${actor.n?` (${actor.n})`:""}</div>`;
  if(S.hechizoPendiente){
    const h=HECHIZOS[S.hechizoPendiente];
    html+=`<div class="preview"><b>${h.icon} ${h.name}</b><div class="small">${h.texto(poderMagico())} · Haz clic en ${h.objetivo==="enemigo"?"un enemigo":"una tropa tuya"}.</div></div>`;
@@ -432,8 +469,9 @@ function renderActions(){
    const u=findId(id);if(!u)return "";
    const info2=unitInfo(u);
    const side=u.id==="hero"?"hero":(S.units.some(x2=>x2.id===u.id)?"ally":"enemy");
-   return `<span class="turnicon ${side} ${idx===0?"now":""}">${info2.icon}</span>`;
+   const nombre=u.id==="hero"?S.heroName:info2.name;
+   return `<span class="turnicon ${side} ${idx===0?"now":idx===1?"luego":""}" title="${idx===0?"Ahora: ":idx===1?"Después: ":""}${nombre}">${info2.icon}</span>`;
  }).join("");
- html+=`<div class="queue"><span class="small">Orden:</span>${order}</div>`;
+ html+=`<div class="queue"><span class="small">Orden de turnos:</span>${order}</div>`;
  el.innerHTML=html;
 }
