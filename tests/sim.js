@@ -182,9 +182,11 @@ function turnoDeTienda(api, aleatorio, informe) {
     const precio = api.precioSiguiente();
     if (precio === null || S.gold < precio + 120) break;
     if (!api.construir()) break;
+    informe.construcciones = (informe.construcciones || 0) + 1;
   }
   if (!api.tieneHerreria() && api.nivelCastillo() >= 3 && S.gold >= api.precioHerreria() + 120) {
     api.construirHerreria();
+    informe.construcciones = (informe.construcciones || 0) + 1;
   }
   api.generateShopOffers(S.shopIsBoss);
 
@@ -192,15 +194,15 @@ function turnoDeTienda(api, aleatorio, informe) {
 
   for (let i = 0; i < (S.shopUpgrades || []).length; i++) {
     const slot = S.shopUpgrades[i];
-    if (!slot.sold && S.gold >= slot.price && aleatorio() < 0.7) api.buyUpgrade(i);
+    if (!slot.sold && S.gold >= slot.price && aleatorio() < 0.7) { api.buyUpgrade(i); informe.compras = (informe.compras || 0) + 1; }
   }
   for (let i = 0; i < (S.shopRecruits || []).length; i++) {
     const slot = S.shopRecruits[i];
-    if (!slot.sold && S.gold >= slot.price && aleatorio() < 0.6) api.buyRecruit(i);
+    if (!slot.sold && S.gold >= slot.price && aleatorio() < 0.6) { api.buyRecruit(i); informe.compras = (informe.compras || 0) + 1; }
   }
   for (let i = 0; i < (S.shopArtifacts || []).length; i++) {
     const slot = S.shopArtifacts[i];
-    if (!slot.sold && S.gold >= slot.price && aleatorio() < 0.5) api.buyArtifact(i);
+    if (!slot.sold && S.gold >= slot.price && aleatorio() < 0.5) { api.buyArtifact(i); informe.compras = (informe.compras || 0) + 1; }
   }
   api.leaveShop();
 }
@@ -433,6 +435,8 @@ function main() {
     console.log('  tiendas visitadas: ' + (buenas.reduce((s, i) => s + i.tiendasPorCombate.size, 0) / n).toFixed(1) +
       '  subidas de nivel: ' + (buenas.reduce((s, i) => s + i.subidasDeNivel.length, 0) / n).toFixed(1) +
       '  combates: ' + media('combates').toFixed(1));
+    console.log('  construcciones: ' + media('construcciones').toFixed(1) +
+      '  compras: ' + media('compras').toFixed(1));
     console.log('');
   }
 

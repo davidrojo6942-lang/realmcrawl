@@ -99,7 +99,9 @@
 - [x] **Castillo** (`js/castillo.js`): siete niveles que se construyen en orden y abren el recluta de ese nivel, más la herrería que habilita las mejoras. Sustituye al surtido aleatorio de tropas
 - [x] **Rebalanceado tras el castillo** — brecha **55 → 18 puntos** y, por primera vez en el proyecto, **las 16 clases dentro del rango 30–70%** (media 51%). Tres palancas: abaratar los edificios a la mitad (eran un sumidero que ahogaba a las facciones caras), arreglar el fallo de la vida de las pilas enemigas, y ajustar precios por facción. Descartada por medición la sospecha de que la culpa fuera del bot. Detalle en `docs/IDEAS.md`
 - [x] **GDD actualizado** con el castillo y el equipo del héroe, incluida la revisión honesta del "ni gestión de ciudad" original
-- [ ] **La run sigue corta**: 13.4 min frente al objetivo de 15–25
+- [x] **Modelo de duración al día con el castillo**: `tests/duracion.js` contaba "tienda: 20s" a ojo; ahora `tests/sim.js` cuenta construcciones y compras de verdad y el modelo las suma por separado. La estimación pasa de 13.4 a **14.1 min**
+- [x] **Arreglado un fallo latente**: la victoria de la run se declaraba con `S.stage>=9`, repitiendo la longitud de la run. Al probar a alargarla, 27 de 48 partidas se "ganaban" sin pelear con el Señor. Ahora se gana solo matando al jefe
+- [ ] **La run se queda en 14.1 min** (objetivo 15–25). Descartado por medición alargarla a diez combates: gana ~1 min y hunde la victoria del 56% al 15%. La vía a probar es alargar cada combate, no añadir combates. Ojo: `duracion.js` es un modelo, no un cronómetro, y 0.9 min entra en su incertidumbre
 
 ## Fase 6 — Salida
 

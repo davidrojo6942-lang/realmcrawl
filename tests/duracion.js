@@ -28,7 +28,13 @@ const SEGUNDOS = {
  movimiento: 3,     // menos que atacar: no hay que estimar dano
  defensa: 2,        // un clic sin nada que pensar
  hechizo: 5,        // abrir el libro, elegir hechizo, elegir objetivo
- tienda: 20,        // leer 3-4 secciones y decidir que comprar
+ // La visita entre combates se desglosa desde que la tienda es un castillo: ya
+ // no es "leer y comprar", hay una decision de construccion que condiciona el
+ // resto de la run. Se cuentan por separado para no tener que adivinar un
+ // numero global cada vez que cambie la pantalla.
+ tienda: 15,        // abrir el castillo y leer sus cinco secciones
+ construccion: 12,  // subir de nivel o herreria: la decision que marca la run
+ compra: 6,         // elegir y comprar una tropa, mejora o artefacto
  subidaDeNivel: 6,  // elegir 1 de 3
  // sim.js solo cuenta las DECISIONES del jugador; un combate real tambien
  // incluye ver actuar a la IA (con ~2-3 pilas enemigas por bando y varias
@@ -77,7 +83,9 @@ function main() {
    hechizos: numeroTras(salida, ', hechizos'),
    tiendas: numeroTras(salida, 'tiendas visitadas:'),
    subidas: numeroTras(salida, 'subidas de nivel:'),
-   combates: numeroTras(salida, 'combates:')
+   combates: numeroTras(salida, 'combates:'),
+   construcciones: numeroTras(salida, 'construcciones:'),
+   compras: numeroTras(salida, 'compras:')
  };
  if (Object.values(medias).some(Number.isNaN)) {
    console.error('No se pudo leer la salida de tests/sim.js --tiempos. Salida:');
@@ -90,6 +98,8 @@ function main() {
    + medias.defensas * SEGUNDOS.defensa
    + medias.hechizos * SEGUNDOS.hechizo
    + medias.tiendas * SEGUNDOS.tienda
+   + medias.construcciones * SEGUNDOS.construccion
+   + medias.compras * SEGUNDOS.compra
    + medias.subidas * SEGUNDOS.subidaDeNivel
    + medias.combates * SEGUNDOS.porCombate
    + SEGUNDOS.fijoPorRun;
@@ -101,6 +111,8 @@ function main() {
  console.log('  ' + medias.defensas.toFixed(1) + ' defensas × ' + SEGUNDOS.defensa + 's = ' + (medias.defensas * SEGUNDOS.defensa).toFixed(0) + 's');
  console.log('  ' + medias.hechizos.toFixed(1) + ' hechizos × ' + SEGUNDOS.hechizo + 's = ' + (medias.hechizos * SEGUNDOS.hechizo).toFixed(0) + 's');
  console.log('  ' + medias.tiendas.toFixed(1) + ' tiendas × ' + SEGUNDOS.tienda + 's = ' + (medias.tiendas * SEGUNDOS.tienda).toFixed(0) + 's');
+ console.log('  ' + medias.construcciones.toFixed(1) + ' construcciones × ' + SEGUNDOS.construccion + 's = ' + (medias.construcciones * SEGUNDOS.construccion).toFixed(0) + 's');
+ console.log('  ' + medias.compras.toFixed(1) + ' compras × ' + SEGUNDOS.compra + 's = ' + (medias.compras * SEGUNDOS.compra).toFixed(0) + 's');
  console.log('  ' + medias.subidas.toFixed(1) + ' subidas de nivel × ' + SEGUNDOS.subidaDeNivel + 's = ' + (medias.subidas * SEGUNDOS.subidaDeNivel).toFixed(0) + 's');
  console.log('  ' + medias.combates.toFixed(1) + ' combates × ' + SEGUNDOS.porCombate + 's (ver a la IA, leer el encuentro) = ' + (medias.combates * SEGUNDOS.porCombate).toFixed(0) + 's');
  console.log('  + ' + SEGUNDOS.fijoPorRun + 's fijos (menú, héroe, pantalla final)');

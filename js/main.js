@@ -2,7 +2,11 @@
 
 const originalVictory=victory;
 victory=function(){
- if(S.enemy.some(e=>e.boss&&e.alive===false)||S.stage>=9&&S.enemy.every(e=>!e.alive)){
+ // La run se gana derrotando al Señor, y punto. Antes tambien valia llegar a
+ // la fase 9, que era el jefe cuando la run tenia ocho combates: al alargarla a
+ // diez, los combates 9 y 10 disparaban la pantalla de victoria sin jefe. La
+ // condicion no debe repetir la longitud de la run.
+ if(S.enemy.some(e=>e.boss)&&S.enemy.every(e=>!e.alive)){
    S.score+=1500;S.phase="win";
    const almas=almasGanadas();
    PROGRESO.almas+=almas;guardarProgreso();

@@ -131,4 +131,11 @@ function rerollShop(){
  generateShopOffers(S.shopIsBoss);
  renderShop();
 }
-function leaveShop(){document.getElementById("modal").style.display="none";if(S.stage>=8){bossFight();return}startCombat()}
+// Ocho combates y el jefe.
+//
+// Probado y descartado: subirlo a diez para llegar al objetivo de 15-25 min. La
+// run solo ganaba ~1 min estimado y la tasa de victoria se desplomo del 56% al
+// 15%, porque son dos combates mas del tramo mas duro. No compensa perseguir
+// menos de un minuto de una estimacion rompiendo el balance.
+const COMBATES_ANTES_DEL_JEFE=8;
+function leaveShop(){document.getElementById("modal").style.display="none";if(S.stage>=COMBATES_ANTES_DEL_JEFE){bossFight();return}startCombat()}
