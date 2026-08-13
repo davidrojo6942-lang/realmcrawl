@@ -469,6 +469,26 @@ function ofertasDeRecluta(faccion){
    fn:()=>addUnit(u.id,u.lote)
  }));
 }
+// Edificios del castillo (js/castillo.js). Uno por nivel de tropa: levantarlo
+// abre el recluta de ese nivel para el resto de la run. Se construyen en orden,
+// asi que el dilema es siempre el mismo y siempre interesante: subir un escalon
+// mas o gastar ese oro en tropas de lo que ya tienes.
+//
+// El nivel 1 viene puesto: sin el no habria a quien reclutar en el primer
+// combate y la run se atascaria.
+const EDIFICIOS=[
+ {id:"edificio_1",nivel:1,name:"🏕️ Campamento",   desc:"Recluta tropas de nivel 1",precio:0},
+ {id:"edificio_2",nivel:2,name:"🏛️ Barracones",   desc:"Recluta tropas de nivel 2",precio:150},
+ {id:"edificio_3",nivel:3,name:"🐎 Establos",     desc:"Recluta tropas de nivel 3",precio:300},
+ {id:"edificio_4",nivel:4,name:"🏰 Fortín",       desc:"Recluta tropas de nivel 4",precio:500},
+ {id:"edificio_5",nivel:5,name:"⛩️ Santuario",    desc:"Recluta tropas de nivel 5",precio:750},
+ {id:"edificio_6",nivel:6,name:"🏟️ Coliseo",      desc:"Recluta tropas de nivel 6",precio:1100},
+ {id:"edificio_7",nivel:7,name:"🐉 Nido del Dragón",desc:"Recluta tropas de nivel 7",precio:1600}
+];
+// La herreria va aparte del arbol de niveles: sin ella no hay mejoras de tropa,
+// asi que compite por el oro con subir de nivel.
+const HERRERIA={id:"edificio_herreria",name:"⚒️ Herrería",desc:"Permite mejorar tus tropas",precio:400};
+
 // meta:true = solo entra en la reserva si esta desbloqueado en PROGRESO
 // (js/progreso.js). El resto esta disponible desde la primera partida.
 // Cada artefacto declara en que ranura va (js/equipo.js) y que suma. No ejecuta

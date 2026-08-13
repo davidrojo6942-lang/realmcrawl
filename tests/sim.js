@@ -28,7 +28,9 @@ const NOMBRES_API = [
   'casillasAlcanzables','lineaDeTiro','pos','key','hayObstaculo','distanciasDesde',
   'casillasDeAtaque',
   'murosEnPie','torresEnPie','hayAsedio',
-  'buyUpgrade','buyRecruit','buyArtifact','rerollShop','leaveShop'
+  'buyUpgrade','buyRecruit','buyArtifact','rerollShop','leaveShop',
+  'construir','construirHerreria','precioSiguiente','precioHerreria',
+  'nivelCastillo','tieneHerreria','generateShopOffers'
 ];
 
 function cargarJuego(codigo, aleatorio) {
@@ -167,6 +169,19 @@ function turnoDeCombate(api, informe) {
 function turnoDeTienda(api, aleatorio, informe) {
   const S = api.S;
   informe.tiendasPorCombate.add(S.stage);
+
+  // El castillo primero: sin construir solo se recluta nivel 1 y la run se
+  // queda sin ejercito. Se levanta lo que se pueda pagar, guardando algo de oro
+  // para tropas, y la herreria en cuanto el arbol va por el nivel 3.
+  for (let intento = 0; intento < 7; intento++) {
+    const precio = api.precioSiguiente();
+    if (precio === null || S.gold < precio + 120) break;
+    if (!api.construir()) break;
+  }
+  if (!api.tieneHerreria() && api.nivelCastillo() >= 3 && S.gold >= api.precioHerreria() + 120) {
+    api.construirHerreria();
+  }
+  api.generateShopOffers(S.shopIsBoss);
 
   if (aleatorio() < 0.2 && S.gold >= (S.shopRerollCost || 30)) api.rerollShop();
 

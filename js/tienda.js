@@ -11,13 +11,13 @@ function upgradeUnitType(baseType){
  return true;
 }
 function generateShopOffers(isBoss){
- const upgTypes=ownedUpgradeableTypes();
+ // Las mejoras solo existen con herreria: es lo que la hace competir por el oro
+ // con subir de nivel el castillo.
+ const upgTypes=tieneHerreria()?ownedUpgradeableTypes():[];
  const upgPool=[...upgTypes];S.shopUpgrades=[];for(let i=0;i<3&&upgPool.length;i++){const t=upgPool.splice(rand(upgPool.length),1)[0];S.shopUpgrades.push({type:t,price:UNIT_UPGRADES[t].price,sold:false});}
- // Solo tropas de la faccion de la run: es la regla que hace que dos partidas
- // no se parezcan (GDD).
- let recruitArr=ofertasDeRecluta(S.faccion);
- S.shopRecruits=[];
- for(let i=0;i<3&&recruitArr.length;i++)S.shopRecruits.push({...recruitArr.splice(rand(recruitArr.length),1)[0],sold:false});
+ // Ya no es un surtido al azar: se recluta lo que el castillo tenga construido,
+ // de la faccion de la run (GDD). La variedad la decide como hayas construido.
+ S.shopRecruits=reclutasDelCastillo().map(o=>({...o,sold:false}));
  // Solo artefactos ya desbloqueados en la meta-progresion (js/progreso.js).
  let artifactArr=ARTIFACT_POOL.filter(contenidoDesbloqueado);
  S.shopArtifacts=[];for(let i=0;i<2&&artifactArr.length;i++)S.shopArtifacts.push({...artifactArr.splice(rand(artifactArr.length),1)[0],sold:false});
@@ -40,16 +40,36 @@ function shop(isBoss=false){
  renderShop();
 }
 function renderShop(){
- const upgSection=S.shopUpgrades.length?S.shopUpgrades.map((slot,i)=>{
+ const sinHerreria=!tieneHerreria();
+ const upgSection=sinHerreria?`<p class="hint">Sin herrería no puedes mejorar tropas.</p>`
+   :S.shopUpgrades.length?S.shopUpgrades.map((slot,i)=>{
    const base=T[slot.type],upg=T[UNIT_UPGRADES[slot.type].to];
    const price=slot.price;
    return `<button class="shop" onclick="buyUpgrade(${i})" ${slot.sold?"disabled":""}><b>${base.icon}➜${upg.icon} ${upg.name} ${habsHTML(upg)}</b><span>Mejora tus ${base.name} <span class="raritypill" style="--rc:${RARITY_COLORS[upg.rarity]}">${upg.rarity}</span></span><div class="price">🪙 ${slot.sold?"Vendido":price}</div></button>`;
  }).join(""):`<p class="hint">No tienes tropas mejorables ahora mismo.</p>`;
  const recruitSection=S.shopRecruits.map((c,i)=>`<button class="shop" onclick="buyRecruit(${i})" ${c.sold?"disabled":""}><b>${c.name} ${c.tipo?habsHTML(T[c.tipo]):""}</b><span>${c.desc}</span><div class="price">🪙 ${c.sold?"Vendido":c.price}</div></button>`).join("");
  const artifactSection=S.shopArtifacts.map((c,i)=>`<button class="shop" onclick="buyArtifact(${i})" ${c.sold?"disabled":""}><b>${c.name}</b><span>${c.desc}</span><div class="price">🪙 ${c.sold?"Vendido":c.price}</div></button>`).join("");
+ // El castillo va primero: es la decision que condiciona todo lo demas.
+ const sig=siguienteEdificio();
+ const fac=FACCIONES[S.faccion];
+ let obras=[];
+ if(sig){
+   const precio=precioSiguiente();
+   obras.push(`<button class="shop obra" onclick="construirEdificio()" ${S.gold<precio?"disabled":""}><b>${sig.name}</b><span>${sig.desc}</span><div class="price">🪙 ${precio}</div></button>`);
+ }else obras.push(`<div class="shop obra hecha"><b>🏰 Castillo completo</b><span>No queda nada por levantar.</span></div>`);
+ if(!tieneHerreria()){
+   const ph=precioHerreria();
+   obras.push(`<button class="shop obra" onclick="construirLaHerreria()" ${S.gold<ph?"disabled":""}><b>${HERRERIA.name}</b><span>${HERRERIA.desc}</span><div class="price">🪙 ${ph}</div></button>`);
+ }else obras.push(`<div class="shop obra hecha"><b>⚒️ Herrería</b><span>Ya construida.</span></div>`);
  const b=document.getElementById("modalBox");
  b.className="modalbox wide";
- b.innerHTML=`<h2>🛒 Tienda ${S.shopIsBoss?"del Señor":""}</h2><p class="hint">Mejora tus tropas, recluta más, o compra objetos y artefactos.</p><h3 class="shopsec">⭐ Mejoras de Unidades</h3><div class="shopgrid">${upgSection}</div><h3 class="shopsec">⚔️ Compra de Unidades</h3><div class="shopgrid">${recruitSection}</div><h3 class="shopsec">💠 Objetos y Artefactos</h3><div class="shopgrid">${artifactSection}</div><div class="actions"><button onclick="rerollShop()">🔄 Refrescar (🪙 ${S.shopRerollCost})</button><button onclick="leaveShop()">➡️ Continuar</button></div>`;
+ b.innerHTML=`<h2>🏰 Castillo ${S.shopIsBoss?"— visita del Señor":""}</h2>`
+   +`<p class="hint">${fac?fac.icon+" "+fac.name:""} · nivel ${nivelCastillo()} de 7. Construye para abrir tropas nuevas, o gasta el oro en las que ya tienes.</p>`
+   +`<h3 class="shopsec">🏗️ Construcción</h3><div class="shopgrid">${obras.join("")}</div>`
+   +`<h3 class="shopsec">⭐ Mejoras de Unidades</h3><div class="shopgrid">${upgSection}</div>`
+   +`<h3 class="shopsec">⚔️ Reclutamiento (nivel 1–${nivelCastillo()})</h3><div class="shopgrid">${recruitSection}</div>`
+   +`<h3 class="shopsec">💠 Objetos y Artefactos</h3><div class="shopgrid">${artifactSection}</div>`
+   +`<div class="actions"><button onclick="rerollShop()">🔄 Refrescar objetos (🪙 ${S.shopRerollCost})</button><button onclick="leaveShop()">➡️ Continuar</button></div>`;
  document.getElementById("modal").style.display="flex";
 }
 function buyUpgrade(i){
@@ -80,6 +100,30 @@ function buyArtifact(i){
  }
  renderShop();
 }
+// Tras construir hay que rehacer reclutas y mejoras, o el castillo sube de
+// nivel y la lista sigue enseñando lo de antes. Se conserva lo ya vendido en
+// esta visita y no se tocan los artefactos: regenerarlos seria un reroll gratis.
+function refrescarTrasObra(){
+ const vendidos={};
+ (S.shopRecruits||[]).forEach(c=>{if(c.sold)vendidos[c.tipo]=true});
+ S.shopRecruits=reclutasDelCastillo().map(o=>({...o,sold:!!vendidos[o.tipo]}));
+ const upgVendidas={};
+ (S.shopUpgrades||[]).forEach(c=>{if(c.sold)upgVendidas[c.type]=true});
+ if(tieneHerreria()&&!S.shopUpgrades.length){
+   const pool=ownedUpgradeableTypes();
+   S.shopUpgrades=[];
+   for(let i=0;i<3&&pool.length;i++){
+     const t=pool.splice(rand(pool.length),1)[0];
+     S.shopUpgrades.push({type:t,price:UNIT_UPGRADES[t].price,sold:!!upgVendidas[t]});
+   }
+ }
+ if(S.heroDiscount){
+   S.shopRecruits.forEach(c=>c.price=Math.max(1,Math.round(c.price*(1-S.heroDiscount/100))));
+   S.shopUpgrades.forEach(c=>{c.price=Math.max(1,Math.round(UNIT_UPGRADES[c.type].price*(1-S.heroDiscount/100)))});
+ }
+}
+function construirEdificio(){if(construir()){refrescarTrasObra();renderShop()}}
+function construirLaHerreria(){if(construirHerreria()){refrescarTrasObra();renderShop()}}
 function rerollShop(){
  const cost=S.shopRerollCost||30;
  if(S.gold<cost){log("No tienes suficiente oro para refrescar.");return}

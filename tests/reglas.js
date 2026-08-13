@@ -35,7 +35,10 @@ const NOMBRES_API = [
   'desbloquearClase','desbloquearContenido','comprarVentaja',
   'mostrarMenuPrincipal','mostrarDesbloqueos','newGame','defeat',
   'RANURAS','ranurasDe','equipar','desequipar','equipoDe','artefactoPorId',
-  'obtenerArtefacto','ranuraLibrePara','equiparDesdeMochila'
+  'obtenerArtefacto','ranuraLibrePara','equiparDesdeMochila',
+  'construir','construirHerreria','nivelCastillo','tieneHerreria',
+  'precioSiguiente','precioHerreria','reclutasDelCastillo','EDIFICIOS',
+  'shop','construirEdificio','construirLaHerreria','generateShopOffers'
 ];
 
 // Cada prueba estrena juego: el estado global se ensucia entre unas y otras.
@@ -1300,6 +1303,78 @@ function conAsedio() {
   api.equipar('artefacto_talisman_viento');
   comprobar('equipo: el bono de movimiento no ensucia la tabla compartida T',
     api.T.hero.mv === mvTabla, 'T.hero.mv ' + mvTabla + ' -> ' + api.T.hero.mv);
+}
+
+// --- castillo ---------------------------------------------------------------
+
+// 87) De partida solo se recluta nivel 1: el resto hay que construirlo.
+{
+  const api = cargar();
+  api.selectHero(0);
+  const alEmpezar = api.reclutasDelCastillo();
+  comprobar('castillo: arranca en nivel 1', api.nivelCastillo() === 1, 'nivel ' + api.nivelCastillo());
+  comprobar('castillo: al empezar solo hay tropas de nivel 1',
+    alEmpezar.length > 0 && alEmpezar.every(o => api.UNIDADES.find(u => u.id === o.tipo).nivel === 1),
+    alEmpezar.length + ' ofertas');
+}
+// 88) Construir abre el nivel siguiente, y cobra.
+{
+  const api = cargar();
+  api.selectHero(0);
+  api.S.gold = 5000;
+  const oroAntes = api.S.gold, precio = api.precioSiguiente();
+  api.construir();
+  comprobar('castillo: construir sube un nivel', api.nivelCastillo() === 2, 'nivel ' + api.nivelCastillo());
+  comprobar('castillo: y cuesta oro', api.S.gold === oroAntes - precio,
+    oroAntes + ' -> ' + api.S.gold + ' (precio ' + precio + ')');
+  const ahora = api.reclutasDelCastillo();
+  comprobar('castillo: ya se recluta nivel 2',
+    ahora.some(o => api.UNIDADES.find(u => u.id === o.tipo).nivel === 2), ahora.length + ' ofertas');
+}
+// 89) Sin oro no se construye y el nivel no se mueve.
+{
+  const api = cargar();
+  api.selectHero(0);
+  api.S.gold = 10;
+  const ok = api.construir();
+  comprobar('castillo: sin oro no se construye', ok === false && api.nivelCastillo() === 1,
+    'nivel ' + api.nivelCastillo());
+}
+// 90) Se construye en orden: no hay forma de saltarse escalones.
+{
+  const api = cargar();
+  api.selectHero(0);
+  api.S.gold = 100000;
+  const niveles = [];
+  for (let i = 0; i < 10; i++) { api.construir(); niveles.push(api.nivelCastillo()); }
+  comprobar('castillo: sube de uno en uno hasta 7 y ahi se queda',
+    niveles.join(',') === '2,3,4,5,6,7,7,7,7,7', niveles.join(','));
+}
+// 91) Sin herreria no hay mejoras de tropa en la tienda.
+{
+  const api = cargar();
+  api.selectHero(0);
+  api.S.gold = 5000;
+  api.generateShopOffers(false);
+  const sinHerreria = api.S.shopUpgrades.length;
+  api.construirHerreria();
+  api.generateShopOffers(false);
+  comprobar('castillo: sin herreria no se ofrecen mejoras', sinHerreria === 0, sinHerreria + ' ofertas');
+  comprobar('castillo: con herreria ya se ofrecen', api.S.shopUpgrades.length > 0,
+    api.S.shopUpgrades.length + ' ofertas');
+}
+// 92) Construir dentro del castillo refresca la lista de reclutas al momento.
+// Sin esto el nivel sube pero sigues viendo las tropas de antes.
+{
+  const api = cargar();
+  api.selectHero(0);
+  api.S.gold = 5000;
+  api.shop(false);
+  const antes = api.S.shopRecruits.length;
+  api.construirEdificio();
+  const despues = api.S.shopRecruits.length;
+  comprobar('castillo: al construir aparecen las tropas del nivel nuevo',
+    despues > antes, antes + ' -> ' + despues + ' ofertas');
 }
 
 // ------------------------------------------------------------------ informe
