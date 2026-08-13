@@ -97,8 +97,8 @@
 
 - [x] **Inventario del héroe** (`js/equipo.js`): siete ranuras (arma, armadura, casco, amuleto, dos anillos, estandarte), mochila para lo que no cabe, y los 8 artefactos convertidos a declarativos (`slot` + `efectos`) más 8 nuevos para que las ranuras obliguen a elegir. Poner y quitar es simétrico y hay prueba que lo verifica
 - [x] **Castillo** (`js/castillo.js`): siete niveles que se construyen en orden y abren el recluta de ese nivel, más la herrería que habilita las mejoras. Sustituye al surtido aleatorio de tropas
-- [ ] **Rebalancear tras el castillo** — brecha entre facciones **13 → 55 puntos**. Cambia la economía entera. Antes de tocar precios, comprobar si la culpa es del bot del simulador, que construye en cuanto puede pagar: ver `docs/IDEAS.md`
-- [ ] **Actualizar el GDD** con la decisión del castillo: hoy el documento dice "ni gestión de ciudad"
+- [x] **Rebalanceado tras el castillo** — brecha **55 → 18 puntos** y, por primera vez en el proyecto, **las 16 clases dentro del rango 30–70%** (media 51%). Tres palancas: abaratar los edificios a la mitad (eran un sumidero que ahogaba a las facciones caras), arreglar el fallo de la vida de las pilas enemigas, y ajustar precios por facción. Descartada por medición la sospecha de que la culpa fuera del bot. Detalle en `docs/IDEAS.md`
+- [x] **GDD actualizado** con el castillo y el equipo del héroe, incluida la revisión honesta del "ni gestión de ciudad" original
 - [ ] **La run sigue corta**: 13.4 min frente al objetivo de 15–25
 
 ## Fase 6 — Salida

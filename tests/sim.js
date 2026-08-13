@@ -173,6 +173,11 @@ function turnoDeTienda(api, aleatorio, informe) {
   // El castillo primero: sin construir solo se recluta nivel 1 y la run se
   // queda sin ejercito. Se levanta lo que se pueda pagar, guardando algo de oro
   // para tropas, y la herreria en cuanto el arbol va por el nivel 3.
+  // Construye en cuanto puede, guardando un pellizco para tropas.
+  //
+  // Probado y descartado: reservar la mitad del oro antes de construir. Suena
+  // mas sensato y mide peor (brecha 62 frente a 55), asi que el descuadre del
+  // castillo no viene de como construye el bot.
   for (let intento = 0; intento < 7; intento++) {
     const precio = api.precioSiguiente();
     if (precio === null || S.gold < precio + 120) break;

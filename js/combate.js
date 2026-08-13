@@ -11,7 +11,14 @@ function formation(list,xCol){
 function startCombat(){
  S.stage++;S.turn=0;S.phase="combat";S.round=0;S.asedio=null;
  let p=generarEncuentro(S.stage,S.faccion);
- S.enemy=p.map((e,i)=>({id:"e"+S.stage+i,type:e[0],n:e[1]+Math.floor(S.stage/3),hp:e[1]*T[e[0]].hp,maxHp:e[1]*T[e[0]].hp,alive:true,x:7,y:1}));
+ // La vida se calcula sobre el numero final de tropas, refuerzo incluido. Antes
+ // el refuerzo por tramo sumaba tropas pero no vida, asi que a partir del
+ // combate 3 el enemigo traia tropas "de mentira" que caian al primer roce.
+ S.enemy=p.map((e,i)=>{
+   const n=e[1]+Math.floor(S.stage/3);
+   const vida=n*T[e[0]].hp;
+   return {id:"e"+S.stage+i,type:e[0],n,hp:vida,maxHp:vida,alive:true,x:7,y:1};
+ });
  formation(S.enemy,7);
  formation([S.hero,...S.units.filter(u=>u.alive)],1);
  S.shots={};

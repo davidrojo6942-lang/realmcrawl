@@ -9,7 +9,9 @@ Roguelike táctico de combates por turnos con el sistema de batalla de **Heroes 
 
 Corre en navegador: HTML + CSS + JS sin dependencias ni bundler. Se abre con doble clic.
 
-**El gancho:** el combate de HOMM3 sin la parte lenta. Nada de mapa de aventura, ni gestión de ciudad, ni semanas de reclutamiento. Solo la batalla, una detrás de otra, con decisiones de construcción de ejército entre medias.
+**El gancho:** el combate de HOMM3 sin la parte lenta. Nada de mapa de aventura ni semanas de reclutamiento. Solo la batalla, una detrás de otra, con decisiones de construcción de ejército entre medias.
+
+**Corrección posterior (Fase 5.6):** sí hay castillo, pero acotado. La frase original decía "ni gestión de ciudad" y se ha revisado con conocimiento de causa: lo que hace lenta a una ciudad de HOMM3 son los **varios recursos y el crecimiento por turnos**, no el hecho de construir. Aquí solo hay oro, no hay crecimiento semanal, y el castillo ocupa el hueco de la tienda en vez de sumarse a él. Lo que se gana a cambio son decisiones que se acumulan durante la run: subir un escalón del castillo o gastar ese oro en las tropas que ya tienes. Ver "El castillo" más abajo.
 
 ## Decisiones de la Fase 0 (fijadas)
 
@@ -118,8 +120,24 @@ Se guarda en `localStorage`. Debe haber forma de borrar el progreso.
 
 ## Sistemas fuera del combate
 
-- **Tienda** con reroll pago de coste creciente (30 oro, ×1,6 por uso) *(v0.8)* y secciones: mejora de unidades, reclutamiento, artefactos y **hechizos** (nuevo).
-- **Mejora de unidades** al nivel superior conservando el % de vida *(v0.8)*, ahora siguiendo el árbol de mejora real de cada facción.
+### El castillo
+
+Entre combate y combate se entra al castillo, que **sustituye a la tienda de ofertas al azar**. Un solo recurso, el oro, y sin crecimiento por turnos.
+
+- **Siete niveles** que se construyen en orden (Campamento → … → Nido del Dragón). Levantar el nivel N abre el reclutamiento de las tropas de nivel N de tu facción **para el resto de la run**. El nivel 1 viene puesto, o no habría a quién reclutar en el primer combate.
+- **Herrería** aparte del árbol: sin ella no hay mejoras de tropa. Compite por el mismo oro que subir de nivel, y ahí está la decisión.
+- Lo construido **se pierde al acabar la run**. Lo que persiste entre partidas son los fragmentos de alma.
+- Ya no hay surtido aleatorio de tropas: reclutas lo que te hayas construido. La variedad la decide tu orden de construcción, no el azar. El reroll de pago se queda solo para los artefactos.
+
+### Equipo del héroe
+
+- **Siete ranuras**: arma, armadura, casco, amuleto, dos anillos y estandarte. Lo que no cabe espera en la mochila y se puede intercambiar en cualquier momento.
+- Los artefactos **declaran** su ranura y sus efectos como datos, no como código: equipar suma y desequipar resta exactamente lo mismo.
+- Hay **más artefactos que ranuras** (16 frente a 7) a propósito: sin escasez, elegir no sería elegir nada. Alguno lleva contrapartida (Estandarte de la Manada: +2 ataque, −1 moral).
+
+### Resto
+
+- **Mejora de unidades** al nivel superior conservando el % de vida *(v0.8)*, siguiendo el árbol de mejora real de cada facción. Requiere herrería.
 - **Subida de nivel del héroe** (XP = nivel × 20): elegir 1 de 3 mejoras, cura completa *(v0.8)*. Las mejoras ahora incluyen Poder mágico y Conocimiento.
 - **Encuentros**: composiciones que escalan con el número de combate *(5 presets en v0.8)*.
 
