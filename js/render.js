@@ -117,7 +117,7 @@ function render(){
  document.getElementById("hhp").textContent=Math.max(0,S.hero.hp)+"/"+S.hero.maxHp;
  document.getElementById("hatk").textContent=T.hero.atk+S.buffs.heroAtk+S.buffs.allAtk;
  document.getElementById("hdef").textContent=T.hero.def+S.buffs.heroDef+S.buffs.allDef;
- document.getElementById("hmv").textContent=T.hero.mv;
+ document.getElementById("hmv").textContent=T.hero.mv+(S.buffs.heroMv||0);
  const signo=v=>(v>0?"+":"")+v;
  document.getElementById("hanimo").textContent=`😊 Moral ${signo(S.buffs.moral)} · 🍀 Suerte ${signo(S.buffs.suerte)}`
    +(S.libro?` · 🔷 ${S.mana}/${S.manaMax} · 🔮 ${poderMagico()} · 📚 ${conocimiento()}`:"");
@@ -131,9 +131,31 @@ function render(){
    const def=t.def+S.buffs.allDef;
    return `<div class="armyrow"><span>${t.icon} ${t.name} ${t.rarity?`<span class="raritypill" style="--rc:${RARITY_COLORS[t.rarity]}">${t.rarity}</span>`:""}<div class="small">⚔️${atk} 🛡️${def} ❤️${t.hp}${t.ranged?" 🏹":""}${habsHTML(t)}${efectosHTML(u)}</div></span><b>${u.n}</b></div>`;
  }).join("")||"<span class='lose'>Sin tropas</span>";
- document.getElementById("items").innerHTML=S.items.length?S.items.map(x=>"• "+x).join("<br>"):"Ninguno";
+ document.getElementById("items").innerHTML=equipoHTML();
  renderBoard();renderActions();
 }
+// --- Equipo del heroe ------------------------------------------------------
+// Las siete ranuras siempre a la vista, ocupadas o no: se ve de un vistazo lo
+// que llevas y lo que te falta. Debajo, lo que espera en la mochila.
+function equipoHTML(){
+ const filas=resumenEquipo().map(({ranura,art})=>{
+   if(!art)return `<div class="ranura vacia"><span class="rnom">${ranura.icon} ${ranura.name}</span><span class="small">—</span></div>`;
+   return `<div class="ranura"><span class="rnom" title="${art.desc}">${art.name}</span>`
+     +`<button class="quitar" onclick="quitarEquipo('${ranura.id}')" title="Guardar en la mochila">✖</button></div>`;
+ }).join("");
+ const mochila=(S.mochila||[]).map(id=>{
+   const a=artefactoPorId(id);if(!a)return "";
+   const hueco=ranuraLibrePara(a);
+   return `<button class="enmochila" onclick="ponerEquipo('${id}')" title="${a.desc}${hueco?"":" — la ranura está ocupada: sustituirá a lo que lleves"}">${a.name}</button>`;
+ }).join("");
+ // Lo que no se lleva puesto (libro, pergaminos, reliquia del jefe) sigue
+ // siendo una lista: son efectos permanentes, no equipo.
+ const otros=(S.items||[]).length?`<div class="otrositems"><span class="small">Además</span>${S.items.map(x=>"• "+x).join("<br>")}</div>`:"";
+ return filas+(mochila?`<div class="mochila"><span class="small">Mochila</span>${mochila}</div>`:"")+otros;
+}
+function quitarEquipo(ranura){desequipar(ranura);render()}
+function ponerEquipo(id){equiparDesdeMochila(id);render()}
+
 // --- Cursor de ataque y eleccion de flanco ---------------------------------
 // La espada apunta al lado por el que se entra, el arco sale cuando de verdad
 // se va a disparar. Se dibujan como SVG en un data: URI en vez de siete

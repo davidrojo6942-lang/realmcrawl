@@ -69,7 +69,16 @@ function buyRecruit(i){
 function buyArtifact(i){
  const c=S.shopArtifacts[i];if(!c||c.sold)return;
  if(S.gold<c.price){log("No tienes suficiente oro.");return}
- S.gold-=c.price;c.sold=true;c.fn();log("Compras: "+c.name);renderShop();
+ S.gold-=c.price;c.sold=true;
+ // Dos clases de compra: los artefactos de ARTIFACT_POOL van a una ranura, y
+ // los especiales (libro, pergaminos, reliquia del jefe) siguen siendo efectos
+ // sueltos que no se llevan puestos.
+ if(c.fn){c.fn();log("Compras: "+c.name)}
+ else{
+   const puesto=obtenerArtefacto(c.id);
+   log("Compras: "+c.name+(puesto?"":" (a la mochila: ranura ocupada)"));
+ }
+ renderShop();
 }
 function rerollShop(){
  const cost=S.shopRerollCost||30;

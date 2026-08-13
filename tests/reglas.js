@@ -33,7 +33,9 @@ const NOMBRES_API = [
   'progresoPorDefecto','cargarProgreso','guardarProgreso','borrarProgreso',
   'heroDesbloqueado','contenidoDesbloqueado','desbloquearFaccion',
   'desbloquearClase','desbloquearContenido','comprarVentaja',
-  'mostrarMenuPrincipal','mostrarDesbloqueos','newGame','defeat'
+  'mostrarMenuPrincipal','mostrarDesbloqueos','newGame','defeat',
+  'RANURAS','ranurasDe','equipar','desequipar','equipoDe','artefactoPorId',
+  'obtenerArtefacto','ranuraLibrePara','equiparDesdeMochila'
 ];
 
 // Cada prueba estrena juego: el estado global se ensucia entre unas y otras.
@@ -1229,6 +1231,75 @@ function conAsedio() {
   api.aiAct(e);
   comprobar('IA: el tirador con flechas no se lanza al cuerpo a cuerpo',
     api.d(e, u) > 1, 'distancia final ' + api.d(e, u) + ' (x ' + exAntes + ' -> ' + e.x + ')');
+}
+
+// --- equipo del heroe -------------------------------------------------------
+
+// 82) Equipar y desequipar deja los buffs exactamente como estaban. Es el fallo
+// clasico de un sistema de equipo: se suma al ponerlo y se resta de otra forma.
+{
+  const api = cargar();
+  api.selectHero(0);
+  const foto = () => JSON.stringify(api.S.buffs) + '|' + (api.S.heroGoldFind || 0);
+  const antes = foto();
+  let simetricos = 0, total = 0;
+  for (const art of api.ARTIFACT_POOL) {
+    total++;
+    api.equipar(art.id);
+    api.desequipar(api.RANURAS.find(r => api.ranurasDe(art.slot).includes(r.id) &&
+      api.equipoDe(r.id) === art.id).id);
+    if (foto() === antes) simetricos++;
+  }
+  comprobar('equipo: poner y quitar cualquier artefacto no deja rastro',
+    simetricos === total, simetricos + ' de ' + total + ' simetricos');
+}
+// 83) Los efectos declarados se aplican de verdad al equipar.
+{
+  const api = cargar();
+  api.selectHero(0);
+  const atkAntes = api.S.buffs.allAtk;
+  api.equipar('artefacto_estandarte_guerra');   // tus tropas +1 ataque
+  const atkConEstandarte = api.S.buffs.allAtk;
+  const mvAntes = api.unitMove(api.S.hero);
+  api.equipar('artefacto_talisman_viento');     // heroe +1 movimiento
+  comprobar('equipo: el estandarte sube el ataque de las tropas',
+    atkConEstandarte === atkAntes + 1, atkAntes + ' -> ' + atkConEstandarte);
+  comprobar('equipo: el talisman sube el movimiento del heroe',
+    api.unitMove(api.S.hero) === mvAntes + 1, mvAntes + ' -> ' + api.unitMove(api.S.hero));
+}
+// 84) Dos artefactos de la misma ranura no se acumulan: el segundo echa al primero.
+{
+  const api = cargar();
+  api.selectHero(0);
+  const base = api.S.buffs.heroDef;
+  api.equipar('artefacto_armadura_real');       // +3 defensa, ranura armadura
+  api.equipar('artefacto_coraza_escamas');      // +2 defensa, misma ranura
+  comprobar('equipo: la ranura solo admite uno, no suma los dos',
+    api.S.buffs.heroDef === base + 2, 'defensa ' + base + ' -> ' + api.S.buffs.heroDef);
+  comprobar('equipo: el que sale vuelve a la mochila',
+    (api.S.mochila || []).includes('artefacto_armadura_real'), '');
+}
+// 85) Los anillos tienen dos ranuras: ahi si caben dos a la vez.
+{
+  const api = cargar();
+  api.selectHero(0);
+  const base = api.S.buffs.allDef;
+  api.equipar('artefacto_anillo_hierro');       // tropas +2 defensa
+  api.equipar('artefacto_anillo_vidente');      // +15% oro, otra ranura de anillo
+  comprobar('equipo: dos anillos conviven',
+    api.equipoDe('anillo1') && api.equipoDe('anillo2'),
+    api.equipoDe('anillo1') + ' / ' + api.equipoDe('anillo2'));
+  comprobar('equipo: y el primero sigue haciendo efecto',
+    api.S.buffs.allDef === base + 2, base + ' -> ' + api.S.buffs.allDef);
+}
+// 86) El movimiento del heroe no se queda pegado en T entre partidas.
+{
+  const api = cargar();
+  api.selectHero(0);
+  const mvTabla = api.T.hero.mv;
+  api.equipar('artefacto_talisman_viento');
+  comprobar('equipo: el bono de movimiento no ensucia la tabla compartida T',
+    api.T.hero.mv === mvTabla, 'T.hero.mv ' + mvTabla + ' -> ' + api.T.hero.mv);
 }
 
 // ------------------------------------------------------------------ informe

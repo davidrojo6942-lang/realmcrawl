@@ -471,13 +471,26 @@ function ofertasDeRecluta(faccion){
 }
 // meta:true = solo entra en la reserva si esta desbloqueado en PROGRESO
 // (js/progreso.js). El resto esta disponible desde la primera partida.
+// Cada artefacto declara en que ranura va (js/equipo.js) y que suma. No ejecuta
+// codigo: asi desequipar puede restar exactamente lo mismo que equipar sumo.
+// Con siete ranuras y dieciseis artefactos no caben todos: ahi esta la decision.
 const ARTIFACT_POOL=[
- {id:"artefacto_estandarte_guerra",name:"💎 Estandarte de Guerra",desc:"Tus tropas +1 ataque",price:180,fn:()=>{S.buffs.allAtk+=1;S.items.push("Estandarte de Guerra")}},
- {id:"artefacto_reliquia_sangre",name:"🩸 Reliquia de Sangre",desc:"El héroe recupera 3 vida tras cada combate",price:200,fn:()=>{S.buffs.heal+=3;S.items.push("Reliquia de Sangre")}},
- {id:"artefacto_nucleo_igneo",name:"🔥 Núcleo Ígneo",desc:"El héroe hace +4 daño",price:230,meta:true,fn:()=>{S.buffs.fire=true;S.buffs.fireDmg=(S.buffs.fireDmg||0)+4;S.items.push("Núcleo Ígneo")}},
- {id:"artefacto_armadura_real",name:"🛡️ Armadura Real",desc:"Héroe +3 defensa",price:190,fn:()=>{S.buffs.heroDef+=3;S.items.push("Armadura Real")}},
- {id:"artefacto_anillo_vidente",name:"👁️ Anillo del Vidente",desc:"+15% oro en victorias",price:210,fn:()=>{S.heroGoldFind=(S.heroGoldFind||0)+15;S.items.push("Anillo del Vidente")}},
- {id:"artefacto_talisman_viento",name:"🌬️ Talismán del Viento",desc:"Héroe +1 movimiento",price:170,fn:()=>{T.hero.mv+=1;S.hero.mv=T.hero.mv;S.items.push("Talismán del Viento")}},
- {id:"artefacto_estandarte_victoria",name:"🎖️ Estandarte de Victoria",desc:"+2 moral: tus tropas repiten turno más a menudo",price:220,fn:()=>{buffMoral(2);S.items.push("Estandarte de Victoria")}},
- {id:"artefacto_amuleto_trebol",name:"🍀 Amuleto del Trébol",desc:"+2 suerte: más golpes de daño doble",price:220,meta:true,fn:()=>{buffSuerte(2);S.items.push("Amuleto del Trébol")}}
+ {id:"artefacto_estandarte_guerra",name:"💎 Estandarte de Guerra",desc:"Tus tropas +1 ataque",price:180,slot:"estandarte",efectos:{allAtk:1}},
+ {id:"artefacto_reliquia_sangre",name:"🩸 Reliquia de Sangre",desc:"El héroe recupera 3 vida tras cada combate",price:200,slot:"amuleto",efectos:{heal:3}},
+ {id:"artefacto_nucleo_igneo",name:"🔥 Núcleo Ígneo",desc:"El héroe hace +4 daño",price:230,meta:true,slot:"arma",efectos:{fireDmg:4}},
+ {id:"artefacto_armadura_real",name:"🛡️ Armadura Real",desc:"Héroe +3 defensa",price:190,slot:"armadura",efectos:{heroDef:3}},
+ {id:"artefacto_anillo_vidente",name:"👁️ Anillo del Vidente",desc:"+15% oro en victorias",price:210,slot:"anillo",efectos:{goldFind:15}},
+ {id:"artefacto_talisman_viento",name:"🌬️ Talismán del Viento",desc:"Héroe +1 movimiento",price:170,slot:"amuleto",efectos:{heroMv:1}},
+ {id:"artefacto_estandarte_victoria",name:"🎖️ Estandarte de Victoria",desc:"+2 moral: tus tropas repiten turno más a menudo",price:220,slot:"estandarte",efectos:{moral:2}},
+ {id:"artefacto_amuleto_trebol",name:"🍀 Amuleto del Trébol",desc:"+2 suerte: más golpes de daño doble",price:220,meta:true,slot:"amuleto",efectos:{suerte:2}},
+ // Con la llegada de las ranuras hacen falta rivales por ranura, o elegir no
+ // seria elegir nada.
+ {id:"artefacto_espada_alba",name:"🗡️ Espada del Alba",desc:"Héroe +3 ataque",price:200,slot:"arma",efectos:{heroAtk:3}},
+ {id:"artefacto_maza_runica",name:"🔨 Maza Rúnica",desc:"Héroe +2 ataque y tus tropas +1",price:260,slot:"arma",efectos:{heroAtk:2,allAtk:1}},
+ {id:"artefacto_coraza_escamas",name:"🐉 Coraza de Escamas",desc:"Héroe +2 defensa y recupera 2 vida tras cada combate",price:240,slot:"armadura",efectos:{heroDef:2,heal:2}},
+ {id:"artefacto_yelmo_comandante",name:"👑 Yelmo del Comandante",desc:"+1 moral y tus tropas +1 defensa",price:210,slot:"casco",efectos:{moral:1,allDef:1}},
+ {id:"artefacto_diadema_sabio",name:"🧠 Diadema del Sabio",desc:"+2 Poder mágico",price:230,slot:"casco",efectos:{poder:2}},
+ {id:"artefacto_anillo_hierro",name:"💍 Anillo de Hierro",desc:"Tus tropas +2 defensa",price:200,slot:"anillo",efectos:{allDef:2}},
+ {id:"artefacto_anillo_arcano",name:"🔮 Anillo Arcano",desc:"+2 Conocimiento: más maná",price:220,slot:"anillo",efectos:{conocimiento:2}},
+ {id:"artefacto_estandarte_manada",name:"🐺 Estandarte de la Manada",desc:"Tus tropas +2 ataque, pero −1 moral",price:240,slot:"estandarte",efectos:{allAtk:2,moral:-1}}
 ];

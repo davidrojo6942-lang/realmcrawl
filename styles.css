@@ -61,6 +61,13 @@
 .tropas{position:absolute;left:50%;bottom:12%;transform:translateX(-50%);font-family:'Cinzel',serif;font-weight:800;font-size:clamp(11px,1.8vw,15px);line-height:1.15;color:#f6e6b4;background:linear-gradient(160deg,#3a2c14,#160f06);border:1px solid #c79b3f;border-radius:6px;padding:1px 6px;z-index:4;text-shadow:0 1px 2px #000;box-shadow:0 2px 5px #0009}
 .tropas.enemy{border-color:var(--enemy);color:#ffd9d9;background:linear-gradient(160deg,#3a1414,#160606)}
 .tropas.ally{border-color:var(--ally);color:#dbeaff;background:linear-gradient(160deg,#14243a,#060d16)}
+.ranura{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:4px 6px;border-bottom:1px solid #2c3345;font-size:12px}
+.ranura.vacia{opacity:.45}
+.ranura .rnom{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ranura .quitar{padding:0 6px;font-size:11px;line-height:1.6;background:#2a2030;border-color:#5b4a63}
+.mochila,.otrositems{margin-top:8px;display:flex;flex-direction:column;gap:4px}
+.mochila .enmochila{text-align:left;font-size:11px;padding:4px 7px;background:#2a2416;border-color:#7a6432}
+.mochila .enmochila:hover{background:#3a3220}
 .danoest{position:fixed;z-index:51;display:none;background:#1a1016;border:1px solid var(--enemy);border-radius:8px;padding:5px 9px;font-size:12px;color:#ffe3e3;box-shadow:0 8px 22px #000a;pointer-events:none;white-space:nowrap}
 .danoest b{font-size:14px;color:#ffb4b4}
 .danoest .small{font-size:11px;color:#e2b7bd}
