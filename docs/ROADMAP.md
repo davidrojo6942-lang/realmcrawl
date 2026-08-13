@@ -87,7 +87,9 @@
 - [x] **Elegir el flanco con el ratón**: el ángulo dentro de la casilla enemiga decide desde qué lado se entra, con la casilla de aproximación resaltada y cursor de espada girado o de arco al disparar (`js/render.js`, `styles.css`)
 - [x] **Rebalanceado tras la carga**, sin tocar la fórmula de daño de HOMM3 (+5% por punto de ataque, −2,5% por punto de defensa): solo `precio` y `precioMejora` en `js/datos.js`. Brecha entre facciones **67 → 13 puntos** (tolerancia 15) y clases fuera de rango **9 → 1**, en cuatro tandas medidas con `balance.js`. Queda mejor que antes de meter la carga (brecha 33). La causa real era la defensa, no la velocidad: ver `docs/IDEAS.md`
 - [ ] **La run se ha quedado corta**: 13.9 min frente al objetivo de 15–25. Los combates se cierran antes desde que las tropas se tocan una ronda antes. El rebalanceo por precio no lo ha corregido
-- [ ] **Jugar una run entera y anotar dónde aburre** — sigue sin hacerse; es lo que de verdad contesta la pregunta de si es divertido
+- [x] **Jugada una run entera y anotado dónde aburre.** El hallazgo contesta la pregunta de fondo: **los combates duran 1–2 rondas y 3–6 clics**, con el jugador superando al enemigo entre 5 y 10 veces en número toda la run (27 tropas contra 2 en el combate 2; 89 contra 10 en el 7). No hay arco táctico. Causa: el presupuesto de encuentro compra 1–3 unidades por pila mientras el jugador recluta de 8 en 8. Detalle y camino a probar en `docs/IDEAS.md`
+- [ ] **Arreglar la escala de los encuentros** — es lo que de verdad hace el juego aburrido, por delante de cualquier sprite. Subir el presupuesto de `TRAMOS` en un orden de magnitud y medir **rondas por combate**, no solo tasa de victoria
+- [ ] **Arreglos de primera impresión**: la elección de héroe dice "elige uno de estos 3" y enseña uno, con un reroll que no cambia nada; el castillo enseña secciones vacías en las primeras visitas; el registro dice "1 Ogros"
 
 **Criterio de cierre:** el autor juega una run y le apetece la siguiente.
 
