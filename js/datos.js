@@ -36,13 +36,13 @@ const UNIDADES=[
  // --- Castillo: el reino de Arn. Equilibrada y resistente (GDD) -------------
  // Siete niveles con su version mejorada. Infanteria dura, tiradores,
  // voladores y caballeria de carga.
- {id:"unidad_castillo_1",faccion:"castillo",nivel:1,hp:11,atk:4,def:5,mv:3,rarity:"Común",precio:50,lote:8,mejora:"unidad_castillo_1_mej",precioMejora:110},
- {id:"unidad_castillo_2",faccion:"castillo",nivel:2,hp:10,atk:6,def:3,mv:3,ranged:true,rarity:"Común",precio:75,lote:6,mejora:"unidad_castillo_2_mej",precioMejora:150},
- {id:"unidad_castillo_3",faccion:"castillo",nivel:3,hp:25,atk:8,def:8,mv:6,rarity:"Poco Común",precio:130,lote:4,mejora:"unidad_castillo_3_mej",precioMejora:220,hab:{vuelo:true}},
- {id:"unidad_castillo_4",faccion:"castillo",nivel:4,hp:35,atk:10,def:9,mv:4,rarity:"Poco Común",precio:175,lote:3,mejora:"unidad_castillo_4_mej",precioMejora:260},
- {id:"unidad_castillo_5",faccion:"castillo",nivel:5,hp:30,atk:12,def:7,mv:4,ranged:true,rarity:"Raro",precio:220,lote:3,mejora:"unidad_castillo_5_mej",precioMejora:300},
- {id:"unidad_castillo_6",faccion:"castillo",nivel:6,hp:100,atk:15,def:15,mv:7,rarity:"Épico",precio:360,lote:2,mejora:"unidad_castillo_6_mej",precioMejora:420,hab:{sinRespuesta:true}},
- {id:"unidad_castillo_7",faccion:"castillo",nivel:7,hp:180,atk:20,def:20,mv:6,rarity:"Legendario",precio:620,lote:1,mejora:"unidad_castillo_7_mej",precioMejora:700,hab:{vuelo:true}},
+ {id:"unidad_castillo_1",faccion:"castillo",nivel:1,hp:11,atk:4,def:5,mv:3,rarity:"Común",precio:60,lote:8,mejora:"unidad_castillo_1_mej",precioMejora:110},
+ {id:"unidad_castillo_2",faccion:"castillo",nivel:2,hp:10,atk:6,def:3,mv:3,ranged:true,rarity:"Común",precio:90,lote:6,mejora:"unidad_castillo_2_mej",precioMejora:150},
+ {id:"unidad_castillo_3",faccion:"castillo",nivel:3,hp:25,atk:8,def:8,mv:6,rarity:"Poco Común",precio:160,lote:4,mejora:"unidad_castillo_3_mej",precioMejora:220,hab:{vuelo:true}},
+ {id:"unidad_castillo_4",faccion:"castillo",nivel:4,hp:35,atk:10,def:9,mv:4,rarity:"Poco Común",precio:210,lote:3,mejora:"unidad_castillo_4_mej",precioMejora:260},
+ {id:"unidad_castillo_5",faccion:"castillo",nivel:5,hp:30,atk:12,def:7,mv:4,ranged:true,rarity:"Raro",precio:270,lote:3,mejora:"unidad_castillo_5_mej",precioMejora:300},
+ {id:"unidad_castillo_6",faccion:"castillo",nivel:6,hp:100,atk:15,def:15,mv:7,rarity:"Épico",precio:435,lote:2,mejora:"unidad_castillo_6_mej",precioMejora:420,hab:{sinRespuesta:true}},
+ {id:"unidad_castillo_7",faccion:"castillo",nivel:7,hp:180,atk:20,def:20,mv:6,rarity:"Legendario",precio:750,lote:1,mejora:"unidad_castillo_7_mej",precioMejora:700,hab:{vuelo:true}},
  {id:"unidad_castillo_1_mej",faccion:"castillo",nivel:1,mejorada:true,hp:13,atk:5,def:7,mv:4,rarity:"Poco Común"},
  {id:"unidad_castillo_2_mej",faccion:"castillo",nivel:2,mejorada:true,hp:11,atk:7,def:4,mv:4,ranged:true,rarity:"Raro",hab:{dobleAtaque:true}},
  {id:"unidad_castillo_3_mej",faccion:"castillo",nivel:3,mejorada:true,hp:30,atk:10,def:10,mv:7,rarity:"Raro",hab:{vuelo:true,sinRespuesta:true}},
@@ -55,13 +55,13 @@ const UNIDADES=[
  // --- Necropolis: el Osario de Vhal. Repone sus bajas con las del enemigo ---
  // Todas llevan sinMoral: los muertos ni se animan ni se acobardan. Pierden
  // los turnos extra por moral, que es lo que paga la reanimacion.
- {id:"unidad_necropolis_1",faccion:"necropolis",nivel:1,hp:9,atk:4,def:4,mv:3,rarity:"Común",precio:45,lote:10,mejora:"unidad_necropolis_1_mej",precioMejora:100,hab:{sinMoral:true}},
- {id:"unidad_necropolis_2",faccion:"necropolis",nivel:2,hp:20,atk:6,def:5,mv:3,rarity:"Común",precio:70,lote:6,mejora:"unidad_necropolis_2_mej",precioMejora:140,hab:{sinMoral:true}},
- {id:"unidad_necropolis_3",faccion:"necropolis",nivel:3,hp:19,atk:7,def:7,mv:5,rarity:"Poco Común",precio:115,lote:4,mejora:"unidad_necropolis_3_mej",precioMejora:200,hab:{sinMoral:true,vuelo:true}},
- {id:"unidad_necropolis_4",faccion:"necropolis",nivel:4,hp:32,atk:11,def:9,mv:6,rarity:"Poco Común",precio:185,lote:3,mejora:"unidad_necropolis_4_mej",precioMejora:280,hab:{sinMoral:true,drenaje:50}},
- {id:"unidad_necropolis_5",faccion:"necropolis",nivel:5,hp:28,atk:13,def:10,mv:4,ranged:true,rarity:"Raro",precio:160,lote:4,mejora:"unidad_necropolis_5_mej",precioMejora:320,hab:{sinMoral:true}},
- {id:"unidad_necropolis_6",faccion:"necropolis",nivel:6,hp:95,atk:16,def:16,mv:7,rarity:"Épico",precio:365,lote:2,mejora:"unidad_necropolis_6_mej",precioMejora:440,hab:{sinMoral:true,sinRespuesta:true}},
- {id:"unidad_necropolis_7",faccion:"necropolis",nivel:7,hp:150,atk:19,def:17,mv:7,rarity:"Legendario",precio:555,lote:1,mejora:"unidad_necropolis_7_mej",precioMejora:650,hab:{sinMoral:true,vuelo:true}},
+ {id:"unidad_necropolis_1",faccion:"necropolis",nivel:1,hp:9,atk:4,def:4,mv:3,rarity:"Común",precio:75,lote:10,mejora:"unidad_necropolis_1_mej",precioMejora:100,hab:{sinMoral:true}},
+ {id:"unidad_necropolis_2",faccion:"necropolis",nivel:2,hp:20,atk:6,def:5,mv:3,rarity:"Común",precio:120,lote:6,mejora:"unidad_necropolis_2_mej",precioMejora:140,hab:{sinMoral:true}},
+ {id:"unidad_necropolis_3",faccion:"necropolis",nivel:3,hp:19,atk:7,def:7,mv:5,rarity:"Poco Común",precio:200,lote:4,mejora:"unidad_necropolis_3_mej",precioMejora:200,hab:{sinMoral:true,vuelo:true}},
+ {id:"unidad_necropolis_4",faccion:"necropolis",nivel:4,hp:32,atk:11,def:9,mv:6,rarity:"Poco Común",precio:320,lote:3,mejora:"unidad_necropolis_4_mej",precioMejora:280,hab:{sinMoral:true,drenaje:50}},
+ {id:"unidad_necropolis_5",faccion:"necropolis",nivel:5,hp:28,atk:13,def:10,mv:4,ranged:true,rarity:"Raro",precio:275,lote:4,mejora:"unidad_necropolis_5_mej",precioMejora:320,hab:{sinMoral:true}},
+ {id:"unidad_necropolis_6",faccion:"necropolis",nivel:6,hp:95,atk:16,def:16,mv:7,rarity:"Épico",precio:625,lote:2,mejora:"unidad_necropolis_6_mej",precioMejora:440,hab:{sinMoral:true,sinRespuesta:true}},
+ {id:"unidad_necropolis_7",faccion:"necropolis",nivel:7,hp:150,atk:19,def:17,mv:7,rarity:"Legendario",precio:950,lote:1,mejora:"unidad_necropolis_7_mej",precioMejora:650,hab:{sinMoral:true,vuelo:true}},
  {id:"unidad_necropolis_1_mej",faccion:"necropolis",nivel:1,mejorada:true,hp:11,atk:5,def:5,mv:4,rarity:"Poco Común",hab:{sinMoral:true}},
  {id:"unidad_necropolis_2_mej",faccion:"necropolis",nivel:2,mejorada:true,hp:22,atk:6,def:6,mv:3,rarity:"Raro",hab:{sinMoral:true,alGolpear:{efecto:"veneno",rondas:2,valor:5}}},
  {id:"unidad_necropolis_3_mej",faccion:"necropolis",nivel:3,mejorada:true,hp:22,atk:9,def:8,mv:7,rarity:"Raro",hab:{sinMoral:true,vuelo:true,alGolpear:{efecto:"debilita",rondas:2,valor:2}}},
@@ -74,13 +74,13 @@ const UNIDADES=[
  // --- Fortaleza: las Estepas de Gorr. Pega fuerte y aguanta poco -----------
  // Ataque alto y defensa baja frente a Castillo, y moral propia en algunas:
  // la furia son turnos extra.
- {id:"unidad_fortaleza_1",faccion:"fortaleza",nivel:1,hp:10,atk:6,def:2,mv:4,rarity:"Común",precio:80,lote:9,mejora:"unidad_fortaleza_1_mej",precioMejora:100},
- {id:"unidad_fortaleza_2",faccion:"fortaleza",nivel:2,hp:16,atk:8,def:3,mv:6,rarity:"Común",precio:145,lote:6,mejora:"unidad_fortaleza_2_mej",precioMejora:160,hab:{dobleAtaque:true}},
- {id:"unidad_fortaleza_3",faccion:"fortaleza",nivel:3,hp:18,atk:9,def:4,mv:3,ranged:true,rarity:"Poco Común",precio:215,lote:5,mejora:"unidad_fortaleza_3_mej",precioMejora:200},
- {id:"unidad_fortaleza_4",faccion:"fortaleza",nivel:4,hp:45,atk:12,def:6,mv:4,rarity:"Poco Común",precio:335,lote:3,mejora:"unidad_fortaleza_4_mej",precioMejora:260,moral:1},
- {id:"unidad_fortaleza_5",faccion:"fortaleza",nivel:5,hp:38,atk:14,def:8,mv:7,rarity:"Raro",precio:395,lote:3,mejora:"unidad_fortaleza_5_mej",precioMejora:300,hab:{vuelo:true}},
- {id:"unidad_fortaleza_6",faccion:"fortaleza",nivel:6,hp:80,atk:18,def:12,mv:6,ranged:true,rarity:"Épico",precio:600,lote:2,mejora:"unidad_fortaleza_6_mej",precioMejora:400,hab:{area:true}},
- {id:"unidad_fortaleza_7",faccion:"fortaleza",nivel:7,hp:160,atk:25,def:15,mv:6,rarity:"Legendario",precio:1020,lote:1,mejora:"unidad_fortaleza_7_mej",precioMejora:680,moral:1},
+ {id:"unidad_fortaleza_1",faccion:"fortaleza",nivel:1,hp:10,atk:6,def:2,mv:4,rarity:"Común",precio:90,lote:9,mejora:"unidad_fortaleza_1_mej",precioMejora:100},
+ {id:"unidad_fortaleza_2",faccion:"fortaleza",nivel:2,hp:16,atk:8,def:3,mv:6,rarity:"Común",precio:165,lote:6,mejora:"unidad_fortaleza_2_mej",precioMejora:160,hab:{dobleAtaque:true}},
+ {id:"unidad_fortaleza_3",faccion:"fortaleza",nivel:3,hp:18,atk:9,def:4,mv:3,ranged:true,rarity:"Poco Común",precio:245,lote:5,mejora:"unidad_fortaleza_3_mej",precioMejora:200},
+ {id:"unidad_fortaleza_4",faccion:"fortaleza",nivel:4,hp:45,atk:12,def:6,mv:4,rarity:"Poco Común",precio:385,lote:3,mejora:"unidad_fortaleza_4_mej",precioMejora:260,moral:1},
+ {id:"unidad_fortaleza_5",faccion:"fortaleza",nivel:5,hp:38,atk:14,def:8,mv:7,rarity:"Raro",precio:455,lote:3,mejora:"unidad_fortaleza_5_mej",precioMejora:300,hab:{vuelo:true}},
+ {id:"unidad_fortaleza_6",faccion:"fortaleza",nivel:6,hp:80,atk:18,def:12,mv:6,ranged:true,rarity:"Épico",precio:690,lote:2,mejora:"unidad_fortaleza_6_mej",precioMejora:400,hab:{area:true}},
+ {id:"unidad_fortaleza_7",faccion:"fortaleza",nivel:7,hp:160,atk:25,def:15,mv:6,rarity:"Legendario",precio:1175,lote:1,mejora:"unidad_fortaleza_7_mej",precioMejora:680,moral:1},
  {id:"unidad_fortaleza_1_mej",faccion:"fortaleza",nivel:1,mejorada:true,hp:12,atk:7,def:3,mv:5,rarity:"Poco Común"},
  {id:"unidad_fortaleza_2_mej",faccion:"fortaleza",nivel:2,mejorada:true,hp:18,atk:10,def:3,mv:8,rarity:"Raro",hab:{dobleAtaque:true,sinRespuesta:true}},
  {id:"unidad_fortaleza_3_mej",faccion:"fortaleza",nivel:3,mejorada:true,hp:20,atk:11,def:5,mv:4,ranged:true,rarity:"Raro"},
@@ -92,13 +92,13 @@ const UNIDADES=[
 
  // --- Bastion: la Espesura de Nael. Tiradores y velocidad (GDD) ------------
  // Se mueve antes que nadie y dispara pronto; aguanta menos que Castillo.
- {id:"unidad_bastion_1",faccion:"bastion",nivel:1,hp:10,atk:5,def:3,mv:6,rarity:"Común",precio:110,lote:8,mejora:"unidad_bastion_1_mej",precioMejora:110},
- {id:"unidad_bastion_2",faccion:"bastion",nivel:2,hp:20,atk:6,def:7,mv:3,rarity:"Común",precio:175,lote:5,mejora:"unidad_bastion_2_mej",precioMejora:150},
- {id:"unidad_bastion_3",faccion:"bastion",nivel:3,hp:15,atk:9,def:5,mv:6,ranged:true,rarity:"Poco Común",precio:235,lote:6,mejora:"unidad_bastion_3_mej",precioMejora:380},
- {id:"unidad_bastion_4",faccion:"bastion",nivel:4,hp:30,atk:11,def:8,mv:8,rarity:"Poco Común",precio:410,lote:3,mejora:"unidad_bastion_4_mej",precioMejora:430,hab:{vuelo:true}},
- {id:"unidad_bastion_5",faccion:"bastion",nivel:5,hp:55,atk:12,def:12,mv:3,rarity:"Raro",precio:515,lote:2,mejora:"unidad_bastion_5_mej",precioMejora:300,hab:{alGolpear:{efecto:"ralentiza",rondas:2,valor:2}}},
- {id:"unidad_bastion_6",faccion:"bastion",nivel:6,hp:90,atk:15,def:14,mv:8,rarity:"Épico",precio:800,lote:2,mejora:"unidad_bastion_6_mej",precioMejora:700,hab:{sinRespuesta:true}},
- {id:"unidad_bastion_7",faccion:"bastion",nivel:7,hp:170,atk:21,def:19,mv:8,rarity:"Legendario",precio:1375,lote:1,mejora:"unidad_bastion_7_mej",precioMejora:1150,hab:{vuelo:true}},
+ {id:"unidad_bastion_1",faccion:"bastion",nivel:1,hp:10,atk:5,def:3,mv:6,rarity:"Común",precio:90,lote:8,mejora:"unidad_bastion_1_mej",precioMejora:110},
+ {id:"unidad_bastion_2",faccion:"bastion",nivel:2,hp:20,atk:6,def:7,mv:3,rarity:"Común",precio:140,lote:5,mejora:"unidad_bastion_2_mej",precioMejora:150},
+ {id:"unidad_bastion_3",faccion:"bastion",nivel:3,hp:15,atk:9,def:5,mv:6,ranged:true,rarity:"Poco Común",precio:190,lote:6,mejora:"unidad_bastion_3_mej",precioMejora:380},
+ {id:"unidad_bastion_4",faccion:"bastion",nivel:4,hp:30,atk:11,def:8,mv:8,rarity:"Poco Común",precio:330,lote:3,mejora:"unidad_bastion_4_mej",precioMejora:430,hab:{vuelo:true}},
+ {id:"unidad_bastion_5",faccion:"bastion",nivel:5,hp:55,atk:12,def:12,mv:3,rarity:"Raro",precio:410,lote:2,mejora:"unidad_bastion_5_mej",precioMejora:300,hab:{alGolpear:{efecto:"ralentiza",rondas:2,valor:2}}},
+ {id:"unidad_bastion_6",faccion:"bastion",nivel:6,hp:90,atk:15,def:14,mv:8,rarity:"Épico",precio:640,lote:2,mejora:"unidad_bastion_6_mej",precioMejora:700,hab:{sinRespuesta:true}},
+ {id:"unidad_bastion_7",faccion:"bastion",nivel:7,hp:170,atk:21,def:19,mv:8,rarity:"Legendario",precio:1100,lote:1,mejora:"unidad_bastion_7_mej",precioMejora:1150,hab:{vuelo:true}},
  {id:"unidad_bastion_1_mej",faccion:"bastion",nivel:1,mejorada:true,hp:12,atk:6,def:4,mv:7,rarity:"Poco Común"},
  {id:"unidad_bastion_2_mej",faccion:"bastion",nivel:2,mejorada:true,hp:22,atk:7,def:9,mv:4,rarity:"Raro"},
  {id:"unidad_bastion_3_mej",faccion:"bastion",nivel:3,mejorada:true,hp:17,atk:10,def:6,mv:7,ranged:true,rarity:"Raro",hab:{dobleAtaque:true}},
@@ -111,13 +111,13 @@ const UNIDADES=[
  // --- Torre: la Torre de Sael. Cara pero letal (GDD) -----------------------
  // Precios por encima de todas y estadisticas para pagarlos: menos tropa en el
  // tablero, pero cada pila pesa mas.
- {id:"unidad_torre_1",faccion:"torre",nivel:1,hp:8,atk:4,def:3,mv:4,rarity:"Común",precio:55,lote:7,mejora:"unidad_torre_1_mej",precioMejora:120},
- {id:"unidad_torre_2",faccion:"torre",nivel:2,hp:16,atk:6,def:8,mv:6,rarity:"Común",precio:90,lote:5,mejora:"unidad_torre_2_mej",precioMejora:170,hab:{vuelo:true}},
- {id:"unidad_torre_3",faccion:"torre",nivel:3,hp:30,atk:7,def:10,mv:3,rarity:"Poco Común",precio:150,lote:4,mejora:"unidad_torre_3_mej",precioMejora:230},
- {id:"unidad_torre_4",faccion:"torre",nivel:4,hp:22,atk:12,def:7,mv:4,ranged:true,rarity:"Poco Común",precio:210,lote:4,mejora:"unidad_torre_4_mej",precioMejora:270},
- {id:"unidad_torre_5",faccion:"torre",nivel:5,hp:40,atk:14,def:10,mv:7,rarity:"Raro",precio:270,lote:3,mejora:"unidad_torre_5_mej",precioMejora:330,hab:{vuelo:true}},
- {id:"unidad_torre_6",faccion:"torre",nivel:6,hp:85,atk:17,def:14,mv:6,rarity:"Épico",precio:405,lote:2,mejora:"unidad_torre_6_mej",precioMejora:450,hab:{sinRespuesta:true}},
- {id:"unidad_torre_7",faccion:"torre",nivel:7,hp:190,atk:23,def:21,mv:6,ranged:true,rarity:"Legendario",precio:720,lote:1,mejora:"unidad_torre_7_mej",precioMejora:760},
+ {id:"unidad_torre_1",faccion:"torre",nivel:1,hp:8,atk:4,def:3,mv:4,rarity:"Común",precio:30,lote:7,mejora:"unidad_torre_1_mej",precioMejora:120},
+ {id:"unidad_torre_2",faccion:"torre",nivel:2,hp:16,atk:6,def:8,mv:6,rarity:"Común",precio:55,lote:5,mejora:"unidad_torre_2_mej",precioMejora:170,hab:{vuelo:true}},
+ {id:"unidad_torre_3",faccion:"torre",nivel:3,hp:30,atk:7,def:10,mv:3,rarity:"Poco Común",precio:85,lote:4,mejora:"unidad_torre_3_mej",precioMejora:230},
+ {id:"unidad_torre_4",faccion:"torre",nivel:4,hp:22,atk:12,def:7,mv:4,ranged:true,rarity:"Poco Común",precio:120,lote:4,mejora:"unidad_torre_4_mej",precioMejora:270},
+ {id:"unidad_torre_5",faccion:"torre",nivel:5,hp:40,atk:14,def:10,mv:7,rarity:"Raro",precio:155,lote:3,mejora:"unidad_torre_5_mej",precioMejora:330,hab:{vuelo:true}},
+ {id:"unidad_torre_6",faccion:"torre",nivel:6,hp:85,atk:17,def:14,mv:6,rarity:"Épico",precio:230,lote:2,mejora:"unidad_torre_6_mej",precioMejora:450,hab:{sinRespuesta:true}},
+ {id:"unidad_torre_7",faccion:"torre",nivel:7,hp:190,atk:23,def:21,mv:6,ranged:true,rarity:"Legendario",precio:405,lote:1,mejora:"unidad_torre_7_mej",precioMejora:760},
  {id:"unidad_torre_1_mej",faccion:"torre",nivel:1,mejorada:true,hp:10,atk:5,def:4,mv:5,rarity:"Poco Común",ranged:true},
  {id:"unidad_torre_2_mej",faccion:"torre",nivel:2,mejorada:true,hp:18,atk:7,def:9,mv:7,rarity:"Raro",hab:{vuelo:true}},
  {id:"unidad_torre_3_mej",faccion:"torre",nivel:3,mejorada:true,hp:35,atk:9,def:12,mv:4,rarity:"Raro"},
@@ -130,13 +130,13 @@ const UNIDADES=[
  // --- Mazmorra: las Simas de Korth. Ataque puro y control (GDD) ------------
  // Pega como Fortaleza pero ademas encadena efectos: aturde, ralentiza y
  // debilita. Su precio es la fragilidad de las pilas bajas.
- {id:"unidad_mazmorra_1",faccion:"mazmorra",nivel:1,hp:9,atk:6,def:2,mv:4,rarity:"Común",precio:95,lote:9,mejora:"unidad_mazmorra_1_mej",precioMejora:110},
- {id:"unidad_mazmorra_2",faccion:"mazmorra",nivel:2,hp:14,atk:8,def:3,mv:7,rarity:"Común",precio:160,lote:6,mejora:"unidad_mazmorra_2_mej",precioMejora:160,hab:{vuelo:true}},
- {id:"unidad_mazmorra_3",faccion:"mazmorra",nivel:3,hp:22,atk:9,def:6,mv:4,ranged:true,rarity:"Poco Común",precio:245,lote:5,mejora:"unidad_mazmorra_3_mej",precioMejora:210},
- {id:"unidad_mazmorra_4",faccion:"mazmorra",nivel:4,hp:35,atk:11,def:8,mv:5,ranged:true,rarity:"Poco Común",precio:380,lote:3,mejora:"unidad_mazmorra_4_mej",precioMejora:270,hab:{alGolpear:{efecto:"ralentiza",rondas:2,valor:2}}},
- {id:"unidad_mazmorra_5",faccion:"mazmorra",nivel:5,hp:50,atk:14,def:12,mv:6,rarity:"Raro",precio:480,lote:3,mejora:"unidad_mazmorra_5_mej",precioMejora:320,moral:1},
- {id:"unidad_mazmorra_6",faccion:"mazmorra",nivel:6,hp:80,atk:18,def:13,mv:9,rarity:"Épico",precio:710,lote:2,mejora:"unidad_mazmorra_6_mej",precioMejora:430,hab:{vuelo:true,alGolpear:{efecto:"veneno",rondas:2,valor:6}}},
- {id:"unidad_mazmorra_7",faccion:"mazmorra",nivel:7,hp:175,atk:24,def:18,mv:8,rarity:"Legendario",precio:1280,lote:1,mejora:"unidad_mazmorra_7_mej",precioMejora:720,hab:{vuelo:true}},
+ {id:"unidad_mazmorra_1",faccion:"mazmorra",nivel:1,hp:9,atk:6,def:2,mv:4,rarity:"Común",precio:70,lote:9,mejora:"unidad_mazmorra_1_mej",precioMejora:110},
+ {id:"unidad_mazmorra_2",faccion:"mazmorra",nivel:2,hp:14,atk:8,def:3,mv:7,rarity:"Común",precio:120,lote:6,mejora:"unidad_mazmorra_2_mej",precioMejora:160,hab:{vuelo:true}},
+ {id:"unidad_mazmorra_3",faccion:"mazmorra",nivel:3,hp:22,atk:9,def:6,mv:4,ranged:true,rarity:"Poco Común",precio:190,lote:5,mejora:"unidad_mazmorra_3_mej",precioMejora:210},
+ {id:"unidad_mazmorra_4",faccion:"mazmorra",nivel:4,hp:35,atk:11,def:8,mv:5,ranged:true,rarity:"Poco Común",precio:295,lote:3,mejora:"unidad_mazmorra_4_mej",precioMejora:270,hab:{alGolpear:{efecto:"ralentiza",rondas:2,valor:2}}},
+ {id:"unidad_mazmorra_5",faccion:"mazmorra",nivel:5,hp:50,atk:14,def:12,mv:6,rarity:"Raro",precio:370,lote:3,mejora:"unidad_mazmorra_5_mej",precioMejora:320,moral:1},
+ {id:"unidad_mazmorra_6",faccion:"mazmorra",nivel:6,hp:80,atk:18,def:13,mv:9,rarity:"Épico",precio:545,lote:2,mejora:"unidad_mazmorra_6_mej",precioMejora:430,hab:{vuelo:true,alGolpear:{efecto:"veneno",rondas:2,valor:6}}},
+ {id:"unidad_mazmorra_7",faccion:"mazmorra",nivel:7,hp:175,atk:24,def:18,mv:8,rarity:"Legendario",precio:980,lote:1,mejora:"unidad_mazmorra_7_mej",precioMejora:720,hab:{vuelo:true}},
  {id:"unidad_mazmorra_1_mej",faccion:"mazmorra",nivel:1,mejorada:true,hp:11,atk:7,def:3,mv:5,rarity:"Poco Común"},
  {id:"unidad_mazmorra_2_mej",faccion:"mazmorra",nivel:2,mejorada:true,hp:16,atk:9,def:4,mv:9,rarity:"Raro",hab:{vuelo:true,sinRespuesta:true}},
  {id:"unidad_mazmorra_3_mej",faccion:"mazmorra",nivel:3,mejorada:true,hp:25,atk:11,def:7,mv:5,ranged:true,rarity:"Raro",hab:{alGolpear:{efecto:"debilita",rondas:2,valor:2}}},
@@ -149,13 +149,13 @@ const UNIDADES=[
  // --- Inferno: la Hoguera de Ruun. Dano y sacrificio (GDD) ----------------
  // Cada pila propia que cae enfurece al resto: es la unica faccion a la que
  // le sirve de algo perder tropas.
- {id:"unidad_inferno_1",faccion:"inferno",nivel:1,hp:8,atk:5,def:3,mv:5,rarity:"Común",precio:70,lote:9,mejora:"unidad_inferno_1_mej",precioMejora:100},
- {id:"unidad_inferno_2",faccion:"inferno",nivel:2,hp:15,atk:8,def:4,mv:4,ranged:true,rarity:"Común",precio:145,lote:5,mejora:"unidad_inferno_2_mej",precioMejora:170},
- {id:"unidad_inferno_3",faccion:"inferno",nivel:3,hp:22,atk:9,def:5,mv:8,rarity:"Poco Común",precio:210,lote:4,mejora:"unidad_inferno_3_mej",precioMejora:210,hab:{area:true}},
- {id:"unidad_inferno_4",faccion:"inferno",nivel:4,hp:38,atk:11,def:9,mv:5,rarity:"Poco Común",precio:295,lote:3,mejora:"unidad_inferno_4_mej",precioMejora:260},
- {id:"unidad_inferno_5",faccion:"inferno",nivel:5,hp:48,atk:14,def:11,mv:6,rarity:"Raro",precio:385,lote:3,mejora:"unidad_inferno_5_mej",precioMejora:310,hab:{alGolpear:{efecto:"debilita",rondas:2,valor:2}}},
- {id:"unidad_inferno_6",faccion:"inferno",nivel:6,hp:75,atk:18,def:12,mv:9,rarity:"Épico",precio:570,lote:2,mejora:"unidad_inferno_6_mej",precioMejora:420,hab:{vuelo:true}},
- {id:"unidad_inferno_7",faccion:"inferno",nivel:7,hp:165,atk:25,def:20,mv:9,rarity:"Legendario",precio:1055,lote:1,mejora:"unidad_inferno_7_mej",precioMejora:730,hab:{vuelo:true,sinRespuesta:true}},
+ {id:"unidad_inferno_1",faccion:"inferno",nivel:1,hp:8,atk:5,def:3,mv:5,rarity:"Común",precio:60,lote:9,mejora:"unidad_inferno_1_mej",precioMejora:100},
+ {id:"unidad_inferno_2",faccion:"inferno",nivel:2,hp:15,atk:8,def:4,mv:4,ranged:true,rarity:"Común",precio:125,lote:5,mejora:"unidad_inferno_2_mej",precioMejora:170},
+ {id:"unidad_inferno_3",faccion:"inferno",nivel:3,hp:22,atk:9,def:5,mv:8,rarity:"Poco Común",precio:180,lote:4,mejora:"unidad_inferno_3_mej",precioMejora:210,hab:{area:true}},
+ {id:"unidad_inferno_4",faccion:"inferno",nivel:4,hp:38,atk:11,def:9,mv:5,rarity:"Poco Común",precio:250,lote:3,mejora:"unidad_inferno_4_mej",precioMejora:260},
+ {id:"unidad_inferno_5",faccion:"inferno",nivel:5,hp:48,atk:14,def:11,mv:6,rarity:"Raro",precio:325,lote:3,mejora:"unidad_inferno_5_mej",precioMejora:310,hab:{alGolpear:{efecto:"debilita",rondas:2,valor:2}}},
+ {id:"unidad_inferno_6",faccion:"inferno",nivel:6,hp:75,atk:18,def:12,mv:9,rarity:"Épico",precio:485,lote:2,mejora:"unidad_inferno_6_mej",precioMejora:420,hab:{vuelo:true}},
+ {id:"unidad_inferno_7",faccion:"inferno",nivel:7,hp:165,atk:25,def:20,mv:9,rarity:"Legendario",precio:895,lote:1,mejora:"unidad_inferno_7_mej",precioMejora:730,hab:{vuelo:true,sinRespuesta:true}},
  {id:"unidad_inferno_1_mej",faccion:"inferno",nivel:1,mejorada:true,hp:10,atk:6,def:3,mv:6,rarity:"Poco Común"},
  {id:"unidad_inferno_2_mej",faccion:"inferno",nivel:2,mejorada:true,hp:17,atk:10,def:5,mv:5,ranged:true,rarity:"Raro",hab:{alGolpear:{efecto:"veneno",rondas:2,valor:5}}},
  {id:"unidad_inferno_3_mej",faccion:"inferno",nivel:3,mejorada:true,hp:25,atk:11,def:6,mv:9,rarity:"Raro",hab:{area:true,sinRespuesta:true}},
@@ -167,13 +167,13 @@ const UNIDADES=[
 
  // --- Ciudadela: los Pantanos de Zurr. Defensa y venenos (GDD) ------------
  // La mas lenta y la mas dura: aguanta mientras el veneno hace el trabajo.
- {id:"unidad_ciudadela_1",faccion:"ciudadela",nivel:1,hp:12,atk:4,def:5,mv:3,rarity:"Común",precio:80,lote:8,mejora:"unidad_ciudadela_1_mej",precioMejora:110},
- {id:"unidad_ciudadela_2",faccion:"ciudadela",nivel:2,hp:14,atk:6,def:5,mv:3,ranged:true,rarity:"Común",precio:130,lote:6,mejora:"unidad_ciudadela_2_mej",precioMejora:160,hab:{alGolpear:{efecto:"veneno",rondas:2,valor:6}}},
- {id:"unidad_ciudadela_3",faccion:"ciudadela",nivel:3,hp:28,atk:8,def:9,mv:4,rarity:"Poco Común",precio:210,lote:4,mejora:"unidad_ciudadela_3_mej",precioMejora:220,hab:{alGolpear:{efecto:"ralentiza",rondas:2,valor:2}}},
- {id:"unidad_ciudadela_4",faccion:"ciudadela",nivel:4,hp:45,atk:10,def:12,mv:4,rarity:"Poco Común",precio:300,lote:3,mejora:"unidad_ciudadela_4_mej",precioMejora:260,hab:{alGolpear:{efecto:"veneno",rondas:3,valor:9}}},
- {id:"unidad_ciudadela_5",faccion:"ciudadela",nivel:5,hp:60,atk:13,def:14,mv:5,rarity:"Raro",precio:390,lote:2,mejora:"unidad_ciudadela_5_mej",precioMejora:310,hab:{alGolpear:{efecto:"debilita",rondas:2,valor:3}}},
- {id:"unidad_ciudadela_6",faccion:"ciudadela",nivel:6,hp:95,atk:16,def:17,mv:5,rarity:"Épico",precio:565,lote:2,mejora:"unidad_ciudadela_6_mej",precioMejora:410,hab:{sinRespuesta:true}},
- {id:"unidad_ciudadela_7",faccion:"ciudadela",nivel:7,hp:200,atk:20,def:22,mv:5,rarity:"Legendario",precio:995,lote:1,mejora:"unidad_ciudadela_7_mej",precioMejora:700,hab:{area:true}},
+ {id:"unidad_ciudadela_1",faccion:"ciudadela",nivel:1,hp:12,atk:4,def:5,mv:3,rarity:"Común",precio:70,lote:8,mejora:"unidad_ciudadela_1_mej",precioMejora:110},
+ {id:"unidad_ciudadela_2",faccion:"ciudadela",nivel:2,hp:14,atk:6,def:5,mv:3,ranged:true,rarity:"Común",precio:115,lote:6,mejora:"unidad_ciudadela_2_mej",precioMejora:160,hab:{alGolpear:{efecto:"veneno",rondas:2,valor:6}}},
+ {id:"unidad_ciudadela_3",faccion:"ciudadela",nivel:3,hp:28,atk:8,def:9,mv:4,rarity:"Poco Común",precio:190,lote:4,mejora:"unidad_ciudadela_3_mej",precioMejora:220,hab:{alGolpear:{efecto:"ralentiza",rondas:2,valor:2}}},
+ {id:"unidad_ciudadela_4",faccion:"ciudadela",nivel:4,hp:45,atk:10,def:12,mv:4,rarity:"Poco Común",precio:270,lote:3,mejora:"unidad_ciudadela_4_mej",precioMejora:260,hab:{alGolpear:{efecto:"veneno",rondas:3,valor:9}}},
+ {id:"unidad_ciudadela_5",faccion:"ciudadela",nivel:5,hp:60,atk:13,def:14,mv:5,rarity:"Raro",precio:350,lote:2,mejora:"unidad_ciudadela_5_mej",precioMejora:310,hab:{alGolpear:{efecto:"debilita",rondas:2,valor:3}}},
+ {id:"unidad_ciudadela_6",faccion:"ciudadela",nivel:6,hp:95,atk:16,def:17,mv:5,rarity:"Épico",precio:510,lote:2,mejora:"unidad_ciudadela_6_mej",precioMejora:410,hab:{sinRespuesta:true}},
+ {id:"unidad_ciudadela_7",faccion:"ciudadela",nivel:7,hp:200,atk:20,def:22,mv:5,rarity:"Legendario",precio:895,lote:1,mejora:"unidad_ciudadela_7_mej",precioMejora:700,hab:{area:true}},
  {id:"unidad_ciudadela_1_mej",faccion:"ciudadela",nivel:1,mejorada:true,hp:14,atk:5,def:7,mv:4,rarity:"Poco Común"},
  {id:"unidad_ciudadela_2_mej",faccion:"ciudadela",nivel:2,mejorada:true,hp:16,atk:7,def:6,mv:4,ranged:true,rarity:"Raro",hab:{alGolpear:{efecto:"veneno",rondas:3,valor:9}}},
  {id:"unidad_ciudadela_3_mej",faccion:"ciudadela",nivel:3,mejorada:true,hp:32,atk:10,def:11,mv:5,rarity:"Raro",hab:{alGolpear:{efecto:"aturde",rondas:1,valor:1}}},
@@ -421,20 +421,48 @@ const TRAMOS=[
  // sirvio: el redondeo de `presupuesto/precio` a enteros pequeños se lo tragaba
  // casi entero. Lo que si movio la dificultad fue arreglar la vida de las pilas
  // enemigas en `startCombat` (js/combate.js).
- {hasta:2, presupuesto:70, pilas:2, niveles:[1,2], neutral:1.0},
- {hasta:4, presupuesto:110, pilas:2, niveles:[1,2], neutral:0.7},
- {hasta:6, presupuesto:150, pilas:3, niveles:[1,3], neutral:0.45},
- {hasta:8, presupuesto:210, pilas:3, niveles:[2,4], neutral:0.15}
+ // Presupuesto x5 sobre el original.
+//
+// Jugando una run entera salio que los combates duraban 1-2 rondas y 3-6 clics:
+// el presupuesto viejo (70-210) repartido entre 2-3 pilas compraba 1-3 unidades
+// por pila, mientras el jugador recluta de 8 en 8. El enemigo nunca era un
+// ejercito. La escala estaba mal por un factor de cinco, no por un 35%.
+ // La base de los primeros tramos tiene que dar para un GRUPO por pila, no para
+ // un bicho: con 175 no llegaba a tres unidades de nada y el combate 1 era "1
+ // Ogros" contra dieciseis tropas. De ahi en adelante manda ESCALA_JUGADOR.
+ {hasta:2, presupuesto:400, pilas:2, niveles:[1,2], neutral:1.0},
+ {hasta:4, presupuesto:500, pilas:2, niveles:[1,2], neutral:0.7},
+ {hasta:6, presupuesto:375, pilas:3, niveles:[1,3], neutral:0.45},
+ {hasta:8, presupuesto:525, pilas:3, niveles:[2,4], neutral:0.15}
 ];
 // Las neutrales no tienen precio (no se compran), asi que se les pone uno solo
 // para poder medirlas con la misma vara que al resto.
 const PRECIO_NEUTRAL={unidad_neutral_1:45,unidad_neutral_2:110,unidad_neutral_3:70,unidad_neutral_4:75};
+// Oro de presupuesto enemigo por cada punto de vida del ejercito del jugador.
+// Se calibra con
+// `node tests/sim.js --tiempos` mirando "tropas al empezar (yo vs enemigo)".
+const ESCALA_JUGADOR=0.30;
 
 function tramoDe(stage){return TRAMOS.find(t=>stage<=t.hasta)||TRAMOS[TRAMOS.length-1]}
 function precioDeCombate(u){return u.precio||PRECIO_NEUTRAL[u.id]||100}
 
 // Ejercito enemigo del combate `stage`. La faccion del jugador nunca sale
 // enfrente: pelear contra tu propio espejo quita la gracia de haber elegido.
+// Vida total del ejercito que lleva el jugador ahora mismo.
+//
+// Hace falta porque el jugador ACUMULA tropas toda la run (compra lotes de 8 o
+// 10 cada visita) mientras el enemigo se rehacia cada combate desde una cifra
+// fija de tabla. Resultado medido: el jugador llegaba a superarle 5 veces en
+// numero y los combates se resolvian en 1,9 rondas.
+//
+// Se mide en VIDA y no en oro a proposito. Con el valor en oro, una faccion
+// encarecida para balancearla recibia enemigos mas grandes justo por estar
+// encarecida: el precio es una perilla de balance y acabaria realimentandose
+// sola. Medido: por ese camino Bastion se hundio al 3% de victorias. La vida es
+// una estadistica del juego, no una perilla, y no tiene ese problema.
+function fuerzaEjercitoJugador(){
+ return (S.units||[]).filter(u=>u.alive&&u.n>0).reduce((suma,u)=>suma+Math.max(0,u.hp),0);
+}
 function generarEncuentro(stage,faccionJugador){
  const tramo=tramoDe(stage);
  const neutrales=UNIDADES.filter(u=>u.faccion==="neutral");
@@ -449,10 +477,22 @@ function generarEncuentro(stage,faccionJugador){
  // El presupuesto se reparte entre las pilas; cada una compra lo que puede al
  // precio real de la unidad, sin más multiplicadores — o el gasto efectivo se
  // dispara segun el lote de cada una y deja de significar lo que dice.
- const porPila=tramo.presupuesto/tramo.pilas;
+ // Base de tabla (marca el arranque) mas una parte de lo que vale tu ejercito
+ // (mantiene la tension segun creces). ESCALA_JUGADOR por debajo de 1 deja que
+ // el jugador siga sintiendose mas fuerte segun avanza, que es la gracia.
+ const presupuesto=tramo.presupuesto+ESCALA_JUGADOR*fuerzaEjercitoJugador();
+ const porPila=presupuesto/tramo.pilas;
+ // Una pila tiene que parecer un grupo, no un bicho suelto. Antes se elegia la
+ // unidad al azar y se compraba lo que diera: con presupuesto corto y una
+ // unidad cara salia "1 Ogros" contra tus dieciseis tropas. Ahora se prefieren
+ // las que el presupuesto permite en cantidad, y solo se cae en las caras si no
+ // hay otra cosa.
+ const MINIMO_POR_PILA=3;
+ const asequibles=bolsa.filter(u=>porPila/precioDeCombate(u)>=MINIMO_POR_PILA);
+ const eligeDe=asequibles.length?asequibles:bolsa;
  const salida=[];
  for(let i=0;i<tramo.pilas;i++){
-   const u=bolsa[rand(bolsa.length)];
+   const u=eligeDe[rand(eligeDe.length)];
    const cuantas=Math.max(1,Math.round(porPila/precioDeCombate(u)));
    salida.push([u.id,cuantas]);
  }

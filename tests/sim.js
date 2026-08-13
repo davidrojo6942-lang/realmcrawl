@@ -288,6 +288,19 @@ function jugarPartida(codigo, indiceHeroe, semilla) {
       if (S.phase === 'combat') {
         if (S.enemy.some(e => e.boss)) informe.peleoConJefe = true;
         informe.combates = Math.max(informe.combates, S.stage);
+        // Cuantas rondas dura cada combate y con cuantas tropas se llega a el.
+        // Es la medida de si hay batalla o solo tramite: jugando una run entera
+        // salieron 1-2 rondas por combate con el jugador 5-10 veces por encima
+        // en numero, y eso no se ve en la tasa de victoria.
+        informe.rondasPorCombate = informe.rondasPorCombate || {};
+        informe.rondasPorCombate[S.stage] = S.round || 1;
+        if (!informe.fuerzas) informe.fuerzas = {};
+        if (!informe.fuerzas[S.stage]) {
+          informe.fuerzas[S.stage] = {
+            mias: S.units.reduce((s, u) => s + (u.alive ? u.n : 0), 0),
+            suyas: S.enemy.reduce((s, e) => s + (e.alive ? e.n : 0), 0)
+          };
+        }
         turnoDeCombate(api, informe);
       } else if (S.phase === 'level') {
         informe.subidasDeNivel.push(S.stage);
@@ -437,6 +450,18 @@ function main() {
       '  combates: ' + media('combates').toFixed(1));
     console.log('  construcciones: ' + media('construcciones').toFixed(1) +
       '  compras: ' + media('compras').toFixed(1));
+    // Rondas por combate y desequilibrio de fuerzas: la medida de si hay
+    // batalla o solo tramite. La tasa de victoria no lo ve.
+    let rondas = 0, cuantos = 0, mias = 0, suyas = 0;
+    for (const i of buenas) {
+      for (const k of Object.keys(i.rondasPorCombate || {})) { rondas += i.rondasPorCombate[k]; cuantos++; }
+      for (const k of Object.keys(i.fuerzas || {})) { mias += i.fuerzas[k].mias; suyas += i.fuerzas[k].suyas; }
+    }
+    if (cuantos) {
+      console.log('  rondas por combate: ' + (rondas / cuantos).toFixed(1) +
+        '   tropas al empezar (yo vs enemigo): ' + (mias / cuantos).toFixed(0) + ' vs ' + (suyas / cuantos).toFixed(0) +
+        '   (x' + (mias / Math.max(1, suyas)).toFixed(1) + ')');
+    }
     console.log('');
   }
 

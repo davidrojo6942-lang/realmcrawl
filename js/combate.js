@@ -241,6 +241,22 @@ function alCaerUnidad(u){
  S.buffs.allAtk+=furia;
  log(`🔥 La caída de ${unitInfo(u).name} enfurece al ejército: +${furia} ataque.`);
 }
+// Dano por tropa a partir del ataque de la ficha.
+//
+// Estaba escrito igual en dos sitios (la estimacion que ve el jugador y el
+// golpe de verdad). Vive aqui para que no puedan separarse: si divergen, el
+// juego miente en la ficha de dano.
+//
+// El coeficiente decide cuantas rondas dura un combate. Con 0,7-1,3 una pila
+// borraba a otra en dos golpes y los combates se resolvian en 1,9 rondas de
+// media: mas tramite que batalla. Bajarlo alarga el combate sin tocar cuantas
+// tropas hay, que es lo unico que de verdad da tiempo a maniobrar. Ademas se
+// parece mas a HOMM3, donde el dano es una estadistica aparte del ataque y
+// bastante menor en proporcion a la vida.
+function danoPorTropa(ficha){
+ const min=Math.max(1,Math.round(ficha.atk*0.28));
+ return {min,max:Math.max(min,Math.round(ficha.atk*0.52))};
+}
 function estimateAttack(attacker,defender){
  const isHeroAtk=attacker.id==="hero";
  const aInfo=unitInfo(attacker);
@@ -250,7 +266,7 @@ function estimateAttack(attacker,defender){
  const atkSkill=(isHeroAtk?T.hero.atk+S.buffs.heroAtk:aInfo.atk+bonoPorTipo(attacker))+S.buffs.allAtk+modAtaque(attacker);
  const dInfo2=unitInfo(defender);
  const defSkill=(defender.id==="hero"?T.hero.def+S.buffs.heroDef:dInfo2.def)+S.buffs.allDef+(defender.defending?2:0)+modDefensa(defender);
- const dmgMin=Math.max(1,Math.round(aInfo.atk*0.7)),dmgMax=Math.max(dmgMin,Math.round(aInfo.atk*1.3));
+ const {min:dmgMin,max:dmgMax}=danoPorTropa(aInfo);
  const count=isHeroAtk?1:Math.max(1,attacker.n);
  let mult=atkSkill>=defSkill?Math.min(3,1+0.05*(atkSkill-defSkill)):Math.max(0.3,1+0.025*(atkSkill-defSkill));
  let lowTotal=Math.max(1,Math.round(dmgMin*count*mult)),highTotal=Math.max(1,Math.round(dmgMax*count*mult));
@@ -288,7 +304,7 @@ function performAttack(attacker,defender,isRetaliation,esSegundoGolpe){
  if(isHeroDef&&S.heroDodge&&rand(100)<S.heroDodge){log(`${aInfo.icon} ataca pero el héroe esquiva.`);return}
  const atkSkill=(isHeroAtk?T.hero.atk+S.buffs.heroAtk:aInfo.atk+bonoPorTipo(attacker))+S.buffs.allAtk+modAtaque(attacker);
  const defSkill=(isHeroDef?T.hero.def+S.buffs.heroDef:dInfo.def)+S.buffs.allDef+(defender.defending?2:0)+modDefensa(defender);
- const dmgMin=Math.max(1,Math.round(aInfo.atk*0.7)),dmgMax=Math.max(dmgMin,Math.round(aInfo.atk*1.3));
+ const {min:dmgMin,max:dmgMax}=danoPorTropa(aInfo);
  let perUnit=dmgMin+rand(dmgMax-dmgMin+1);
  let crit=false;
  if(isHeroAtk&&S.heroCrit&&rand(100)<S.heroCrit){perUnit*=2;crit=true}
