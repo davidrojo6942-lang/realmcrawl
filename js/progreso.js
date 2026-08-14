@@ -35,7 +35,10 @@ function progresoPorDefecto(){
   facciones:{castillo:true},
   clases:{},
   contenido:{},
-  ventajas:{oroExtra:false,rerollExtra:false,hechizoInicial:false}
+  ventajas:{oroExtra:false,rerollExtra:false,hechizoInicial:false},
+  // Que ya ha hecho el jugador alguna vez: las pistas del primer combate se
+  // apagan solas y no vuelven en la segunda partida.
+  aprendido:{}
  };
 }
 function cargarProgreso(){
@@ -115,6 +118,7 @@ function mostrarMenuPrincipal(){
   <div class="actions">
    <button onclick="newGame();showHeroSelection()">⚔️ Empezar run</button>
    <button onclick="mostrarDesbloqueos()">🔓 Desbloqueos (${PROGRESO.almas})</button>
+   <button onclick="mostrarAyuda(true)">❓ Cómo se juega</button>
   </div>`;
  document.getElementById("modal").style.display="flex";
 }

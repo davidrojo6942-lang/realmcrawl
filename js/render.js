@@ -349,7 +349,7 @@ function ocultarFicha(){
 document.addEventListener("keydown",e=>{
  if(e.key!=="Shift"||shiftPulsado)return;
  shiftPulsado=true;
- if(fichaSobre)pintarFicha(fichaSobre.id,fichaSobre.celda);
+ if(fichaSobre){pintarFicha(fichaSobre.id,fichaSobre.celda);aprendido("stats")}
 });
 document.addEventListener("keyup",e=>{if(e.key==="Shift")shiftPulsado=false});
 
@@ -479,6 +479,8 @@ function renderActions(){
  const info=unitInfo(actor);
  const waited=(S.waitedIds||[]).includes(actor.id);
  let html=`<div class="phase mio">▶ Ronda ${S.round} — te toca: ${info.icon} <b>${actor.id==="hero"?S.heroName:info.name}</b>${actor.n?` (${actor.n})`:""}</div>`;
+ const pista=pistaActual();
+ if(pista)html+=`<div class="pista">💡 ${pista}</div>`;
  if(S.hechizoPendiente){
    const h=HECHIZOS[S.hechizoPendiente];
    html+=`<div class="preview"><b>${h.icon} ${h.name}</b><div class="small">${h.texto(poderMagico())} · Haz clic en ${h.objetivo==="enemigo"?"un enemigo":"una tropa tuya"}.</div></div>`;

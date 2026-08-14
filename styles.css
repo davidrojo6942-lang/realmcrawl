@@ -137,3 +137,10 @@ body{background:radial-gradient(circle at 20% 10%,#4b3b22 0,transparent 32%),lin
   .actionbar button{padding:12px 14px}
   .ficha{max-width:min(250px,86vw)}
 }
+
+/* Ayuda y pistas */
+.pista{margin-top:6px;padding:7px 10px;background:#1d2536;border:1px solid #4a5673;border-left:3px solid var(--gold);border-radius:7px;font-size:12px;color:#dfe5f2}
+.ayuda p{margin:0 0 8px;line-height:1.5}
+.ayuda{margin-bottom:12px}
+.pista-azul{color:var(--ally);font-weight:700}
+.pista-roja{color:var(--enemy);font-weight:700}

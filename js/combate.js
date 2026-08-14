@@ -220,7 +220,7 @@ function cell(x,y){
        S.fxMove={[actor.id]:{camino}};
        log(`${nombreDe(actor)} carga contra ${nombreDe(target)}.`);
      }
-     performAttack(actor,target);advance();
+     aprendido("atacar");performAttack(actor,target);advance();
    }else{
      log(conLinea?"Objetivo fuera de alcance.":"No hay línea de tiro: algo se interpone.");render();
    }
@@ -232,7 +232,7 @@ function cell(x,y){
      const camino=caminoHasta(actor,{x,y});
      actor.x=x;actor.y=y;
      S.fxMove={[actor.id]:{camino}};
-     log(`${unitInfo(actor).name} se mueve.`);advance();
+     log(`${unitInfo(actor).name} se mueve.`);aprendido("mover");advance();
    }
    else{if(hayObstaculo(x,y))log("Ahí no se puede pasar.");render()}
    return;
