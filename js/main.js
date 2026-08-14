@@ -1,5 +1,7 @@
 // Realmcrawl — arranque.
 
+const originalDefeat=defeat;
+defeat=function(){sonar("derrota");originalDefeat()};
 const originalVictory=victory;
 victory=function(){
  // La run se gana derrotando al Señor, y punto. Antes tambien valia llegar a
@@ -14,5 +16,6 @@ victory=function(){
  }
  originalVictory();
 }
+cargarPreferenciaSonido();
 newGame();
 mostrarMenuPrincipal();

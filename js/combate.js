@@ -337,6 +337,7 @@ function performAttack(attacker,defender,isRetaliation,esSegundoGolpe){
  const dirGolpe={dx:Math.sign(defender.x-attacker.x),dy:Math.sign(defender.y-attacker.y)};
  S.fxDir[attacker.id]=dirGolpe;
  S.fxDir[defender.id]=dirGolpe;
+ sonar(ranged&&usedShot?"flecha":"golpe");
  if(ranged&&usedShot)S.fxProj.push({x1:attacker.x,y1:attacker.y,x2:defender.x,y2:defender.y,color:isHeroAtk?(S.heroColor||"#e8bd55"):(S.enemy.includes(attacker)?"#d1495b":"#4f9dde")});
  log(`${aInfo.icon} ${isHeroAtk?S.heroName:aInfo.name} ataca a ${dInfo.icon} ${isHeroDef?S.heroName:dInfo.name}${crit?" (¡CRÍTICO!)":""}${golpeSuerte>0?" 🍀 (¡suerte!)":golpeSuerte<0?" 💢 (mala suerte)":""}${ranged&&usedShot?" 🏹":""}.`);
  let danoCausado=totalDamage;
@@ -409,7 +410,7 @@ function reanimarCaidos(){
  log(`💀 Se levantan ${cuantas} ${T[tipo].name} de entre los caídos.`);
 }
 function victory(){
- S.phase="reward";
+ S.phase="reward";sonar("victoria");
  let goldGain=70+S.stage*15,xpGain=12;
  if(S.heroGoldFind)goldGain=Math.round(goldGain*(1+S.heroGoldFind/100));
  if(S.heroWisdom)xpGain=Math.round(xpGain*(1+S.heroWisdom/100));
@@ -419,7 +420,7 @@ function victory(){
  // El equipo cae peleando. Una de cada dos victorias, y siempre tras el Señor:
  // con ocho combates y el jefe salen unos cuatro o cinco por run, que llenan
  // buena parte de las siete ranuras sin regalarlas todas.
- if(S.enemy.some(e=>e.boss)||rand(100)<50)soltarBotin();
+ if(S.enemy.some(e=>e.boss)||rand(100)<50){if(soltarBotin())sonar("botin")}
  reanimarCaidos();
  if(checkLevel())return;
  abrirTienda();

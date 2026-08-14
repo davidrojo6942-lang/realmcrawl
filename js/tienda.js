@@ -128,8 +128,8 @@ function refrescarTrasObra(){
    S.shopUpgrades.forEach(c=>{c.price=Math.max(1,Math.round(UNIT_UPGRADES[c.type].price*(1-S.heroDiscount/100)))});
  }
 }
-function construirEdificio(){if(construir()){refrescarTrasObra();renderShop()}}
-function construirLaHerreria(){if(construirHerreria()){refrescarTrasObra();renderShop()}}
+function construirEdificio(){if(construir()){sonar("construir");refrescarTrasObra();renderShop()}}
+function construirLaHerreria(){if(construirHerreria()){sonar("construir");refrescarTrasObra();renderShop()}}
 function rerollShop(){
  const cost=S.shopRerollCost||30;
  if(S.gold<cost){log("No tienes suficiente oro para refrescar.");return}

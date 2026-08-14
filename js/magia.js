@@ -152,6 +152,7 @@ function objetivoValido(id,u){
 }
 
 function lanzarHechizo(id,objetivo){
+ sonar("hechizo");
  const motivo=motivoNoLanzar(id);
  if(motivo){log("⚠️ "+motivo);return false}
  if(!objetivoValido(id,objetivo)){log("⚠️ Ese no es un objetivo valido para el hechizo.");return false}

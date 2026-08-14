@@ -145,6 +145,8 @@ function render(){
    return `<div class="armyrow"><span>${t.icon} ${t.name} ${t.rarity?`<span class="raritypill" style="--rc:${RARITY_COLORS[t.rarity]}">${t.rarity}</span>`:""}<div class="small">⚔️${atk} 🛡️${def} ❤️${t.hp}${t.ranged?" 🏹":""}${habsHTML(t)}${efectosHTML(u)}</div></span><b>${u.n}</b></div>`;
  }).join("")||"<span class='lose'>Sin tropas</span>";
  document.getElementById("items").innerHTML=equipoHTML();
+ const bs=document.getElementById("btnSonido");
+ if(bs)bs.textContent=estaSilenciado()?"🔇 Silencio":"🔊 Sonido";
  renderBoard();renderActions();
 }
 // --- Equipo del heroe ------------------------------------------------------
