@@ -133,7 +133,8 @@ Entre combate y combate se entra al castillo, que **sustituye a la tienda de ofe
 
 - **Siete ranuras**: arma, armadura, casco, amuleto, dos anillos y estandarte. Lo que no cabe espera en la mochila y se puede intercambiar en cualquier momento.
 - Los artefactos **declaran** su ranura y sus efectos como datos, no como código: equipar suma y desequipar resta exactamente lo mismo.
-- Hay **más artefactos que ranuras** (16 frente a 7) a propósito: sin escasez, elegir no sería elegir nada. Alguno lleva contrapartida (Estandarte de la Manada: +2 ataque, −1 moral).
+- Hay **más artefactos que ranuras** (16 frente a 7) a propósito: sin escasez, elegir no sería elegir nada. Alguno lleva contrapartida (Estandarte de la Manada: +5 ataque, −1 moral).
+- **El equipo no se compra: se lootea.** Cae en una de cada dos victorias, y siempre al derrotar al Señor. La razón es de diseño y está medida: mientras el equipo compitiera con las tropas por el mismo oro, la jugada óptima era no comprarlo nunca, porque las tropas componen (ganan combates → oro → más tropas) y un artefacto no. Con el botín, el oro es del ejército y el equipo es la recompensa de pelear. El castillo sigue vendiendo el libro de hechizos y los pergaminos, que son progresión y no equipo.
 
 ### Resto
 

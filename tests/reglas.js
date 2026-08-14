@@ -35,7 +35,7 @@ const NOMBRES_API = [
   'desbloquearClase','desbloquearContenido','comprarVentaja',
   'mostrarMenuPrincipal','mostrarDesbloqueos','newGame','defeat',
   'RANURAS','ranurasDe','equipar','desequipar','equipoDe','artefactoPorId',
-  'obtenerArtefacto','ranuraLibrePara','equiparDesdeMochila',
+  'obtenerArtefacto','ranuraLibrePara','equiparDesdeMochila','soltarBotin','ARTIFACT_POOL',
   'construir','construirHerreria','nivelCastillo','tieneHerreria',
   'precioSiguiente','precioHerreria','reclutasDelCastillo','EDIFICIOS',
   'shop','construirEdificio','construirLaHerreria','generateShopOffers','caminoHasta'
@@ -1313,6 +1313,54 @@ function conAsedio() {
   api.equipar('artefacto_talisman_viento');
   comprobar('equipo: el bono de movimiento no ensucia la tabla compartida T',
     api.T.hero.mv === mvTabla, 'T.hero.mv ' + mvTabla + ' -> ' + api.T.hero.mv);
+}
+
+// --- botin de equipo ---------------------------------------------------------
+
+// 87) El botin da un artefacto que no tenias y te lo pone si hay ranura.
+{
+  const api = cargar();
+  api.selectHero(0);
+  const art = api.soltarBotin();
+  const llevaAlgo = Object.values(api.S.equipo || {}).filter(Boolean).length +
+    (api.S.mochila || []).length;
+  comprobar('botin: suelta un artefacto', !!art, art ? art.id : 'ninguno');
+  comprobar('botin: acaba en el equipo o en la mochila', llevaAlgo === 1, llevaAlgo + ' objetos');
+}
+// 88) Nunca repite: no puedes acabar con dos veces el mismo artefacto.
+{
+  const api = cargar();
+  api.selectHero(0);
+  const total = api.ARTIFACT_POOL.filter(api.contenidoDesbloqueado).length;
+  for (let i = 0; i < total + 5; i++) api.soltarBotin();
+  const todos = [...(api.S.mochila || []),
+                 ...Object.values(api.S.equipo || {}).filter(Boolean)];
+  comprobar('botin: nunca repite artefacto',
+    new Set(todos).size === todos.length, todos.length + ' objetos, ' + new Set(todos).size + ' distintos');
+  comprobar('botin: se agota al dar todos los desbloqueados',
+    api.soltarBotin() === null, 'quedaban ' + (total - todos.length));
+}
+// 89) El botin respeta la meta-progresion: no suelta lo que no esta desbloqueado.
+{
+  const api = cargar();
+  api.selectHero(0);
+  const bloqueados = api.ARTIFACT_POOL.filter(a => !api.contenidoDesbloqueado(a)).map(a => a.id);
+  for (let i = 0; i < 40; i++) api.soltarBotin();
+  const todos = [...(api.S.mochila || []),
+                 ...Object.values(api.S.equipo || {}).filter(Boolean)];
+  comprobar('botin: no suelta artefactos aun bloqueados',
+    !todos.some(id => bloqueados.includes(id)),
+    'bloqueados: ' + (bloqueados.length ? bloqueados.join(', ') : 'ninguno'));
+}
+// 90) El equipo ya no se vende en el castillo: solo caen peleando.
+{
+  const api = cargar();
+  api.selectHero(0);
+  api.S.gold = 5000;
+  api.generateShopOffers(false);
+  const deEquipo = (api.S.shopArtifacts || []).filter(c => c.slot);
+  comprobar('botin: el castillo no vende equipo', deEquipo.length === 0,
+    deEquipo.length + ' artefactos de equipo a la venta');
 }
 
 // --- castillo ---------------------------------------------------------------
