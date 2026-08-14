@@ -2,6 +2,17 @@
 
 Packs elegidos para la Fase 5 (Gráficos). Ninguno usa arte extraído de HOMM3; todos con licencia libre. Antes de incrustar cualquier sprite hay que revisar el `CREDITS.TXT` interno de cada pack (varios son de múltiples autores con licencias por archivo).
 
+## ⚠️ Antes de publicar: lo que implica CC-BY-SA
+
+**Los tres packs son ShareAlike**, y eso no es un detalle de forma: obliga a dos cosas.
+
+1. **Atribuir.** Este archivo tiene que citar a cada autor y su licencia, y viajar con el juego allá donde se publique. Ahora mismo cuadra: hay 8 sprites incrustados y los 8 están listados abajo con su origen.
+2. **Compartir igual.** El arte derivado —los sprites recortados y cuantizados a la paleta— **hereda la licencia CC-BY-SA**. En la práctica significa que ese arte no se puede relicenciar ni vender bajo condiciones cerradas, y que quien reciba el juego tiene derecho a reutilizar ese arte con las mismas condiciones.
+
+Si en algún momento se quiere **vender el juego o cerrar la licencia**, hay que sustituir estos sprites por arte propio o de licencia permisiva (CC0 o CC-BY). Conviene decidirlo **antes** de dibujar las 108 unidades que faltan, no después: rehacer el arte es lo caro.
+
+Esto no bloquea publicar gratis en GitHub Pages, que es lo decidido en el GDD. Solo condiciona qué se puede hacer después.
+
 ## [LPC] Liberated Pixel Cup — Base Assets
 - **Uso:** base humanoide (Castillo, Bastión, Torre, Mazmorra) — personajes, equipo, animaciones de andar/atacar
 - **Autores:** Leana "Sharm" Zimmerman, Stephen "Redshrike" Challener y colaboradores (ver `CREDITS.TXT` del pack)
