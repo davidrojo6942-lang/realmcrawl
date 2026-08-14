@@ -18,9 +18,11 @@ function generateShopOffers(isBoss){
  // Ya no es un surtido al azar: se recluta lo que el castillo tenga construido,
  // de la faccion de la run (GDD). La variedad la decide como hayas construido.
  S.shopRecruits=reclutasDelCastillo().map(o=>({...o,sold:false}));
- // Solo artefactos ya desbloqueados en la meta-progresion (js/progreso.js).
- let artifactArr=ARTIFACT_POOL.filter(contenidoDesbloqueado);
- S.shopArtifacts=[];for(let i=0;i<2&&artifactArr.length;i++)S.shopArtifacts.push({...artifactArr.splice(rand(artifactArr.length),1)[0],sold:false});
+ // El equipo ya no se vende: cae como botin al ganar combates (js/equipo.js).
+ // Aqui solo quedan las compras que no son equipo — el libro de hechizos, los
+ // pergaminos y la reliquia del jefe — porque son progresion, no objetos que
+ // se lleven puestos, y no compiten con las tropas de la misma forma.
+ S.shopArtifacts=[];
  // El libro es la puerta a la magia: se ofrece siempre hasta que se compra,
  // en vez de dejarlo al azar del surtido.
  // Con el libro ya comprado, la tienda ensena un hechizo nuevo cada vez.

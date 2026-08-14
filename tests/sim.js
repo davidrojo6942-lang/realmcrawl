@@ -326,6 +326,10 @@ function jugarPartida(codigo, indiceHeroe, semilla) {
     }
 
     informe.resultado = api.S.phase;
+    // Equipo que el jugador acaba llevando: es la medida de si el sistema de
+    // ranuras se usa o es decorado.
+    informe.artefactos = (api.S.mochila || []).length +
+      Object.values(api.S.equipo || {}).filter(Boolean).length;
     informe.puntuacion = api.S.score;
     informe.registro = (api.S.log || []).slice(0, 60);
   } catch (e) {

@@ -1257,28 +1257,36 @@ function conAsedio() {
     simetricos === total, simetricos + ' de ' + total + ' simetricos');
 }
 // 83) Los efectos declarados se aplican de verdad al equipar.
+// Las cantidades se leen de la propia ficha del artefacto, no se escriben aqui:
+// asi la prueba comprueba el mecanismo y no se rompe cada vez que se reequilibra.
 {
   const api = cargar();
   api.selectHero(0);
+  const estandarte = api.artefactoPorId('artefacto_estandarte_guerra');
+  const talisman = api.artefactoPorId('artefacto_talisman_viento');
   const atkAntes = api.S.buffs.allAtk;
-  api.equipar('artefacto_estandarte_guerra');   // tus tropas +1 ataque
-  const atkConEstandarte = api.S.buffs.allAtk;
+  api.equipar(estandarte.id);
+  const atkDespues = api.S.buffs.allAtk;
   const mvAntes = api.unitMove(api.S.hero);
-  api.equipar('artefacto_talisman_viento');     // heroe +1 movimiento
-  comprobar('equipo: el estandarte sube el ataque de las tropas',
-    atkConEstandarte === atkAntes + 1, atkAntes + ' -> ' + atkConEstandarte);
-  comprobar('equipo: el talisman sube el movimiento del heroe',
-    api.unitMove(api.S.hero) === mvAntes + 1, mvAntes + ' -> ' + api.unitMove(api.S.hero));
+  api.equipar(talisman.id);
+  comprobar('equipo: el estandarte sube el ataque de las tropas lo que dice su ficha',
+    atkDespues === atkAntes + estandarte.efectos.allAtk,
+    atkAntes + ' -> ' + atkDespues + ' (ficha: +' + estandarte.efectos.allAtk + ')');
+  comprobar('equipo: el talisman sube el movimiento del heroe lo que dice su ficha',
+    api.unitMove(api.S.hero) === mvAntes + talisman.efectos.heroMv,
+    mvAntes + ' -> ' + api.unitMove(api.S.hero) + ' (ficha: +' + talisman.efectos.heroMv + ')');
 }
 // 84) Dos artefactos de la misma ranura no se acumulan: el segundo echa al primero.
 {
   const api = cargar();
   api.selectHero(0);
+  const coraza = api.artefactoPorId('artefacto_coraza_escamas');
   const base = api.S.buffs.heroDef;
-  api.equipar('artefacto_armadura_real');       // +3 defensa, ranura armadura
-  api.equipar('artefacto_coraza_escamas');      // +2 defensa, misma ranura
+  api.equipar('artefacto_armadura_real');       // ranura armadura
+  api.equipar(coraza.id);                       // misma ranura: sustituye
   comprobar('equipo: la ranura solo admite uno, no suma los dos',
-    api.S.buffs.heroDef === base + 2, 'defensa ' + base + ' -> ' + api.S.buffs.heroDef);
+    api.S.buffs.heroDef === base + coraza.efectos.heroDef,
+    'defensa ' + base + ' -> ' + api.S.buffs.heroDef + ' (solo la coraza: +' + coraza.efectos.heroDef + ')');
   comprobar('equipo: el que sale vuelve a la mochila',
     (api.S.mochila || []).includes('artefacto_armadura_real'), '');
 }
@@ -1286,14 +1294,16 @@ function conAsedio() {
 {
   const api = cargar();
   api.selectHero(0);
+  const hierro = api.artefactoPorId('artefacto_anillo_hierro');
   const base = api.S.buffs.allDef;
-  api.equipar('artefacto_anillo_hierro');       // tropas +2 defensa
-  api.equipar('artefacto_anillo_vidente');      // +15% oro, otra ranura de anillo
+  api.equipar(hierro.id);                       // tropas +defensa
+  api.equipar('artefacto_anillo_vidente');      // oro, otra ranura de anillo
   comprobar('equipo: dos anillos conviven',
     api.equipoDe('anillo1') && api.equipoDe('anillo2'),
     api.equipoDe('anillo1') + ' / ' + api.equipoDe('anillo2'));
   comprobar('equipo: y el primero sigue haciendo efecto',
-    api.S.buffs.allDef === base + 2, base + ' -> ' + api.S.buffs.allDef);
+    api.S.buffs.allDef === base + hierro.efectos.allDef,
+    base + ' -> ' + api.S.buffs.allDef + ' (ficha: +' + hierro.efectos.allDef + ')');
 }
 // 86) El movimiento del heroe no se queda pegado en T entre partidas.
 {

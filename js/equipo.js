@@ -84,6 +84,32 @@ function equiparDesdeMochila(id,ranura){
  return true;
 }
 
+// --- Botin ------------------------------------------------------------------
+// El equipo se gana peleando, no se compra.
+//
+// Medido antes de esto: comprandolos, se llevaban 0,9 artefactos por run con
+// siete ranuras libres, y forzar al bot a comprarlos antes hundia la victoria
+// del 38% al 4% incluso con los efectos al doble. La causa no era el precio ni
+// la potencia: las tropas COMPONEN (ganan combates, que dan oro, que compra mas
+// tropas) y un artefacto no, asi que gastar oro en equipo siempre sale perdiendo.
+// Como botin desaparece la competencia: el oro es para el ejercito y el equipo
+// es la recompensa de pelear.
+
+function artefactosDisponiblesParaBotin(){
+ const yaTengo=new Set([...(S.mochila||[]),...Object.values(S.equipo||{}).filter(Boolean)]);
+ return ARTIFACT_POOL.filter(a=>!yaTengo.has(a.id)&&contenidoDesbloqueado(a));
+}
+
+// Un artefacto al azar de los que aun no tienes. Devuelve la ficha o null.
+function soltarBotin(){
+ const posibles=artefactosDisponiblesParaBotin();
+ if(!posibles.length)return null;
+ const art=posibles[rand(posibles.length)];
+ const puesto=obtenerArtefacto(art.id);
+ log(`✨ Botín: ${art.name} — ${art.desc}${puesto?"":" (a la mochila: ranura ocupada)"}.`);
+ return art;
+}
+
 // Lo que el jugador lleva encima, para pintarlo.
 function resumenEquipo(){
  return RANURAS.map(r=>({ranura:r,art:artefactoPorId(equipoDe(r.id))}));

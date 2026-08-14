@@ -416,6 +416,10 @@ function victory(){
  S.gold+=goldGain;S.xp+=xpGain;S.score+=100;
  if(S.buffs.heal){S.hero.hp=Math.min(S.hero.maxHp,S.hero.hp+S.buffs.heal);log(`💚 El héroe recupera ${S.buffs.heal} HP.`)}
  log(`🏆 Victoria. Obtienes ${goldGain} oro y ${xpGain} XP.`);
+ // El equipo cae peleando. Una de cada dos victorias, y siempre tras el Señor:
+ // con ocho combates y el jefe salen unos cuatro o cinco por run, que llenan
+ // buena parte de las siete ranuras sin regalarlas todas.
+ if(S.enemy.some(e=>e.boss)||rand(100)<50)soltarBotin();
  reanimarCaidos();
  if(checkLevel())return;
  abrirTienda();
