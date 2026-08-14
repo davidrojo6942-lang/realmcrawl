@@ -31,7 +31,9 @@ function startCombat(){
  // Cuantas tropas trae el enemigo: al ganar, las caidas son la materia prima
  // de la reanimacion.
  S.tropasEnemigas=S.enemy.reduce((n,e)=>n+e.n,0);
- log(`⚔️ Combate ${S.stage}: ${S.enemy.map(e=>e.n+" "+T[e.type].name).join(" y ")}.`);
+ // "Ogros ×3" y no "3 Ogros": los nombres de unidad estan en plural y con una
+ // sola tropa quedaba "1 Ogros". Asi no hay que inventar singulares para 112.
+ log(`⚔️ Combate ${S.stage}: ${S.enemy.map(e=>`${T[e.type].name} ×${e.n}`).join(" y ")}.`);
  resetFx();startRound();processTurns();render();
 }
 function isPlayerActor(u){return u&&(u.id==="hero"||S.units.some(x=>x.id===u.id))}

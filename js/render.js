@@ -51,7 +51,20 @@ function renderHeroSelection(){
  const b=document.getElementById("modalBox");
  b.className="modalbox wide";
  const cards=S.heroSelectPool.map(i=>{const h=HEROES[i];const f=FACCIONES[h.faccion]||{name:"—",icon:"",color:"#55637f"};return `<button class="choice herocard" style="--hc:${h.color}" onclick="selectHero(${i})"><div class="portrait" style="--hc:${h.color}"><span>${h.ic}</span></div><strong>${h.n}</strong><div class="small">${h.cls}</div><div class="faccion" style="--fc:${f.color}">${f.icon} ${f.name}</div><div class="small">❤️${h.hp} ⚔️${h.atk} 🛡️${h.def} 👣${h.mv}</div><div class="quote">"${h.quote}"</div><div class="small hp-passive">${h.pt}</div></button>`;}).join("");
- b.innerHTML=`<h2>🧙 Elige tu héroe</h2><p class="hint">Elige uno de estos 3 héroes, cada uno con su propio ejército inicial.</p><div class="herogrid">${cards}</div><div class="actions"><button onclick="rerollHeroSelection()" ${(S.heroRerollsLeft||0)<=0?"disabled":""}>🔄 Volver a tirar (quedan ${S.heroRerollsLeft||0})</button></div>`;
+ // En la primera partida solo hay una clase desbloqueada: prometer "elige uno
+ // de estos 3" y enseñar uno, con un reroll que no puede cambiar nada, es
+ // mentirle al jugador en su primera pantalla.
+ const cuantos=S.heroSelectPool.length;
+ const hayDondeElegir=cuantos>1;
+ // El reroll solo sirve si quedan heroes fuera de la mano actual.
+ const puedeCambiar=HEROES.map((h,i)=>i).filter(heroDesbloqueado).length>cuantos;
+ const intro=hayDondeElegir
+   ? `Elige uno de estos ${cuantos} héroes, cada uno con su propio ejército inicial.`
+   : `De momento solo tienes esta clase. Gana fragmentos de alma para desbloquear más héroes y facciones.`;
+ const acciones=(hayDondeElegir&&puedeCambiar)
+   ? `<div class="actions"><button onclick="rerollHeroSelection()" ${(S.heroRerollsLeft||0)<=0?"disabled":""}>🔄 Volver a tirar (quedan ${S.heroRerollsLeft||0})</button></div>`
+   : "";
+ b.innerHTML=`<h2>🧙 ${hayDondeElegir?"Elige tu héroe":"Tu héroe"}</h2><p class="hint">${intro}</p><div class="herogrid">${cards}</div>${acciones}`;
  document.getElementById("modal").style.display="flex";
 }
 function selectHero(i){

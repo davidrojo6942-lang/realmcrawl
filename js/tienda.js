@@ -66,8 +66,12 @@ function renderShop(){
  b.innerHTML=`<h2>🏰 Castillo ${S.shopIsBoss?"— visita del Señor":""}</h2>`
    +`<p class="hint">${fac?fac.icon+" "+fac.name:""} · nivel ${nivelCastillo()} de 7. Construye para abrir tropas nuevas, o gasta el oro en las que ya tienes.</p>`
    +`<h3 class="shopsec">🏗️ Construcción</h3><div class="shopgrid">${obras.join("")}</div>`
-   +`<h3 class="shopsec">⭐ Mejoras de Unidades</h3><div class="shopgrid">${upgSection}</div>`
-   +`<h3 class="shopsec">⚔️ Reclutamiento (nivel 1–${nivelCastillo()})</h3><div class="shopgrid">${recruitSection}</div>`
+   // Las mejoras solo se enseñan cuando existen de verdad. En las primeras
+   // visitas la seccion solo decia "sin herrería no puedes mejorar tropas", y
+   // una seccion que solo sirve para decir que está vacía sobra.
+   +(sinHerreria||!S.shopUpgrades.length?""
+     :`<h3 class="shopsec">⭐ Mejoras de Unidades</h3><div class="shopgrid">${upgSection}</div>`)
+   +`<h3 class="shopsec">⚔️ Reclutamiento${nivelCastillo()>1?` (nivel 1–${nivelCastillo()})`:""}</h3><div class="shopgrid">${recruitSection}</div>`
    +`<h3 class="shopsec">💠 Objetos y Artefactos</h3><div class="shopgrid">${artifactSection}</div>`
    +`<div class="actions"><button onclick="rerollShop()">🔄 Refrescar objetos (🪙 ${S.shopRerollCost})</button><button onclick="leaveShop()">➡️ Continuar</button></div>`;
  document.getElementById("modal").style.display="flex";
