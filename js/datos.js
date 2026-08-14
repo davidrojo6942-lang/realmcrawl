@@ -494,6 +494,11 @@ function generarEncuentro(stage,faccionJugador){
  // hay otra cosa.
  const MINIMO_POR_PILA=3;
  const asequibles=bolsa.filter(u=>porPila/precioDeCombate(u)>=MINIMO_POR_PILA);
+ // Probado y descartado: cuando ninguna llega al minimo, coger siempre la mas
+ // barata. Parece razonable (pone mas cuerpos) pero abarata los tramos finales
+ // por debajo de los iniciales — rompio la regla de que el ultimo tramo cuesta
+ // mas que el primero — y empeoro la brecha de balance de 15 a 32 puntos, sin
+ // mejorar las rondas por combate. Se deja el reparto al azar de la bolsa.
  const eligeDe=asequibles.length?asequibles:bolsa;
  const salida=[];
  for(let i=0;i<tramo.pilas;i++){

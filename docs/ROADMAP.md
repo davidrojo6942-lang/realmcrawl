@@ -75,7 +75,7 @@
 - [x] Fijar la paleta común: `js/paleta.js` (24 colores, oscura medieval) y herramienta `herramientas/paleta.js` (cuantiza un PNG a esa paleta respetando transparencia). Probada sobre 3 sprites de muestra (oso, calabaza-rey, fantasma) y validada a ojo
 - [ ] Adaptar los sprites reales de las 112 unidades a la paleta con la herramienta (8/112: 2 de Castillo, 3 de Necrópolis, 3 de Fortaleza — ver `docs/CREDITOS.md`). Probado en el tablero real con `herramientas/servidor.js` + `.claude/launch.json`
 - [ ] Sprites de las 112 unidades, retratos de héroe, tablero e interfaz — fondo de tablero y paneles ya con textura procedural (`herramientas/textura.js`, ver `docs/CREDITOS.md`); faltan retratos y el resto de unidades
-- [ ] Decidir archivo único (base64) o carpeta `assets/`
+- [x] **Decidido: base64 incrustado, no carpeta `assets/`.** No es preferencia, es la única opción compatible con abrir el juego por doble clic: con `file://` el navegador bloquea la carga de imágenes sueltas. Medido para saber si el coste es asumible: 4,1 KB por sprite, o sea **~0,5 MB** para las 112 unidades y los 16 retratos. Es un peso perfectamente normal para un juego web, así que la decisión del GDD se sostiene con números
 
 **Criterio de cierre:** parece un juego, no un prototipo.
 
