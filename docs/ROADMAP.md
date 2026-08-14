@@ -116,7 +116,7 @@
 ## Fase 6 — Salida
 
 - [ ] Repositorio en GitHub y GitHub Pages activado (se puede adelantar en cuanto apetezca: son 10 min y deja el juego en línea con cada commit)
-- [ ] Jugable en móvil (táctil, tamaños de pantalla)
+- [x] **Jugable en móvil.** El layout ya se apilaba bien; lo que faltaba era lo táctil. Con el dedo no hay hover ni Shift, así que un toque atacaba a ciegas: ahora el **primer toque enseña** (ficha, daño estimado y objetivo resaltado) y el **segundo confirma**, mientras que con ratón se sigue atacando de un clic. Detección por `pointer: coarse`, no por ancho de pantalla. Las casillas pasan de 34×31 px a 35×45 bajando la inclinación del tablero a 26° en pantallas pequeñas
 - [x] **Sonido básico** (`js/sonido.js`): golpe, flecha, hechizo, muerte, compra, construcción, botín, victoria y derrota. **Sintetizado con Web Audio, sin un solo archivo de audio** — es lo único que encaja con las reglas del proyecto, porque `file://` bloquea la carga de archivos sueltos igual que con las imágenes, e incrustar audio en base64 pesaría mucho más que la síntesis. Botón de silencio que persiste en `localStorage`
 - [ ] Publicación
 
