@@ -9,6 +9,42 @@
 const ALMAS={porCombate:3,porJefe:25};
 const PRECIOS={faccion:60,clase:25,contenido:20,ventaja:30};
 
+// --- Legado: mejoras permanentes repetibles ---------------------------------
+//
+// Los desbloqueos son finitos: 945 almas compran facciones, clases, contenido y
+// ventajas, y con ~38 almas por run eso se agota sobre la run 25. A partir de
+// ahi terminar una partida dejaba de recompensar, porque la moneda ya no
+// compraba nada. El legado es el sumidero: se puede comprar varias veces.
+//
+// CON TOPE A PROPOSITO. Sin limite, un veterano acumularia ventaja hasta romper
+// el balance que costo tanto cuadrar; los topes acotan cuanto puede crecer.
+// El precio sube con el nivel, asi que el ultimo escalon cuesta cinco veces el
+// primero y las almas siguen valiendo algo mucho despues.
+const LEGADO={
+ oro:    {name:"💰 Arcas heredadas", desc:"+30 oro al empezar cada run",      max:5, base:40, efecto:30},
+ vida:   {name:"❤️ Linaje robusto",   desc:"+6 vida del héroe",                max:5, base:40, efecto:6},
+ tropa:  {name:"⚔️ Guardia personal", desc:"+2 tropas en tu pila inicial",     max:3, base:70, efecto:2},
+ reroll: {name:"🔄 Consejo de guerra",desc:"+1 tirada al elegir héroe",        max:2, base:60, efecto:1}
+};
+function nivelLegado(clave){return (PROGRESO.legado&&PROGRESO.legado[clave])||0}
+// El escalon N cuesta base*N: el primero vale `base` y el ultimo, mucho mas.
+function precioLegado(clave){
+ const l=LEGADO[clave];
+ if(!l)return null;
+ const nivel=nivelLegado(clave);
+ return nivel>=l.max?null:l.base*(nivel+1);
+}
+function bonoLegado(clave){return nivelLegado(clave)*(LEGADO[clave]?LEGADO[clave].efecto:0)}
+function comprarLegado(clave){
+ const precio=precioLegado(clave);
+ if(precio===null||PROGRESO.almas<precio)return false;
+ PROGRESO.almas-=precio;
+ PROGRESO.legado=PROGRESO.legado||{};
+ PROGRESO.legado[clave]=nivelLegado(clave)+1;
+ guardarProgreso();
+ return true;
+}
+
 // Fragmentos de alma que deja esta run. Cuenta combates superados y si cayo
 // el jefe (la "dificultad" del GDD, a falta de un selector). El factor de
 // "faccion usada" se paga aqui abajo, en desbloquearFaccion: la primera vez
@@ -38,7 +74,9 @@ function progresoPorDefecto(){
   ventajas:{oroExtra:false,rerollExtra:false,hechizoInicial:false},
   // Que ya ha hecho el jugador alguna vez: las pistas del primer combate se
   // apagan solas y no vuelven en la segunda partida.
-  aprendido:{}
+  aprendido:{},
+  // Niveles comprados de cada mejora permanente (ver LEGADO).
+  legado:{}
  };
 }
 function cargarProgreso(){
@@ -67,6 +105,10 @@ function borrarProgreso(){
  PROGRESO.clases=limpio.clases;
  PROGRESO.contenido=limpio.contenido;
  PROGRESO.ventajas=limpio.ventajas;
+ // Tambien lo que se fue anadiendo despues: si no, "borrar progreso" dejaba el
+ // legado comprado y las pistas del tutorial ya vistas.
+ PROGRESO.legado=limpio.legado;
+ PROGRESO.aprendido=limpio.aprendido;
 }
 
 let PROGRESO=cargarProgreso();
@@ -160,7 +202,17 @@ function mostrarDesbloqueos(){
      const v=NOMBRE_VENTAJA[clave],hecho=PROGRESO.ventajas[clave];
      return tarjetaDesbloqueo(v.name,v.desc,PRECIOS.ventaja,hecho,`desbloquearYRedibujar('ventaja','${clave}')`);}).join("");
 
- b.innerHTML=`<h2>🔓 Desbloqueos</h2><p class="hint">👻 Fragmentos de alma: <b>${PROGRESO.almas}</b> · los desbloqueos añaden opciones, no potencia.</p>
+ // El legado se puede comprar varias veces, asi que su tarjeta enseña el nivel
+ // y el precio del siguiente escalon, no un "comprado" a secas.
+ const legado=Object.keys(LEGADO).map(clave=>{
+   const l=LEGADO[clave],nivel=nivelLegado(clave),precio=precioLegado(clave),alTope=precio===null;
+   const titulo=`${l.name} <span class="raritypill" style="--rc:#e8bd55">${nivel}/${l.max}</span>`;
+   const desc=alTope?`${l.desc} · al máximo`:`${l.desc} · acumulado: +${bonoLegado(clave)}`;
+   return tarjetaDesbloqueo(titulo,desc,alTope?0:precio,alTope,`comprarLegadoYRedibujar('${clave}')`);
+ }).join("");
+
+ b.innerHTML=`<h2>🔓 Desbloqueos</h2><p class="hint">👻 Fragmentos de alma: <b>${PROGRESO.almas}</b> · los desbloqueos añaden opciones; el legado, potencia acotada.</p>
+  <h3 class="shopsec">Legado permanente</h3><div class="shopgrid">${legado}</div>
   <h3 class="shopsec">Facciones</h3><div class="shopgrid">${facciones||"<p class='hint'>Nada que desbloquear.</p>"}</div>
   <h3 class="shopsec">Clases</h3><div class="shopgrid">${clases}</div>
   <h3 class="shopsec">Artefactos y hechizos</h3><div class="shopgrid">${contenido||"<p class='hint'>Nada que desbloquear.</p>"}</div>
@@ -173,5 +225,9 @@ function desbloquearYRedibujar(tipo,id){
  else if(tipo==="clase")desbloquearClase(id);
  else if(tipo==="contenido")desbloquearContenido(id);
  else if(tipo==="ventaja")comprarVentaja(id);
+ mostrarDesbloqueos();
+}
+function comprarLegadoYRedibujar(clave){
+ if(comprarLegado(clave))sonar("compra");
  mostrarDesbloqueos();
 }

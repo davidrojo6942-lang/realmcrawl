@@ -127,6 +127,7 @@ Al acabar cada run, ganes o pierdas, obtienes **fragmentos de alma** según comb
 - **Clases de héroe** dentro de las facciones ya abiertas.
 - **Artefactos y hechizos** que entran en la reserva de la tienda.
 - **Ventajas de inicio** modestas: oro extra, un reroll más, empezar con un hechizo.
+- **Legado permanente** (añadido después): mejoras **repetibles y con tope** que sí dan potencia — oro inicial, vida del héroe, tropas de salida y tiradas de héroe. Matiza la regla de "los desbloqueos añaden opciones, no potencia", y se hizo con motivo: los desbloqueos son finitos (945 almas en total) y se agotan sobre la run 25, así que a partir de ahí terminar una partida dejaba de recompensar. Los topes son deliberados: sin ellos un veterano rompería el balance. **Medido con `node tests/legado.js`: el legado completo da +14 puntos de victoria** (45% → 59%), notable pero acotado.
 
 Regla de diseño: los desbloqueos **añaden opciones, no potencia**. Un jugador con todo abierto tiene más variedad, no una run más fácil. La dificultad se mantiene; lo que cambia es cuántos juegos distintos tienes disponibles.
 

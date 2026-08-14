@@ -31,6 +31,7 @@ const NOMBRES_API = [
   'reanimarCaidos','addUnit','applyDamage','generarEncuentro','tramoDe',
   'almasGanadas','ALMAS','PROGRESO','PRECIOS','FACCIONES','ARTIFACT_POOL',
   'progresoPorDefecto','cargarProgreso','guardarProgreso','borrarProgreso',
+  'LEGADO','nivelLegado','precioLegado','bonoLegado','comprarLegado',
   'heroDesbloqueado','contenidoDesbloqueado','desbloquearFaccion',
   'desbloquearClase','desbloquearContenido','comprarVentaja',
   'mostrarMenuPrincipal','mostrarDesbloqueos','newGame','defeat',
@@ -1313,6 +1314,79 @@ function conAsedio() {
   api.equipar('artefacto_talisman_viento');
   comprobar('equipo: el bono de movimiento no ensucia la tabla compartida T',
     api.T.hero.mv === mvTabla, 'T.hero.mv ' + mvTabla + ' -> ' + api.T.hero.mv);
+}
+
+// --- legado (mejoras permanentes con almas) ----------------------------------
+
+// 91) Comprar un escalon sube el nivel, cobra, y el precio del siguiente sube.
+{
+  const api = cargar();
+  api.PROGRESO.almas = 5000;
+  const precio1 = api.precioLegado('oro');
+  const antes = api.PROGRESO.almas;
+  comprobar('legado: empieza a nivel 0', api.nivelLegado('oro') === 0, 'nivel ' + api.nivelLegado('oro'));
+  api.comprarLegado('oro');
+  comprobar('legado: comprar sube un nivel', api.nivelLegado('oro') === 1, 'nivel ' + api.nivelLegado('oro'));
+  comprobar('legado: y cobra el precio', api.PROGRESO.almas === antes - precio1,
+    antes + ' -> ' + api.PROGRESO.almas + ' (precio ' + precio1 + ')');
+  comprobar('legado: el siguiente escalon cuesta mas', api.precioLegado('oro') > precio1,
+    precio1 + ' -> ' + api.precioLegado('oro'));
+}
+// 92) El tope se respeta: no se puede comprar mas alla del maximo.
+{
+  const api = cargar();
+  api.PROGRESO.almas = 100000;
+  const max = api.LEGADO.tropa.max;
+  for (let i = 0; i < max + 5; i++) api.comprarLegado('tropa');
+  comprobar('legado: no pasa del tope', api.nivelLegado('tropa') === max,
+    'nivel ' + api.nivelLegado('tropa') + ' de ' + max);
+  comprobar('legado: al tope ya no tiene precio', api.precioLegado('tropa') === null, '');
+  const almas = api.PROGRESO.almas;
+  api.comprarLegado('tropa');
+  comprobar('legado: y no sigue cobrando', api.PROGRESO.almas === almas, '');
+}
+// 93) Sin almas no se compra.
+{
+  const api = cargar();
+  api.PROGRESO.almas = 1;
+  comprobar('legado: sin almas no se compra',
+    api.comprarLegado('vida') === false && api.nivelLegado('vida') === 0, '');
+}
+// 94) El legado se nota de verdad al empezar la run: oro, vida, tropas y rerolls.
+{
+  const api = cargar();
+  api.PROGRESO.almas = 100000;
+  for (let i = 0; i < 5; i++) { api.comprarLegado('oro'); api.comprarLegado('vida'); }
+  for (let i = 0; i < 3; i++) api.comprarLegado('tropa');
+  for (let i = 0; i < 2; i++) api.comprarLegado('reroll');
+  const api2 = api;  // mismo PROGRESO: newGame lo lee
+  api2.newGame();
+  const oroBase = 180, rerollBase = 2;
+  comprobar('legado: el oro extra llega a la run',
+    api2.S.gold === oroBase + api.bonoLegado('oro'),
+    api2.S.gold + ' (base ' + oroBase + ' + ' + api.bonoLegado('oro') + ')');
+  comprobar('legado: los rerolls extra tambien',
+    api2.S.heroRerollsLeft === rerollBase + api.bonoLegado('reroll'),
+    api2.S.heroRerollsLeft + '');
+  const vidaClase = api2.HEROES[0].hp;
+  api2.selectHero(0);
+  comprobar('legado: la vida extra se suma a la de la clase',
+    api2.S.hero.maxHp === vidaClase + api.bonoLegado('vida'),
+    api2.S.hero.maxHp + ' (clase ' + vidaClase + ' + ' + api.bonoLegado('vida') + ')');
+  const primera = api2.S.units[0];
+  const basePrimera = api2.HEROES[0].startArmy[0][1];
+  comprobar('legado: las tropas extra van solo a la primera pila',
+    primera.n === basePrimera + api.bonoLegado('tropa'),
+    primera.n + ' (base ' + basePrimera + ' + ' + api.bonoLegado('tropa') + ')');
+}
+// 95) Borrar el progreso tambien borra el legado, no solo los desbloqueos.
+{
+  const api = cargar();
+  api.PROGRESO.almas = 5000;
+  api.comprarLegado('oro');
+  api.borrarProgreso();
+  comprobar('legado: borrar el progreso lo deja a cero',
+    api.nivelLegado('oro') === 0, 'nivel ' + api.nivelLegado('oro'));
 }
 
 // --- botin de equipo ---------------------------------------------------------

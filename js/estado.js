@@ -14,6 +14,10 @@ function newGame(){
  // Ventajas de inicio compradas en la meta-progresion (js/progreso.js).
  if(PROGRESO.ventajas.oroExtra)S.gold+=75;
  if(PROGRESO.ventajas.rerollExtra)S.heroRerollsLeft+=1;
+ // Legado: mejoras permanentes compradas con almas (js/progreso.js). La vida y
+ // las tropas se aplican al elegir heroe, porque dependen de su clase.
+ S.gold+=bonoLegado("oro");
+ S.heroRerollsLeft+=bonoLegado("reroll");
  log("Tu aventura comienza. Elige a tu héroe.");
 }
 function makeUnit(type,n,x,y){return{id:"u"+(S.nextId++),type,n,x,y,hp:n*T[type].hp,maxHp:n*T[type].hp,alive:true}}

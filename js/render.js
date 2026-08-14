@@ -82,7 +82,8 @@ function renderHeroSelection(){
 }
 function selectHero(i){
  const h=HEROES[i];if(!h)return;
- T.hero.name=h.n;T.hero.icon=h.ic;T.hero.hp=h.hp;T.hero.atk=h.atk;T.hero.def=h.def;T.hero.mv=h.mv;
+ // La vida del legado se suma aqui, sobre la de la clase.
+ T.hero.name=h.n;T.hero.icon=h.ic;T.hero.hp=h.hp+bonoLegado("vida");T.hero.atk=h.atk;T.hero.def=h.def;T.hero.mv=h.mv;
  if(h.apply)h.apply();
  S.hero={...T.hero,id:"hero",hp:T.hero.hp,maxHp:T.hero.hp,x:S.hero.x,y:S.hero.y,alive:true};
  S.heroSprite=h.id;S.heroName=h.n;S.heroIcon=h.ic;S.heroClass=h.cls;S.passive=h.pt;S.heroColor=h.color;S.heroQuote=h.quote;
@@ -101,7 +102,10 @@ function selectHero(i){
    aprenderHechizosIniciales(1);
  }
  S.units=[];
- (h.startArmy||[]).forEach(([type,n])=>S.units.push(makeUnit(type,n,1,4)));
+ // El legado engorda la PRIMERA pila, no todas: asi no multiplica el ejercito
+ // entero, que es lo que descuadraria el balance.
+ const extra=bonoLegado("tropa");
+ (h.startArmy||[]).forEach(([type,n],i)=>S.units.push(makeUnit(type,n+(i===0?extra:0),1,4)));
  document.getElementById("modalBox").className="modalbox";
  document.getElementById("modal").style.display="none";
  const f=FACCIONES[h.faccion];
