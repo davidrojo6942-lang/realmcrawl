@@ -374,7 +374,11 @@ const HEROES=[
  {id:"heroe_torre_2",faccion:"torre",n:"Vessa",cls:"Maga",startArmy:[["unidad_torre_1",8],["unidad_torre_4",2]],ic:"🔮",hp:62,atk:6,def:4,mv:4,libro:true,pt:"Empiezas con el libro de hechizos y +2 Poder mágico.",color:"#9b6fd1",quote:"La Aguja escribe lo que el mundo obedece.",apply:()=>{S.buffs.poder+=2}},
 
  // --- Bastion: tiradores y velocidad ----------------------------------------
- {id:"heroe_bastion_1",claseInicial:true,faccion:"bastion",n:"Ilya",cls:"Guardabosques",startArmy:[["unidad_bastion_1",10],["unidad_bastion_3",6]],ic:"🏹",hp:75,atk:9,def:4,mv:5,pt:"Arqueros: +2 ataque y 12% de crítico.",color:"#6fae5a",quote:"La Espesura ve antes de que llegues.",apply:()=>{buffArcher(2);buffCrit(12)}},
+ // Medida al 23% frente al 43% de la Druida, y la diferencia era otra vez el
+ // numero de pilas de salida: dos contra tres. Es la tercera clase con este
+ // mismo fallo (Barbaro/Chamana en Fortaleza fue la anterior). Los Enanos le
+ // dan la linea de contencion que le faltaba delante de los arqueros.
+ {id:"heroe_bastion_1",claseInicial:true,faccion:"bastion",n:"Ilya",cls:"Guardabosques",startArmy:[["unidad_bastion_1",10],["unidad_bastion_2",4],["unidad_bastion_3",6]],ic:"🏹",hp:75,atk:9,def:4,mv:5,pt:"Arqueros: +2 ataque y 12% de crítico.",color:"#6fae5a",quote:"La Espesura ve antes de que llegues.",apply:()=>{buffArcher(2);buffCrit(12)}},
  {id:"heroe_bastion_2",faccion:"bastion",n:"Sylvaine",cls:"Druida",startArmy:[["unidad_bastion_1",9],["unidad_bastion_2",5],["unidad_bastion_3",5]],ic:"🌿",hp:70,atk:7,def:5,mv:5,pt:"+1 Poder mágico y el héroe cura 6 HP tras cada victoria.",color:"#6fae5a",quote:"La savia recuerda cada herida del bosque.",apply:()=>{S.buffs.poder++;buffVitality(6)}},
 
  // --- Fortaleza: la furia como pasiva ---------------------------------------
