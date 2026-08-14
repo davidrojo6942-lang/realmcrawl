@@ -418,9 +418,13 @@ function renderBoard(){
                      :`<span class="tropas ${side}">${u.n}</span>`);
   }
   let left=x*cw+(y%2?cw/2:0),top=y*rh;
+  // Profundidad: lo que esta al fondo del tablero se dibuja un poco mas
+  // pequeño. Es lo que mas engaña al ojo en una vista oblicua, y sale gratis
+  // porque el tablero ya sabe en que fila esta cada casilla.
+  const prof=(0.88+0.20*(y/(H-1))).toFixed(3);
   let raton=u?` onmouseenter="verFicha('${u.id}',this)" onmouseleave="ocultarFicha()"`:"";
   if(u&&actorIsPlayer&&S.enemy.includes(u))raton+=` onmousemove="flanco('${u.id}',this,event)"`;
-  out+=`<div class="${cls}" style="left:${left}%;top:${top}%;width:${cw}%;height:${ch}%" onclick="cell(${x},${y})"${raton}>${content}</div>`;
+  out+=`<div class="${cls}" style="left:${left}%;top:${top}%;width:${cw}%;height:${ch}%;--prof:${prof}" onclick="cell(${x},${y})"${raton}>${content}</div>`;
  }
  (S.fxProj||[]).forEach(p=>{
    const x1=p.x1*cw+(p.y1%2?cw/2:0)+cw/2,y1=p.y1*rh+ch/2;

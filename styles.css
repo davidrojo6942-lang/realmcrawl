@@ -57,8 +57,11 @@
 .projectile{position:absolute;width:9px;height:9px;margin:-4.5px;border-radius:50%;background:radial-gradient(circle,#fff,var(--pc,#e8bd55));box-shadow:0 0 10px var(--pc,#e8bd55),0 0 3px #fff;z-index:10;pointer-events:none;animation:flyProjectile .38s linear forwards}
 @keyframes flyProjectile{0%{left:var(--x1);top:var(--y1);opacity:1}100%{left:var(--x2);top:var(--y2);opacity:.3}}
 .token{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center;padding-bottom:9%}
-.tokshadow{position:absolute;bottom:15%;width:46%;height:13%;background:radial-gradient(ellipse,rgba(0,0,0,.5),transparent 72%);border-radius:50%;z-index:1}
-.medal{width:58%;height:58%;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1em;background:radial-gradient(circle at 35% 30%,#3a4863,#1a2233 75%);border:2px solid #55637f;box-shadow:0 3px 6px #0009,inset 0 2px 3px #ffffff2e;position:relative;z-index:2}
+/* Sombra en el suelo: elipse achatada acorde a la inclinacion, y encoge con
+   la profundidad igual que la unidad. Es lo que la apoya en el terreno en vez
+   de dejarla flotando. */
+.tokshadow{position:absolute;bottom:11%;width:calc(50% * var(--prof,1));height:calc(15% * var(--prof,1));background:radial-gradient(ellipse,rgba(0,0,0,.55),transparent 70%);border-radius:50%;z-index:1;filter:blur(1px)}
+.medal{width:calc(58% * var(--prof,1));height:calc(58% * var(--prof,1));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1em;background:radial-gradient(circle at 35% 30%,#3a4863,#1a2233 75%);border:2px solid #55637f;box-shadow:0 3px 6px #0009,inset 0 2px 3px #ffffff2e;position:relative;z-index:2}
 .medal.hero{border-color:var(--gold);box-shadow:0 0 12px #e8bd5588,0 3px 6px #0009,inset 0 2px 3px #ffffff2e}
 .medal.ally{border-color:var(--ally)}
 .medal.enemy{border-color:var(--enemy)}
@@ -74,7 +77,7 @@
 .hab{margin-left:3px;cursor:help}
 .efecto{margin-left:2px;cursor:help}
 .efectos{position:absolute;left:2%;top:2%;transform:scaleY(var(--contra));font-size:9px;line-height:1;background:#0b0d12cc;border:1px solid #4a5673;border-radius:999px;padding:1px 3px;z-index:3}
-.sprite{width:100%;height:100%;transform:scaleY(var(--contra));transform-origin:center 74%;display:flex;align-items:center;justify-content:center;background-size:contain;background-position:center;background-repeat:no-repeat;image-rendering:pixelated}
+.sprite{width:100%;height:100%;transform:scaleY(var(--contra));transform-origin:center 74%;animation:respirar 2.8s ease-in-out infinite;display:flex;align-items:center;justify-content:center;background-size:contain;background-position:center;background-repeat:no-repeat;image-rendering:pixelated}
 .sprite.marcador{font-size:1em;line-height:1}
 .tropas{position:absolute;left:50%;bottom:6%;transform:translateX(-50%) scaleY(var(--contra));font-family:'Cinzel',serif;font-weight:800;font-size:clamp(11px,1.8vw,15px);line-height:1.15;color:#f6e6b4;background:linear-gradient(160deg,#3a2c14,#160f06);border:1px solid #c79b3f;border-radius:6px;padding:1px 6px;z-index:4;text-shadow:0 1px 2px #000;box-shadow:0 2px 5px #0009}
 .tropas.enemy{border-color:var(--enemy);color:#ffd9d9;background:linear-gradient(160deg,#3a1414,#160606)}
@@ -144,3 +147,7 @@ body{background:radial-gradient(circle at 20% 10%,#4b3b22 0,transparent 32%),lin
 .ayuda{margin-bottom:12px}
 .pista-azul{color:var(--ally);font-weight:700}
 .pista-roja{color:var(--enemy);font-weight:700}
+
+/* Respiracion en reposo: sin esto las unidades parecen pegatinas. Los
+   fotogramas conservan la contra-escala de la vista oblicua. */
+@keyframes respirar{0%,100%{transform:scaleY(var(--contra)) translateY(0)}50%{transform:scaleY(var(--contra)) translateY(-2.5%)}}
