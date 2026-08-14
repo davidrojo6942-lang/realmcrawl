@@ -151,3 +151,10 @@ body{background:radial-gradient(circle at 20% 10%,#4b3b22 0,transparent 32%),lin
 /* Respiracion en reposo: sin esto las unidades parecen pegatinas. Los
    fotogramas conservan la contra-escala de la vista oblicua. */
 @keyframes respirar{0%,100%{transform:scaleY(var(--contra)) translateY(0)}50%{transform:scaleY(var(--contra)) translateY(-2.5%)}}
+
+/* Marcador provisional de las 108 unidades sin arte: halo del color de rareza,
+   emoji mas grande y un aro interior. Es un parche declarado, no arte final,
+   pero hace que el tablero se lea como un juego y no como un hueco. */
+.sprite.marcador{font-size:1.15em;line-height:1;
+  filter:drop-shadow(0 0 5px var(--rc,#9aa5b1)) drop-shadow(0 2px 2px #000a)}
+.medal:has(.marcador){box-shadow:0 3px 6px #0009,inset 0 0 0 2px color-mix(in srgb,var(--rc,#9aa5b1) 55%,transparent),inset 0 2px 3px #ffffff2e}

@@ -3,10 +3,15 @@
 // Todo lo que se dibuja en el tablero pasa por aqui: una capa de imagen con el
 // sprite de la unidad. Si el id todavia no tiene sprite (js/sprites.js), la
 // misma capa muestra el marcador provisional. Cambiar el arte no toca el render.
-function spriteHTML(id,marcador){
+function spriteHTML(id,marcador,rareza){
  const sp=spriteDe(id);
- return sp?`<span class="sprite" style="background-image:url('${sp}')"></span>`
-          :`<span class="sprite marcador">${marcador}</span>`;
+ if(sp)return `<span class="sprite" style="background-image:url('${sp}')"></span>`;
+ // Sin arte todavia (108 de 116): en vez de un emoji suelto sobre un disco, el
+ // marcador lleva el color de rareza de su ficha y un halo. Se lee como una
+ // pieza de juego a proposito y no como un hueco por rellenar, y vale para
+ // todas las unidades que aun no tienen sprite.
+ const color=(rareza&&RARITY_COLORS[rareza])||"#9aa5b1";
+ return `<span class="sprite marcador" style="--rc:${color}">${marcador}</span>`;
 }
 
 // Iconos de habilidad de una ficha, con el nombre en el tooltip.
@@ -413,7 +418,7 @@ function renderBoard(){
     // heroe (no tiene pila y su muerte acaba la run); la del resto vive en la
     // ficha de stats, al pasar el raton.
     const esElDeTurno=actor&&u.id===actor.id;
-    content=`<div class="${tokenCls}">${esElDeTurno?`<span class="flecha ${actorIsPlayer?"mio":"suyo"}">▼</span>`:""}<div class="tokshadow"></div><div class="medal ${side}" style="${medalStyle}">${spriteHTML(u.id==="hero"?"hero":u.type,info.icon)}</div></div>${efectosDe(u).length?`<span class="efectos">${efectosHTML(u)}</span>`:""}`
+    content=`<div class="${tokenCls}">${esElDeTurno?`<span class="flecha ${actorIsPlayer?"mio":"suyo"}">▼</span>`:""}<div class="tokshadow"></div><div class="medal ${side}" style="${medalStyle}">${spriteHTML(u.id==="hero"?"hero":u.type,info.icon,info.rarity)}</div></div>${efectosDe(u).length?`<span class="efectos">${efectosHTML(u)}</span>`:""}`
       +(u.id==="hero"?`<span class="hpbar"><i style="width:${hpPct}%;background:${hpColor}"></i></span>`
                      :`<span class="tropas ${side}">${u.n}</span>`);
   }
