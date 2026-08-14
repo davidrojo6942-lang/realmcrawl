@@ -1,7 +1,7 @@
 # Realmcrawl — GDD
 
-> Estado: rumbo definido en Fase 0. El código sigue siendo el prototipo v0.8.
-> Este documento describe **hacia dónde va** el juego. Lo que ya está construido se marca como *(v0.8)*.
+> Estado: Fases 1 a 5 cerradas. Todo lo que describe este documento está construido y medido;
+> lo único que queda es publicar. Las marcas *(v0.8)* señalan lo que ya existía en el prototipo inicial.
 
 ## Concepto
 
@@ -22,6 +22,11 @@ Corre en navegador: HTML + CSS + JS sin dependencias ni bundler. Se abre con dob
 
 5. **Se publica en GitHub Pages**, con dirección propia y actualización automática en cada commit. El repositorio es público.
 
+6. **El juego se abre de las dos formas**: desde su dirección web y con doble clic en el archivo local. Esto obliga a `<script>` clásicos (nada de módulos ES, que `file://` bloquea) y a sprites incrustados en el propio proyecto.
+7. **Nombres propios, mecánicas de HOMM3.** Las criaturas y facciones se renombran: mismas mecánicas, mismos roles, mismos siete niveles, nombres originales. Las mecánicas de juego no son propiedad de nadie; los nombres y criaturas de HOMM3 sí son de Ubisoft. Con esto el proyecto deja de ser un fan-game y pasa a ser un juego propio con una influencia declarada.
+
+**Consecuencia técnica de la decisión 7:** el código usa **identificadores neutros** desde el primer día (`unidad_castillo_7`, no `angel`). Los nombres visibles viven en una tabla aparte y se pueden cambiar sin tocar nada más. En este documento las facciones aparecen con su nombre de HOMM3 **como referencia de diseño**; el nombre definitivo de cada una se decide cuando entra, en la Fase 3.
+
 ## Decisión posterior: el juego se quiere monetizar (objetivo Steam)
 
 Esto cambia una restricción de raíz y conviene tenerla escrita, porque condiciona todo el arte que queda por hacer.
@@ -35,10 +40,7 @@ Esto cambia una restricción de raíz y conviene tenerla escrita, porque condici
 **El argumento de venta**, que ya está construido y medido: **HOMM3 en quince minutos**. El combate táctico completo (moral, suerte, iniciativa, cuatro escuelas de magia, asedio, vuelo, contraataque) en runs de 15,6 min en vez de partidas de tres horas. Ese es el hueco.
 
 **Orden recomendado por el equipo, no decidido aún:** terminar el arte y publicar gratis para saber si engancha, y solo después invertir en arte propio y Steam. Vender antes de que nadie lo haya jugado es apostar a ciegas.
-6. **El juego se abre de las dos formas**: desde su dirección web y con doble clic en el archivo local. Esto obliga a `<script>` clásicos (nada de módulos ES, que `file://` bloquea) y a sprites incrustados en el propio proyecto.
-7. **Nombres propios, mecánicas de HOMM3.** Las criaturas y facciones se renombran: mismas mecánicas, mismos roles, mismos siete niveles, nombres originales. Las mecánicas de juego no son propiedad de nadie; los nombres y criaturas de HOMM3 sí son de Ubisoft. Con esto el proyecto deja de ser un fan-game y pasa a ser un juego propio con una influencia declarada.
 
-**Consecuencia técnica de la decisión 7:** el código usa **identificadores neutros** desde el primer día (`unidad_castillo_7`, no `angel`). Los nombres visibles viven en una tabla aparte y se pueden cambiar sin tocar nada más. En este documento las facciones aparecen con su nombre de HOMM3 **como referencia de diseño**; el nombre definitivo de cada una se decide cuando entra, en la Fase 3.
 
 ## La tensión central y cómo se resuelve
 
@@ -58,18 +60,19 @@ Las 112 unidades dejan de ser un menú y pasan a ser **ocho juegos dentro del ju
 
 ## Combate
 
-### Ya construido (v0.8)
+### Las reglas base (venían del prototipo v0.8)
 
 - Iniciativa individual: cola compartida por ronda ordenada por velocidad, no por bandos.
 - Retaliación: un contraataque automático por ronda al recibir un ataque cuerpo a cuerpo.
 - **Esperar** (pospone el turno al final de la ronda) y **Defender** (+2 defensa hasta el próximo turno).
 - Daño con rango mín–máx modificado por Ataque vs Defensa (≈ +5% por punto de ventaja de ataque, ≈ −2,5% por punto de defensa). Es la fórmula de HOMM3.
 - Unidades a distancia: 8 disparos por combate y penalización en cuerpo a cuerpo.
-- Ataque en dos clics: el primero muestra daño y bajas estimados, el segundo confirma.
 - Tablero de hexágonos. Formación fija: jugador a la izquierda, enemigo a la derecha.
 - Techo anti one-shot: ningún golpe individual quita al héroe más del 40% de su vida máxima.
 
-### Por construir, en este orden
+**Revisado en la Fase 5.4.** El ataque en dos clics desapareció: se ataca de un clic, con el daño estimado en el cursor mientras se apunta. Y una unidad **mueve y golpea en el mismo turno** (la carga de HOMM3), eligiendo **desde qué flanco** entra según por dónde se acerque el ratón: el cursor es una espada girada hacia ese lado, o un arco si la unidad dispara. En táctil hay dos toques, porque no hay puntero que enseñe la previsión. La misma regla vale para la IA.
+
+### Las cuatro capas que faltaban (Fases 2 a 4, todas construidas)
 
 **1. Habilidades de unidad.** Lo que hace que cada criatura se sienta distinta, y lo más barato en relación a su impacto. Cada unidad declara sus habilidades como datos:
 
@@ -161,15 +164,51 @@ Entre combate y combate se entra al castillo, que **sustituye a la tienda de ofe
 
 Estilo objetivo: **Drakantos** — pixel art 2D, vista oblicua, paleta oscura medieval, siluetas legibles a tamaño pequeño.
 
-- Los sprites salen de **packs de arte con licencia libre** (itch.io, OpenGameArt, LPC), adaptados a una paleta común para que 112 criaturas de fuentes distintas parezcan del mismo juego. La unificación de paleta es el trabajo de verdad, no la búsqueda.
-- Las licencias de cada pack se registran en `docs/CREDITOS.md`. No se usa arte extraído de HOMM3.
+- **Resuelto en la Fase 5.7 con un solo pack CC0**: *Tiny Creatures* cubre las 117 unidades y los 16 héroes. La búsqueda había sido el problema durante toda la fase, y lo que la desatascó fue **cambiar el filtro de licencia**, no insistir más: al exigir CC0 (ver monetización, arriba) apareció un pack con exactamente los huecos que parecían imposibles.
+- **La unificación de paleta no se hizo, a propósito.** El plan era cuadricular todo a una paleta común porque se esperaban fuentes distintas; con un único pack ya hay coherencia de serie, y forzar la paleta solo habría ensuciado sprites que ya casan. `js/paleta.js` sigue ahí para las texturas del tablero.
+- **Los héroes se distinguen de las tropas a simple vista**: retrato con marco dorado y silueta propia, uno distinto por cada una de las 16 clases.
+- Las licencias se registran en `docs/CREDITOS.md`, que lleva además una sección "Retirado" con los packs CC-BY-SA que se descartaron al decidir monetizar. No se usa arte extraído de HOMM3.
 - Consecuencia técnica que condiciona la Fase 1: **el módulo de render se construye desde el principio pensando en sprites**, no en formas CSS.
 - Los sprites van **incrustados en base64** dentro de un archivo de datos, no en una carpeta `assets/`. Es la única forma de que el juego siga abriéndose con doble clic (decisión 6): `file://` bloquea la carga de archivos externos por `fetch`. Coste: el proyecto pesará más y los sprites no se pueden editar sin reconvertirlos.
 
 ## Estado técnico
 
-- El juego está troceado en `index.html` + `styles.css` + `js/` (util, datos, estado, combate, ia, render, tienda, main). Scripts clásicos con rutas relativas: sin bundler, se abre con doble clic y funciona en GitHub Pages. Nació como un único archivo de ~700 líneas.
-- En `js/datos.js`: `UNIDADES` es una fila por unidad (id neutro `unidad_<faccion>_<nivel>[_mej]`, facción, nivel, stats, mejora y precio), `NOMBRES` es la tabla de nombres visibles e iconos, y `T` y `UNIT_UPGRADES` se construyen a partir de ambas. Las filas `prov` y `neutral` son el contenido provisional del prototipo: se borran cuando entren las facciones reales.
-- En `js/sprites.js`: `SPRITES` (id de unidad → imagen en base64) y `spriteDe(id)`. El tablero dibuja siempre una capa de imagen; mientras un id no tenga sprite, esa misma capa muestra el marcador provisional (disco de color con emoji). Poner arte real en la Fase 5 es añadir filas a la tabla, sin tocar el render.
-- Nació como prototipo roto de ChatGPT; se corrigió (funciones inexistentes, crash del héroe en el tablero, retaliación, scroll de la tienda, orden de animaciones) y se amplió.
-- El simulador de pruebas (Node.js, juega partidas completas sin navegador) existió pero no se conservó. **Recrearlo es la Fase 1** y es innegociable: con el alcance actual, un cambio en el motor puede romper 112 unidades a la vez y a mano no se detecta.
+Sin bundler, sin dependencias y con `<script>` clásicos: el mismo `index.html` se abre con doble clic y funciona en GitHub Pages. Nació como un único archivo de ~700 líneas.
+
+**Los 20 módulos de `js/`**, por orden de carga:
+
+| Módulo | De qué va |
+|---|---|
+| `util` | Geometría hexagonal y azar |
+| `tablero` | Vecindad, rutas, línea de tiro, obstáculos, casillas de carga y camino recorrido |
+| `asedio` | Murallas, puerta, torres y catapulta del jefe |
+| `datos` | `UNIDADES`, `NOMBRES`, `HEROES`, `FACCIONES`, `ARTIFACT_POOL`, `EDIFICIOS`, `TRAMOS` y `generarEncuentro` |
+| `estado` | `S`, `newGame()` y consultas sobre el estado |
+| `progreso` | Almas, desbloqueos, **legado** y guardado en `localStorage` |
+| `sonido` | Síntesis con Web Audio, sin archivos de audio |
+| `ayuda` | Pantalla "Cómo se juega" y pistas del primer combate |
+| `equipo` | Siete ranuras, mochila y **botín** al ganar |
+| `castillo` | Los siete niveles, la herrería y qué se puede reclutar |
+| `habilidades`, `efectos`, `magia` | Habilidades declaradas como datos, efectos temporales y las cuatro escuelas |
+| `combate` | Turnos, carga, daño, moral, suerte y desenlace |
+| `ia` | Decisiones del enemigo, con las mismas reglas que el jugador |
+| `sprites` | 132 imágenes en base64, generadas por `herramientas/tiny.js` |
+| `paleta` | Paleta común, hoy solo usada por las texturas |
+| `render` | Tablero, panel, acciones y modales |
+| `tienda` | La pantalla del castillo |
+| `main` | Arranque y los dos casos especiales de victoria y derrota |
+
+**Datos y lógica separados**, como pedía la Fase 1: los identificadores son neutros (`unidad_<faccion>_<nivel>[_mej]`) y los nombres visibles viven aparte, así que el balance se ajusta sin rozar el motor. Quedan las cuatro filas `unidad_neutral_*`, que **no son provisionales**: son los enemigos de los primeros tramos.
+
+**La red de seguridad**, en `tests/`:
+
+- `sim.js` — juega partidas completas en un DOM falso. Con `--tiempos` informa además de rondas por combate y desequilibrio de fuerzas, que es lo que la tasa de victoria no ve.
+- `reglas.js` — 253 comprobaciones de que las reglas hacen lo que dicen.
+- `balance.js` — tasa de victoria por clase y facción. No es una prueba, es la herramienta de medir.
+- `duracion.js` — modelo (no cronómetro) del tiempo humano de una run.
+- `legado.js` — cuánta ventaja da la meta-progresión al máximo, porque todo lo demás se mide con progreso vacío.
+- `entorno.js` — el andamiaje común: DOM falso y carga del juego sin navegador.
+
+**Herramientas de arte** en `herramientas/` (fuera del juego, con su propio `package.json`): `tiny.js` genera los sprites, `textura.js` las texturas del tablero, `hoja.js` hojas de contactos para identificar tiles, y `servidor.js` sirve el juego en local para probarlo.
+
+Nació como prototipo roto de ChatGPT; se corrigió (funciones inexistentes, crash del héroe, retaliación, scroll de la tienda, orden de animaciones) y se amplió hasta aquí.
