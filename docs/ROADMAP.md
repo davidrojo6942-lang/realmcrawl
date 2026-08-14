@@ -111,7 +111,8 @@
 ## Fase 5.7 — Vista oblicua
 
 - [x] **El tablero se inclina** como el campo de batalla de HOMM3 (`--inclina` y `--contra` en `styles.css`): perspectiva real, y los sprites, números e iconos se contra-escalan para seguir leyéndose de frente. Sin librerías, sin bundler, sigue abriéndose con doble clic. Comprobado que los clics siguen acertando bajo la transformación (30 de 30 casillas)
-- [ ] **Descartado el 3D real** (Three.js): implicaría 112 modelos en vez de sprites y tirar el pixel art del GDD. Sigue en el Congelador
+- [x] **Profundidad en las unidades** sin 3D: escala por fila (0,88 al fondo, 1,08 delante), sombra elíptica apoyada en el suelo inclinado y respiración en reposo. Reutiliza los sprites actuales y sirve igual para las 108 unidades que todavía son emoji
+- [ ] **Descartado el 3D real** (Three.js), tanto para el tablero como para las unidades: implicaría 116 modelos en vez de sprites, cuando el problema es justo que solo hay 8 de 116 dibujos. El cuello de botella es contenido, no motor. Sigue en el Congelador
 
 ## Fase 6 — Salida
 
