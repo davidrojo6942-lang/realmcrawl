@@ -89,8 +89,9 @@
 - [ ] **La run se ha quedado corta**: 13.9 min frente al objetivo de 15–25. Los combates se cierran antes desde que las tropas se tocan una ronda antes. El rebalanceo por precio no lo ha corregido
 - [x] **Jugada una run entera y anotado dónde aburre.** El hallazgo contesta la pregunta de fondo: **los combates duran 1–2 rondas y 3–6 clics**, con el jugador superando al enemigo entre 5 y 10 veces en número toda la run (27 tropas contra 2 en el combate 2; 89 contra 10 en el 7). No hay arco táctico. Causa: el presupuesto de encuentro compra 1–3 unidades por pila mientras el jugador recluta de 8 en 8. Detalle y camino a probar en `docs/IDEAS.md`
 - [x] **Arreglada la escala de los encuentros.** **Rondas por combate 1,9 → 3,6** y ataques por run 23 → 50. Tres cambios: bajar el daño por tropa (la palanca real: más tropas no alarga el combate, porque el daño escala igual que la vida), atar el presupuesto enemigo a la **vida** del ejército del jugador en vez de a una cifra fija, y exigir que una pila sean al menos tres unidades. De paso la run entra por fin en el objetivo: **15,8 min**. `tests/sim.js --tiempos` ahora mide rondas por combate y desequilibrio de fuerzas, que es lo que la tasa de victoria no veía
-- [ ] **Rebalancear tras el cambio de escala** — brecha entre facciones **18 → 23** y media de victoria en 43%. Solo una clase fuera de rango, y 23 está a 8 de la tolerancia con ~10 de ruido, así que es un retoque, no una reconstrucción
-- [ ] **Arreglos de primera impresión**: la elección de héroe dice "elige uno de estos 3" y enseña uno, con un reroll que no cambia nada; el castillo enseña secciones vacías en las primeras visitas; el registro dice "1 Ogros"
+- [x] **Rebalanceado tras el cambio de escala.** `node tests/balance.js` da **RESULTADO: OK por primera vez en el proyecto**: 15 puntos de brecha (tolerancia 15) y **las 16 clases dentro del rango 30–70%**. Por el camino se arregló la Chamana de Fortaleza, que estaba al 17% frente al 67% de su hermano con las mismas unidades: le faltaba una pila de salida y su pasiva era "+1 Poder mágico", inútil sin libro de hechizos
+- [ ] **La Druida de Bastión tiene el mismo problema, más leve** (37%): "+1 Poder mágico" sin libro. Medir sola antes de tocarla
+- [x] **Arreglos de primera impresión**: con una sola clase desbloqueada la pantalla ya no promete "elige uno de estos 3" ni ofrece un reroll inútil; el castillo oculta las secciones sin contenido; el registro dice "Goblins ×5" en vez de "1 Ogros"
 
 **Criterio de cierre:** el autor juega una run y le apetece la siguiente.
 
@@ -105,6 +106,11 @@
 - [x] **Modelo de duración al día con el castillo**: `tests/duracion.js` contaba "tienda: 20s" a ojo; ahora `tests/sim.js` cuenta construcciones y compras de verdad y el modelo las suma por separado. La estimación pasa de 13.4 a **14.1 min**
 - [x] **Arreglado un fallo latente**: la victoria de la run se declaraba con `S.stage>=9`, repitiendo la longitud de la run. Al probar a alargarla, 27 de 48 partidas se "ganaban" sin pelear con el Señor. Ahora se gana solo matando al jefe
 - [ ] **La run se queda en 14.1 min** (objetivo 15–25). Descartado por medición alargarla a diez combates: gana ~1 min y hunde la victoria del 56% al 15%. La vía a probar es alargar cada combate, no añadir combates. Ojo: `duracion.js` es un modelo, no un cronómetro, y 0.9 min entra en su incertidumbre
+
+## Fase 5.7 — Vista oblicua
+
+- [x] **El tablero se inclina** como el campo de batalla de HOMM3 (`--inclina` y `--contra` en `styles.css`): perspectiva real, y los sprites, números e iconos se contra-escalan para seguir leyéndose de frente. Sin librerías, sin bundler, sigue abriéndose con doble clic. Comprobado que los clics siguen acertando bajo la transformación (30 de 30 casillas)
+- [ ] **Descartado el 3D real** (Three.js): implicaría 112 modelos en vez de sprites y tirar el pixel art del GDD. Sigue en el Congelador
 
 ## Fase 6 — Salida
 
