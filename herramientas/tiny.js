@@ -57,8 +57,20 @@ function aSprite(n) {
 // Las neutrales son los enemigos de los primeros tramos: sin ellas el jugador
 // veria criaturas de verdad en su bando y marcadores enfrente.
 const NEUTRALES = { unidad_neutral_1: 10, unidad_neutral_2: 15, unidad_neutral_3: 2, unidad_neutral_4: 68 };
-// El heroe tambien: es la unica figura que el jugador mira toda la partida.
-const HEROE = 97;
+// Un sprite propio para cada una de las 16 clases de heroe. Comparten fila con
+// las unidades en el tablero, asi que tienen que distinguirse a simple vista:
+// se eligieron figuras humanoides con silueta y color muy separados entre si.
+// Este mismo dibujo hace de retrato en el panel y en la eleccion de heroe.
+const HEROES_TILE = {
+  heroe_castillo_1: 19,   heroe_castillo_2: 38,    // Caballero, Clériga
+  heroe_necropolis_1: 5,  heroe_necropolis_2: 66,  // Caballero de la Muerte, Nigromante
+  heroe_fortaleza_1: 68,  heroe_fortaleza_2: 67,   // Bárbaro, Chamana
+  heroe_bastion_1: 101,   heroe_bastion_2: 111,    // Guardabosques, Druida
+  heroe_torre_1: 98,      heroe_torre_2: 110,      // Alquimista, Maga
+  heroe_mazmorra_1: 16,   heroe_mazmorra_2: 26,    // Señor de la Guerra, Hechicera
+  heroe_inferno_1: 39,    heroe_inferno_2: 103,    // Demoníaco, Hereje
+  heroe_ciudadela_1: 45,  heroe_ciudadela_2: 97    // Bestiario, Bruja
+};
 
 const filas = [];
 for (const fac of Object.keys(MAPA)) {
@@ -70,7 +82,7 @@ for (const fac of Object.keys(MAPA)) {
   });
 }
 for (const id of Object.keys(NEUTRALES)) filas.push('  ' + id + ':"' + aSprite(NEUTRALES[id]) + '"');
-filas.push('  hero:"' + aSprite(HEROE) + '"');
+for (const id of Object.keys(HEROES_TILE)) filas.push('  ' + id + ':"' + aSprite(HEROES_TILE[id]) + '"');
 
 const cabecera = `// Realmcrawl — sprites: una imagen por id de unidad.
 //

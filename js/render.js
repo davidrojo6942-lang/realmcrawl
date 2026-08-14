@@ -14,6 +14,14 @@ function spriteHTML(id,marcador,rareza){
  return `<span class="sprite marcador" style="--rc:${color}">${marcador}</span>`;
 }
 
+// Retrato de heroe: el mismo dibujo que lleva en el tablero, para que reconozcas
+// a tu clase en el panel y en la eleccion. Si algun dia falta el sprite, cae al
+// emoji de siempre y no se rompe nada.
+function retratoHTML(idHeroe,emoji){
+ const sp=spriteDe(idHeroe);
+ return sp?`<span class="retrato" style="background-image:url('${sp}')"></span>`:`<span>${emoji}</span>`;
+}
+
 // Iconos de habilidad de una ficha, con el nombre en el tooltip.
 function habsHTML(ficha){
  return habsDe(ficha).map(k=>{
@@ -55,7 +63,7 @@ function rerollHeroSelection(){
 function renderHeroSelection(){
  const b=document.getElementById("modalBox");
  b.className="modalbox wide";
- const cards=S.heroSelectPool.map(i=>{const h=HEROES[i];const f=FACCIONES[h.faccion]||{name:"—",icon:"",color:"#55637f"};return `<button class="choice herocard" style="--hc:${h.color}" onclick="selectHero(${i})"><div class="portrait" style="--hc:${h.color}"><span>${h.ic}</span></div><strong>${h.n}</strong><div class="small">${h.cls}</div><div class="faccion" style="--fc:${f.color}">${f.icon} ${f.name}</div><div class="small">❤️${h.hp} ⚔️${h.atk} 🛡️${h.def} 👣${h.mv}</div><div class="quote">"${h.quote}"</div><div class="small hp-passive">${h.pt}</div></button>`;}).join("");
+ const cards=S.heroSelectPool.map(i=>{const h=HEROES[i];const f=FACCIONES[h.faccion]||{name:"—",icon:"",color:"#55637f"};return `<button class="choice herocard" style="--hc:${h.color}" onclick="selectHero(${i})"><div class="portrait" style="--hc:${h.color}">${retratoHTML(h.id,h.ic)}</div><strong>${h.n}</strong><div class="small">${h.cls}</div><div class="faccion" style="--fc:${f.color}">${f.icon} ${f.name}</div><div class="small">❤️${h.hp} ⚔️${h.atk} 🛡️${h.def} 👣${h.mv}</div><div class="quote">"${h.quote}"</div><div class="small hp-passive">${h.pt}</div></button>`;}).join("");
  // En la primera partida solo hay una clase desbloqueada: prometer "elige uno
  // de estos 3" y enseñar uno, con un reroll que no puede cambiar nada, es
  // mentirle al jugador en su primera pantalla.
@@ -77,7 +85,7 @@ function selectHero(i){
  T.hero.name=h.n;T.hero.icon=h.ic;T.hero.hp=h.hp;T.hero.atk=h.atk;T.hero.def=h.def;T.hero.mv=h.mv;
  if(h.apply)h.apply();
  S.hero={...T.hero,id:"hero",hp:T.hero.hp,maxHp:T.hero.hp,x:S.hero.x,y:S.hero.y,alive:true};
- S.heroName=h.n;S.heroIcon=h.ic;S.heroClass=h.cls;S.passive=h.pt;S.heroColor=h.color;S.heroQuote=h.quote;
+ S.heroSprite=h.id;S.heroName=h.n;S.heroIcon=h.ic;S.heroClass=h.cls;S.passive=h.pt;S.heroColor=h.color;S.heroQuote=h.quote;
  // La clase fija la faccion de toda la run: a partir de aqui solo se recluta
  // y se mejora dentro de ella.
  S.faccion=h.faccion;
@@ -128,7 +136,7 @@ function render(){
  document.getElementById("encounter").textContent=S.stage?"Encuentro "+S.stage:"Preparación";
  document.getElementById("phase").textContent=S.phase==="combat"?"Ronda "+(S.round||1):"";
  document.getElementById("heroName").textContent=S.heroName||"Ardan";
- document.getElementById("heroIcon").textContent=S.heroIcon||"🧙";
+ document.getElementById("heroIcon").innerHTML=retratoHTML(S.heroSprite,S.heroIcon||"🧙");
  document.getElementById("heroIcon").style.setProperty("--hc",S.heroColor||"#55637f");
  document.getElementById("quote").textContent=S.heroQuote?`"${S.heroQuote}"`:"";
  document.getElementById("lvl").textContent=S.level;document.getElementById("xp").textContent=S.xp;document.getElementById("xpn").textContent=S.level*20;
@@ -418,7 +426,7 @@ function renderBoard(){
     // heroe (no tiene pila y su muerte acaba la run); la del resto vive en la
     // ficha de stats, al pasar el raton.
     const esElDeTurno=actor&&u.id===actor.id;
-    content=`<div class="${tokenCls}">${esElDeTurno?`<span class="flecha ${actorIsPlayer?"mio":"suyo"}">▼</span>`:""}<div class="tokshadow"></div><div class="medal ${side}" style="${medalStyle}">${spriteHTML(u.id==="hero"?"hero":u.type,info.icon,info.rarity)}</div></div>${efectosDe(u).length?`<span class="efectos">${efectosHTML(u)}</span>`:""}`
+    content=`<div class="${tokenCls}">${esElDeTurno?`<span class="flecha ${actorIsPlayer?"mio":"suyo"}">▼</span>`:""}<div class="tokshadow"></div><div class="medal ${side}" style="${medalStyle}">${spriteHTML(u.id==="hero"?(S.heroSprite||"hero"):u.type,info.icon,info.rarity)}</div></div>${efectosDe(u).length?`<span class="efectos">${efectosHTML(u)}</span>`:""}`
       +(u.id==="hero"?`<span class="hpbar"><i style="width:${hpPct}%;background:${hpColor}"></i></span>`
                      :`<span class="tropas ${side}">${u.n}</span>`);
   }

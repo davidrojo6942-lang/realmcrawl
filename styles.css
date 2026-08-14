@@ -62,7 +62,15 @@
    de dejarla flotando. */
 .tokshadow{position:absolute;bottom:11%;width:calc(50% * var(--prof,1));height:calc(15% * var(--prof,1));background:radial-gradient(ellipse,rgba(0,0,0,.55),transparent 70%);border-radius:50%;z-index:1;filter:blur(1px)}
 .medal{width:calc(58% * var(--prof,1));height:calc(58% * var(--prof,1));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1em;background:radial-gradient(circle at 35% 30%,#3a4863,#1a2233 75%);border:2px solid #55637f;box-shadow:0 3px 6px #0009,inset 0 2px 3px #ffffff2e;position:relative;z-index:2}
-.medal.hero{border-color:var(--gold);box-shadow:0 0 12px #e8bd5588,0 3px 6px #0009,inset 0 2px 3px #ffffff2e}
+/* El heroe tiene que distinguirse de un vistazo entre sus propias tropas: es
+   una sola figura, y si muere se acaba la run. Va mas grande, con doble aro
+   dorado y una corona encima, en vez de solo un borde de otro color. */
+.medal.hero{width:calc(74% * var(--prof,1));height:calc(74% * var(--prof,1));
+  border-color:var(--gold);border-width:3px;
+  box-shadow:0 0 0 2px #1a1233,0 0 16px #e8bd55cc,0 4px 8px #000b,inset 0 2px 3px #ffffff2e}
+.medal.hero::after{content:'👑';position:absolute;top:-30%;left:50%;
+  transform:translateX(-50%) scaleY(var(--contra));font-size:11px;line-height:1;
+  text-shadow:0 1px 2px #000,0 0 5px #000;pointer-events:none}
 .medal.ally{border-color:var(--ally)}
 .medal.enemy{border-color:var(--enemy)}
 .cell.obstaculo{background:#1a1f2dcc;cursor:not-allowed}
@@ -158,3 +166,6 @@ body{background:radial-gradient(circle at 20% 10%,#4b3b22 0,transparent 32%),lin
 .sprite.marcador{font-size:1.15em;line-height:1;
   filter:drop-shadow(0 0 5px var(--rc,#9aa5b1)) drop-shadow(0 2px 2px #000a)}
 .medal:has(.marcador){box-shadow:0 3px 6px #0009,inset 0 0 0 2px color-mix(in srgb,var(--rc,#9aa5b1) 55%,transparent),inset 0 2px 3px #ffffff2e}
+
+/* Retrato de héroe: el sprite de su clase, ampliado sin suavizar. */
+.retrato{display:block;width:100%;height:100%;background-size:contain;background-position:center;background-repeat:no-repeat;image-rendering:pixelated}
