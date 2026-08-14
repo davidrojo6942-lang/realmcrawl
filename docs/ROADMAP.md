@@ -90,7 +90,7 @@
 - [x] **Jugada una run entera y anotado dónde aburre.** El hallazgo contesta la pregunta de fondo: **los combates duran 1–2 rondas y 3–6 clics**, con el jugador superando al enemigo entre 5 y 10 veces en número toda la run (27 tropas contra 2 en el combate 2; 89 contra 10 en el 7). No hay arco táctico. Causa: el presupuesto de encuentro compra 1–3 unidades por pila mientras el jugador recluta de 8 en 8. Detalle y camino a probar en `docs/IDEAS.md`
 - [x] **Arreglada la escala de los encuentros.** **Rondas por combate 1,9 → 3,6** y ataques por run 23 → 50. Tres cambios: bajar el daño por tropa (la palanca real: más tropas no alarga el combate, porque el daño escala igual que la vida), atar el presupuesto enemigo a la **vida** del ejército del jugador en vez de a una cifra fija, y exigir que una pila sean al menos tres unidades. De paso la run entra por fin en el objetivo: **15,8 min**. `tests/sim.js --tiempos` ahora mide rondas por combate y desequilibrio de fuerzas, que es lo que la tasa de victoria no veía
 - [x] **Rebalanceado tras el cambio de escala.** `node tests/balance.js` da **RESULTADO: OK por primera vez en el proyecto**: 15 puntos de brecha (tolerancia 15) y **las 16 clases dentro del rango 30–70%**. Por el camino se arregló la Chamana de Fortaleza, que estaba al 17% frente al 67% de su hermano con las mismas unidades: le faltaba una pila de salida y su pasiva era "+1 Poder mágico", inútil sin libro de hechizos
-- [ ] **La Druida de Bastión tiene el mismo problema, más leve** (37%): "+1 Poder mágico" sin libro. Medir sola antes de tocarla
+- [x] **Revisadas las 16 clases.** La medición corrigió la sospecha: la Druida estaba bien (43%) y la floja era la **Guardabosques (23%)**, otra vez por tener dos pilas de salida contra tres. Arreglada: 43%, igualada con su hermana. Comprobado además que ya **ninguna facción tiene desajuste de pilas entre sus dos clases**
 - [x] **El equipo se lootea peleando en vez de comprarse.** Idea del autor, y resultó ser la solución correcta a un problema que ni el precio ni la potencia arreglaban: mientras el equipo compitiera con las tropas por el mismo oro, no comprarlo nunca era la jugada óptima, porque las tropas componen y un artefacto no. Ahora cae en una de cada dos victorias y siempre tras el jefe: **de 0,8 a 3,4 artefactos por run**, brecha de balance en 15 y la victoria incluso sube. Los efectos se reforzaron de paso (eran flojos) y 6 comprobaciones nuevas en `tests/reglas.js`
 - [x] **Arreglos de primera impresión**: con una sola clase desbloqueada la pantalla ya no promete "elige uno de estos 3" ni ofrece un reroll inútil; el castillo oculta las secciones sin contenido; el registro dice "Goblins ×5" en vez de "1 Ogros"
 
@@ -117,7 +117,7 @@
 
 - [ ] Repositorio en GitHub y GitHub Pages activado (se puede adelantar en cuanto apetezca: son 10 min y deja el juego en línea con cada commit)
 - [ ] Jugable en móvil (táctil, tamaños de pantalla)
-- [ ] Sonido básico (golpes, hechizos, compra, victoria y derrota)
+- [x] **Sonido básico** (`js/sonido.js`): golpe, flecha, hechizo, muerte, compra, construcción, botín, victoria y derrota. **Sintetizado con Web Audio, sin un solo archivo de audio** — es lo único que encaja con las reglas del proyecto, porque `file://` bloquea la carga de archivos sueltos igual que con las imágenes, e incrustar audio en base64 pesaría mucho más que la síntesis. Botón de silencio que persiste en `localStorage`
 - [ ] Publicación
 
 **Criterio de cierre:** alguien que no es el autor lo juega sin instrucciones.
