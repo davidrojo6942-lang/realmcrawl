@@ -21,6 +21,20 @@ Corre en navegador: HTML + CSS + JS sin dependencias ni bundler. Se abre con dob
 4. **Gráficos pixel art estilo Drakantos** (2D, vista oblicua, paleta oscura medieval), a partir de packs de arte con licencia libre adaptados a una paleta común.
 
 5. **Se publica en GitHub Pages**, con dirección propia y actualización automática en cada commit. El repositorio es público.
+
+## Decisión posterior: el juego se quiere monetizar (objetivo Steam)
+
+Esto cambia una restricción de raíz y conviene tenerla escrita, porque condiciona todo el arte que queda por hacer.
+
+**Todo el arte debe ser CC0 (dominio público) o propio.** Nada de CC-BY-SA. El motivo: ShareAlike obliga a que el arte derivado siga abierto y a atribuir, y con los sprites incrustados en base64 dentro de `js/sprites.js` la frontera entre "arte" y "código" queda difusa. Para un producto de pago eso es una zona gris que no interesa tener.
+
+**Consecuencia inmediata:** los 8 sprites actuales vienen de packs CC-BY-SA (LPC y The Free Monsters) y **hay que sustituirlos**. Es barato ahora, con 8 hechos; sería carísimo con 116.
+
+**Aviso de producto, escrito para que no se olvide:** el arte es lo que decide si un juego se vende, y los packs gratuitos —CC0 incluidos— producen un aspecto que los compradores reconocen como "hecho con assets gratis". Para vender en Steam el arte tendrá que ser **propio o encargado**; el CC0 sirve para llegar hasta ahí sin bloquearse legalmente, no para la versión final de pago.
+
+**El argumento de venta**, que ya está construido y medido: **HOMM3 en quince minutos**. El combate táctico completo (moral, suerte, iniciativa, cuatro escuelas de magia, asedio, vuelo, contraataque) en runs de 15,6 min en vez de partidas de tres horas. Ese es el hueco.
+
+**Orden recomendado por el equipo, no decidido aún:** terminar el arte y publicar gratis para saber si engancha, y solo después invertir en arte propio y Steam. Vender antes de que nadie lo haya jugado es apostar a ciegas.
 6. **El juego se abre de las dos formas**: desde su dirección web y con doble clic en el archivo local. Esto obliga a `<script>` clásicos (nada de módulos ES, que `file://` bloquea) y a sprites incrustados en el propio proyecto.
 7. **Nombres propios, mecánicas de HOMM3.** Las criaturas y facciones se renombran: mismas mecánicas, mismos roles, mismos siete niveles, nombres originales. Las mecánicas de juego no son propiedad de nadie; los nombres y criaturas de HOMM3 sí son de Ubisoft. Con esto el proyecto deja de ser un fan-game y pasa a ser un juego propio con una influencia declarada.
 

@@ -71,10 +71,10 @@
 
 ## Fase 5 — Gráficos
 
-- [x] Elegir packs de pixel art con licencia libre y registrarlos en `docs/CREDITOS.md`: LPC (base humanoide), The Free Monsters (Necrópolis/Fortaleza) y 84 Free RPG Beings and Monsters (Ciudadela/Inferno)
+- [x] Elegir pack de arte y registrarlo en `docs/CREDITOS.md`. **Se cambió de fuente al decidir monetizar:** los tres packs iniciales (LPC, The Free Monsters, 84 Beings) son CC-BY-SA y quedaron descartados por el ShareAlike; todo el arte pasa a **Tiny Creatures (CC0)**, que además resuelve el problema de mezclar estilos porque son 180 criaturas de un solo autor
 - [x] Fijar la paleta común: `js/paleta.js` (24 colores, oscura medieval) y herramienta `herramientas/paleta.js` (cuantiza un PNG a esa paleta respetando transparencia). Probada sobre 3 sprites de muestra (oso, calabaza-rey, fantasma) y validada a ojo
-- [ ] Adaptar los sprites reales de las 112 unidades a la paleta con la herramienta (8/112: 2 de Castillo, 3 de Necrópolis, 3 de Fortaleza — ver `docs/CREDITOS.md`). Probado en el tablero real con `herramientas/servidor.js` + `.claude/launch.json`
-- [ ] Sprites de las 112 unidades, retratos de héroe, tablero e interfaz — fondo de tablero y paneles ya con textura procedural (`herramientas/textura.js`, ver `docs/CREDITOS.md`); faltan retratos y el resto de unidades
+- [x] **Las 112 unidades, las 4 neutrales y el héroe tienen sprite: 117 en total.** Resuelto cambiando de fuente: el pack **Tiny Creatures** (Clint Bellanger, **CC0**) trae 180 criaturas en un solo estilo e incluye justo los huecos que daba por imposibles con los packs anteriores — esqueletos, vampiros, grifos, ángeles, dragones, demonios, harpías, gólems y nagas. Generado con `herramientas/tiny.js`, sin pasar por la paleta común: viniendo todas del mismo pack ya son coherentes y cuantizarlas solo las emborronaría
+- [ ] **Retratos de héroe**: los 16 siguen siendo emoji. Es lo único de arte que falta
 - [x] **Decidido: base64 incrustado, no carpeta `assets/`.** No es preferencia, es la única opción compatible con abrir el juego por doble clic: con `file://` el navegador bloquea la carga de imágenes sueltas. Medido para saber si el coste es asumible: 4,1 KB por sprite, o sea **~0,5 MB** para las 112 unidades y los 16 retratos. Es un peso perfectamente normal para un juego web, así que la decisión del GDD se sostiene con números
 
 **Criterio de cierre:** parece un juego, no un prototipo.
@@ -120,7 +120,7 @@
 - [x] **Jugable en móvil.** El layout ya se apilaba bien; lo que faltaba era lo táctil. Con el dedo no hay hover ni Shift, así que un toque atacaba a ciegas: ahora el **primer toque enseña** (ficha, daño estimado y objetivo resaltado) y el **segundo confirma**, mientras que con ratón se sigue atacando de un clic. Detección por `pointer: coarse`, no por ancho de pantalla. Las casillas pasan de 34×31 px a 35×45 bajando la inclinación del tablero a 26° en pantallas pequeñas
 - [x] **Sonido básico** (`js/sonido.js`): golpe, flecha, hechizo, muerte, compra, construcción, botín, victoria y derrota. **Sintetizado con Web Audio, sin un solo archivo de audio** — es lo único que encaja con las reglas del proyecto, porque `file://` bloquea la carga de archivos sueltos igual que con las imágenes, e incrustar audio en base64 pesaría mucho más que la síntesis. Botón de silencio que persiste en `localStorage`
 - [x] **Onboarding** (`js/ayuda.js`), que era el bloqueante real del criterio de cierre: sin él, un jugador nuevo veía un tablero hexagonal y dos botones. Dos piezas: una **pantalla "Cómo se juega"** siempre accesible (menú principal y botón ❓ durante la partida) con combate, castillo y lo que decide una batalla; y **pistas contextuales en el primer combate** que se encadenan solas (mover → atacar → Mayús para ver datos) y se apagan para siempre en cuanto haces cada cosa una vez, guardadas en el progreso
-- [ ] **Falta antes de publicar:** 108 sprites de 116, los 16 retratos de héroe, y cuadrar `docs/CREDITOS.md` con el arte que se acabe usando (obligación legal de CC-BY-SA)
+- [ ] **Falta antes de publicar:** los 16 retratos de héroe. Los 117 sprites y los créditos ya están
 - [ ] Publicación
 
 **Criterio de cierre:** alguien que no es el autor lo juega sin instrucciones.
