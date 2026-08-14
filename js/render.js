@@ -171,6 +171,27 @@ function equipoHTML(){
 function quitarEquipo(ranura){desequipar(ranura);render()}
 function ponerEquipo(id){equiparDesdeMochila(id);render()}
 
+// --- Tactil -----------------------------------------------------------------
+// Con raton, antes de atacar ves el dano estimado al pasar por encima y la
+// ficha con Shift. Con el dedo no existe ninguna de las dos cosas, asi que un
+// solo toque atacaria a ciegas. En pantalla tactil el primer toque sobre un
+// enemigo ENSEÑA, y el segundo confirma; con raton se ataca de un clic, como
+// estaba. La deteccion es por tipo de puntero, no por ancho de pantalla: un
+// portatil tactil pequeño sigue teniendo raton.
+function esTactil(){
+ return typeof window!=="undefined"&&window.matchMedia
+   ? window.matchMedia("(pointer: coarse)").matches : false;
+}
+// Enseña ficha y dano estimado anclados a la casilla, sin necesidad de raton.
+function mostrarInfoTactil(objetivo,celda){
+ if(!celda||!celda.getBoundingClientRect)return;
+ const r=celda.getBoundingClientRect();
+ const falso={clientX:r.left+r.width/2,clientY:r.top+r.height/2};
+ const actor=currentActor();
+ if(actor)mostrarDano(actor,objetivo,falso);
+ pintarFicha(objetivo.id,celda);
+}
+
 // --- Cursor de ataque y eleccion de flanco ---------------------------------
 // La espada apunta al lado por el que se entra, el arco sale cuando de verdad
 // se va a disparar. Se dibujan como SVG en un data: URI en vez de siete
@@ -350,6 +371,8 @@ function renderBoard(){
   // De quien es el turno: la casilla se marca, y ademas se distingue si el
   // turno es tuyo o del enemigo, que antes se pintaban igual.
   if(actor&&u&&u.id===actor.id)cls+=" sel"+(actorIsPlayer?" mio":" suyo");
+  // Enemigo armado por el primer toque en tactil: el siguiente toque ataca.
+  if(u&&S.tocado&&u.id===S.tocado)cls+=" armado";
   if(actorIsPlayer){
     if(!u&&!obs&&alcanzables.has(key(x,y)))cls+=" move";
     if(u&&S.enemy.includes(u)){

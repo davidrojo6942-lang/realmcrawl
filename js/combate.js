@@ -138,6 +138,8 @@ function processTurns(){
  }
 }
 function advance(){
+ // El objetivo armado con el primer toque no sobrevive al cambio de turno.
+ S.tocado=null;
  const actor=currentActor();
  if(!pideTurnoExtra(actor))S.turnIndex++;
  processTurns();render();
@@ -199,6 +201,17 @@ function cell(x,y){
    const desde=golpeDirecto?null:casillaDeAproximacion(actor,target,S.dirAtaque);
    // Un solo clic ataca: el dano estimado se ve antes de pulsar, al pasar el
    // raton por encima, asi que no hace falta un clic de confirmacion.
+   //
+   // Con el dedo no hay "pasar por encima": el primer toque enseña el dano
+   // estimado y la ficha, y el segundo confirma. Sin esto, en movil se ataca a
+   // ciegas.
+   if((golpeDirecto||desde)&&esTactil()&&S.tocado!==target.id){
+     S.tocado=target.id;
+     render();
+     mostrarInfoTactil(target,celdaEn(x,y));
+     return;
+   }
+   S.tocado=null;
    if(golpeDirecto||desde){
      resetFx();
      if(desde){
