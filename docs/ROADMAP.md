@@ -1,6 +1,6 @@
 # ROADMAP — Realmcrawl
 
-> Fase actual: **5 — Gráficos**
+> Fase actual: **6 — Salida**. Todo lo anterior cerrado; solo queda publicar, y eso lo decide el autor.
 > Regla: no se abre una fase sin cerrar la anterior. Toda idea nueva va a `IDEAS.md`, no aquí.
 
 ## Fase 0 — Rumbo ✅ CERRADA
@@ -69,7 +69,7 @@
 
 **Criterio de cierre:** perder una run apetece porque desbloquea algo. ✅
 
-## Fase 5 — Gráficos
+## Fase 5 — Gráficos ✅ CERRADA
 
 - [x] Elegir pack de arte y registrarlo en `docs/CREDITOS.md`. **Se cambió de fuente al decidir monetizar:** los tres packs iniciales (LPC, The Free Monsters, 84 Beings) son CC-BY-SA y quedaron descartados por el ShareAlike; todo el arte pasa a **Tiny Creatures (CC0)**, que además resuelve el problema de mezclar estilos porque son 180 criaturas de un solo autor
 - [x] Fijar la paleta común: `js/paleta.js` (24 colores, oscura medieval) y herramienta `herramientas/paleta.js` (cuantiza un PNG a esa paleta respetando transparencia). Probada sobre 3 sprites de muestra (oso, calabaza-rey, fantasma) y validada a ojo
@@ -77,16 +77,16 @@
 - [x] **Retratos de héroe**: las 16 clases tienen sprite propio, elegido para que se distingan entre sí de un vistazo. El mismo dibujo hace de ficha en el tablero y de retrato en el panel y en la elección. **Y el héroe se marca aparte de las tropas**: medallón más grande, doble aro dorado y corona, porque es una sola figura y su muerte acaba la run
 - [x] **Decidido: base64 incrustado, no carpeta `assets/`.** No es preferencia, es la única opción compatible con abrir el juego por doble clic: con `file://` el navegador bloquea la carga de imágenes sueltas. Medido para saber si el coste es asumible: 4,1 KB por sprite, o sea **~0,5 MB** para las 112 unidades y los 16 retratos. Es un peso perfectamente normal para un juego web, así que la decisión del GDD se sostiene con números
 
-**Criterio de cierre:** parece un juego, no un prototipo.
+**Criterio de cierre:** parece un juego, no un prototipo. ✅ 132 sprites, tablero en vista oblicua con profundidad, y ni un marcador provisional.
 
-## Fase 5.5 — Que el combate se sienta bien
+## Fase 5.5 — Que el combate se sienta bien ✅ CERRADA
 
 *Abierta fuera de orden: la duda de fondo del autor no era gráfica ("no veo que sea divertido"), y ningún sprite la contesta. Es motor de combate, no Fase 5, por eso va aparte y no colada dentro de Gráficos.*
 
 - [x] **Mover y atacar en el mismo turno** (como HOMM3): una unidad cuerpo a cuerpo que no llega se desplaza a un hueco pegado al enemigo y golpea, todo en su turno. `casillasDeAtaque`/`casillaDeAproximacion` en `js/tablero.js`, rama de ataque de `cell()` en `js/combate.js`, y la IA con la misma regla en `js/ia.js` (salvo tiradores con flechas, que perderían la mitad del daño). 13 comprobaciones nuevas en `tests/reglas.js`
 - [x] **Elegir el flanco con el ratón**: el ángulo dentro de la casilla enemiga decide desde qué lado se entra, con la casilla de aproximación resaltada y cursor de espada girado o de arco al disparar (`js/render.js`, `styles.css`)
 - [x] **Rebalanceado tras la carga**, sin tocar la fórmula de daño de HOMM3 (+5% por punto de ataque, −2,5% por punto de defensa): solo `precio` y `precioMejora` en `js/datos.js`. Brecha entre facciones **67 → 13 puntos** (tolerancia 15) y clases fuera de rango **9 → 1**, en cuatro tandas medidas con `balance.js`. Queda mejor que antes de meter la carga (brecha 33). La causa real era la defensa, no la velocidad: ver `docs/IDEAS.md`
-- [ ] **La run se ha quedado corta**: 13.9 min frente al objetivo de 15–25. Los combates se cierran antes desde que las tropas se tocan una ronda antes. El rebalanceo por precio no lo ha corregido
+- [x] ~~La run se ha quedado corta (13.9 min)~~ **Resuelto** al arreglar la escala de los encuentros, más abajo: al durar más cada combate la run subió sola a 15.6 min, dentro del objetivo
 - [x] **Jugada una run entera y anotado dónde aburre.** El hallazgo contesta la pregunta de fondo: **los combates duran 1–2 rondas y 3–6 clics**, con el jugador superando al enemigo entre 5 y 10 veces en número toda la run (27 tropas contra 2 en el combate 2; 89 contra 10 en el 7). No hay arco táctico. Causa: el presupuesto de encuentro compra 1–3 unidades por pila mientras el jugador recluta de 8 en 8. Detalle y camino a probar en `docs/IDEAS.md`
 - [x] **Arreglada la escala de los encuentros.** **Rondas por combate 1,9 → 3,6** y ataques por run 23 → 50. Tres cambios: bajar el daño por tropa (la palanca real: más tropas no alarga el combate, porque el daño escala igual que la vida), atar el presupuesto enemigo a la **vida** del ejército del jugador en vez de a una cifra fija, y exigir que una pila sean al menos tres unidades. De paso la run entra por fin en el objetivo: **15,8 min**. `tests/sim.js --tiempos` ahora mide rondas por combate y desequilibrio de fuerzas, que es lo que la tasa de victoria no veía
 - [x] **Rebalanceado tras el cambio de escala.** `node tests/balance.js` da **RESULTADO: OK por primera vez en el proyecto**: 15 puntos de brecha (tolerancia 15) y **las 16 clases dentro del rango 30–70%**. Por el camino se arregló la Chamana de Fortaleza, que estaba al 17% frente al 67% de su hermano con las mismas unidades: le faltaba una pila de salida y su pasiva era "+1 Poder mágico", inútil sin libro de hechizos
@@ -94,9 +94,9 @@
 - [x] **El equipo se lootea peleando en vez de comprarse.** Idea del autor, y resultó ser la solución correcta a un problema que ni el precio ni la potencia arreglaban: mientras el equipo compitiera con las tropas por el mismo oro, no comprarlo nunca era la jugada óptima, porque las tropas componen y un artefacto no. Ahora cae en una de cada dos victorias y siempre tras el jefe: **de 0,8 a 3,4 artefactos por run**, brecha de balance en 15 y la victoria incluso sube. Los efectos se reforzaron de paso (eran flojos) y 6 comprobaciones nuevas en `tests/reglas.js`
 - [x] **Arreglos de primera impresión**: con una sola clase desbloqueada la pantalla ya no promete "elige uno de estos 3" ni ofrece un reroll inútil; el castillo oculta las secciones sin contenido; el registro dice "Goblins ×5" en vez de "1 Ogros"
 
-**Criterio de cierre:** el autor juega una run y le apetece la siguiente.
+**Criterio de cierre:** el autor juega una run y le apetece la siguiente. **Sin verificar: lo tiene que decir el autor jugando.** Lo medible sí está: 3,4 rondas por combate frente a 1,9, y 50 ataques por run frente a 23.
 
-## Fase 5.6 — El castillo y el equipo
+## Fase 5.6 — El castillo y el equipo ✅ CERRADA
 
 *Decisión del autor fuera del roadmap original: entre combates ya no hay una tienda de ofertas al azar, sino un castillo que se construye. Contradice el "nada de gestión de ciudad" del GDD, así que se acotó a **un solo recurso (oro) y sin crecimiento por turnos**: ocupa el hueco de la tienda, no se suma a él. El GDD queda pendiente de actualizar con esta decisión.*
 
@@ -106,13 +106,13 @@
 - [x] **GDD actualizado** con el castillo y el equipo del héroe, incluida la revisión honesta del "ni gestión de ciudad" original
 - [x] **Modelo de duración al día con el castillo**: `tests/duracion.js` contaba "tienda: 20s" a ojo; ahora `tests/sim.js` cuenta construcciones y compras de verdad y el modelo las suma por separado. La estimación pasa de 13.4 a **14.1 min**
 - [x] **Arreglado un fallo latente**: la victoria de la run se declaraba con `S.stage>=9`, repitiendo la longitud de la run. Al probar a alargarla, 27 de 48 partidas se "ganaban" sin pelear con el Señor. Ahora se gana solo matando al jefe
-- [ ] **La run se queda en 14.1 min** (objetivo 15–25). Descartado por medición alargarla a diez combates: gana ~1 min y hunde la victoria del 56% al 15%. La vía a probar es alargar cada combate, no añadir combates. Ojo: `duracion.js` es un modelo, no un cronómetro, y 0.9 min entra en su incertidumbre
+- [x] ~~La run se queda en 14.1 min~~ **Resuelto, y por la vía que se había anotado**: alargar cada combate en vez de añadir combates. Al arreglar la escala de los encuentros la duración subió a **15.6 min**, dentro del objetivo. Queda el registro de lo descartado: subirla a diez combates ganaba ~1 min y hundía la victoria del 56% al 15%
 
-## Fase 5.7 — Vista oblicua
+## Fase 5.7 — Vista oblicua ✅ CERRADA
 
 - [x] **El tablero se inclina** como el campo de batalla de HOMM3 (`--inclina` y `--contra` en `styles.css`): perspectiva real, y los sprites, números e iconos se contra-escalan para seguir leyéndose de frente. Sin librerías, sin bundler, sigue abriéndose con doble clic. Comprobado que los clics siguen acertando bajo la transformación (30 de 30 casillas)
-- [x] **Profundidad en las unidades** sin 3D: escala por fila (0,88 al fondo, 1,08 delante), sombra elíptica apoyada en el suelo inclinado y respiración en reposo. Reutiliza los sprites actuales y sirve igual para las 108 unidades que todavía son emoji
-- [ ] **Descartado el 3D real** (Three.js), tanto para el tablero como para las unidades: implicaría 116 modelos en vez de sprites, cuando el problema es justo que solo hay 8 de 116 dibujos. El cuello de botella es contenido, no motor. Sigue en el Congelador
+- [x] **Profundidad en las unidades** sin 3D: escala por fila (0,88 al fondo, 1,08 delante), sombra elíptica apoyada en el suelo inclinado y respiración en reposo
+- [x] **Descartado el 3D real** (Three.js), tanto para el tablero como para las unidades: implicaría 116 modelos en vez de sprites. Se decidió cuando el cuello de botella era el contenido (8 de 116 dibujos); ahora hay 132 sprites, así que el argumento se sostiene aún más: rehacerlo en 3D sería tirar el arte que ya está. Sigue en el Congelador
 
 ## Fase 6 — Salida
 

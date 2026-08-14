@@ -3,6 +3,26 @@
 > Congelador. Toda idea que surja a mitad de una tarea se apunta aquí en una línea y se sigue con lo que se estaba haciendo.
 > Se repasan **solo al cerrar una fase**, con sombrero de PM: valor / esfuerzo / qué rompe.
 
+## Repaso de PM al cerrar la Fase 5 (y las 5.5, 5.6 y 5.7)
+
+Este archivo tiene ya muchas entradas y la mayoría son **aprendizajes cerrados**, no ideas pendientes: se conservan porque han evitado repetir errores varias veces (los precipicios de precio, que el número de pilas decide la clase, que más tropas no alarga el combate). Se quedan como referencia.
+
+**Lo que de verdad sigue abierto, con veredicto:**
+
+| Idea | Valor | Esfuerzo | Qué rompe | Veredicto |
+|---|---|---|---|---|
+| **Niveles de dominio de escuela** (dominar Fuego o Agua abarata y potencia sus hechizos) | Medio: otra dimensión de progresión mágica | Medio | Balance de las facciones mágicas | **No entra.** El juego ya tiene suficientes sistemas; añadir otro antes de publicar es alargar sin saber si engancha |
+| **Bastión: sus mejoras apilan dos habilidades fuertes cada una** | Alto si vuelve a descuadrarse | Bajo (quitar una habilidad a dos mejoras) | Balance, que ahora está en verde | **Solo si se rompe.** Hoy está compensado por precio y el balance pasa; tocarlo sin necesidad es arriesgar 15 puntos de brecha que costaron mucho |
+| **Cola de animación para los turnos de la IA** (verlos actuar uno a uno) | Medio: hoy el turno enemigo se resuelve de golpe | Medio (temporizador entre acciones, y el simulador no debe esperar) | Nada del balance; sí la duración de la run | **Candidata para después de publicar.** Es pulido, y la run ya está en el objetivo de tiempo |
+| **Animación de ataque con sprites por unidad** | Bajo por ahora | Alto: necesita arte animado de 132 sprites | Nada | **No entra.** Depende de tener arte propio, que es la decisión de producto pendiente |
+| **Variación en la duración de los combates** (los hay de 1 ronda y de 3) | Medio | Medio, y ya se probó una vía que falló | Balance | **No entra ahora.** La media es 3,4 rondas y el balance está en verde; perseguir el suelo puede volver a descuadrarlo |
+| **El bot no compra artefactos** | Ya no aplica | — | — | **Cerrado** por el botín: ahora se llevan 3,4 por run |
+
+**Del Congelador:** el 3D queda descartado con argumento medido. Conflux, Abismo infinito y eventos entre combates siguen congelados: son contenido nuevo, y lo que falta no es contenido sino saber si lo que hay gusta.
+
+**Conclusión de PM: no entra nada nuevo antes de publicar.** Lo que falta no se arregla programando, se arregla poniendo el juego delante de alguien.
+
+
 - ~~Los tiradores iniciales deciden la partida~~ **Resuelto** en la tarea de balance (Fase 3): toda clase empieza ahora con algo de alcance y las tres facciones quedaron en 51–61%, con 6–10 puntos de brecha en tres semillas distintas. Queda el aprendizaje: **el alcance inicial tiene un umbral, no una pendiente** — un tirador de más o de menos mueve una clase 25 puntos. Al escribir las cinco facciones que faltan, decidir el ejército inicial midiendo con `tests/balance.js`, no a ojo.
 - **Registro del hallazgo original, por si vuelve a pasar:** Foto de las seis clases con el simulador (30 partidas cada una): Clériga 16, Chamana 15, Caballero 14 — todas empiezan con tiradores. Caballero de la Muerte 6, Nigromante 4, Bárbaro 4 — ninguna los tiene. Dar tres orcos al Bárbaro lo subió de 4 a 7, y abaratar los Liches subió a Necrópolis de 3 a 6. Necrópolis además llega más lejos que nadie (combate 9.0 de media frente a 8.3 de Castillo) y muere en el asedio: sin tiro, su ejército espera la brecha bajo el fuego de dos torres.
   Las tres palancas para la tarea **Balance con datos**: qué trae cada clase de partida, cuándo llega el primer tirador de cada facción, y cuánto castigan las torres del asedio a un ejército lento. Ojo: subir la vida de los héroes de Necrópolis no cambió nada, así que el problema no es la supervivencia del héroe.
