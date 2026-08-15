@@ -25,9 +25,19 @@
 .cell{position:absolute;background:rgba(255,255,255,.02);border:1px solid rgba(180,200,150,.28);display:flex;align-items:center;justify-content:center;font-size:clamp(16px,3vw,26px);cursor:pointer;clip-path:polygon(50% 2%,96% 26%,96% 74%,50% 98%,4% 74%,4% 26%);transition:.12s;text-shadow:0 2px 4px #000}
 .cell.alt{background:rgba(0,0,0,.04)}
 .cell:hover{background:rgba(255,255,255,.1)}
-.cell.sel.mio{animation:pulseGold 1.5s infinite}
-.cell.sel.suyo{animation:pulseEnemigo 1.5s infinite}
-@keyframes pulseEnemigo{0%{box-shadow:inset 0 0 0 2px #e2585c,0 0 0 0 #e2585c99}70%{box-shadow:inset 0 0 0 2px #e2585c,0 0 0 10px #e2585c00}100%{box-shadow:inset 0 0 0 2px #e2585c,0 0 0 0 #e2585c00}}
+/* La casilla de quien tiene el turno se rellena ENTERA, no lleva un anillo: el
+   clip-path del hexagono recorta el fondo con su misma forma, asi que un fondo
+   plano ya sale hexagonal y se lee desde lejos, que es lo que el anillo no
+   conseguia. El degradado deja el centro mas claro para que el sprite, que va
+   justo ahi, no se coma el color. */
+.cell.sel.mio{background:radial-gradient(ellipse at 50% 62%,#ffe9a8cc,#e8bd55 62%,#b98f22 100%);
+  animation:latido 1.6s infinite}
+.cell.sel.suyo{background:radial-gradient(ellipse at 50% 62%,#ffc0c4cc,#d1495b 62%,#8e2b38 100%);
+  animation:latido 1.6s infinite}
+/* El latido va en el brillo, no en la sombra: con el hexagono relleno, un halo
+   que crece por fuera lo recorta el propio clip-path y no se ve. */
+@keyframes latido{0%,100%{filter:brightness(1)}50%{filter:brightness(1.18)}}
+@media(prefers-reduced-motion:reduce){.cell.sel.mio,.cell.sel.suyo{animation:none}}
 /* Flecha sobre quien tiene el turno: se ve de un vistazo sin buscar el brillo.
    Va dentro del hexagono a proposito: la casilla lleva clip-path y todo lo que
    asome por encima del vertice superior se recorta. */
