@@ -433,3 +433,15 @@ button.primario:hover{background:linear-gradient(160deg,#6d5a25,#352c13)}
 .cerrarx:hover{background:#3d2630;border-color:var(--bad);color:#ffd8d8}
 /* En desbloqueos va dentro de la cabecera pegada, asi que ahi no flota. */
 .descab .cerrarx{position:static;float:none;align-self:flex-start}
+
+/* La barra de turnos enseña el sprite de la unidad, no su emoji: era lo último
+   que quedaba con icono en vez de dibujo y no casaba con el tablero de al lado.
+   El sprite del tablero trae su propio tamaño, así que aquí se reajusta. */
+.turnicon{overflow:hidden;padding:2px}
+/* Sin la contra-escala ni el "respirar" del tablero: aquí no hay inclinación
+   que compensar, y con ella el sprite salía estirado a lo alto. */
+.turnicon .sprite,.turnicon .retrato{width:100%;height:100%;
+  transform:none;animation:none;
+  background-size:contain;background-position:center;background-repeat:no-repeat;
+  image-rendering:pixelated}
+.turnicon .sprite.marcador{display:flex;align-items:center;justify-content:center;font-size:13px}

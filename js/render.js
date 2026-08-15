@@ -641,7 +641,12 @@ function renderActions(){
    const info2=unitInfo(u);
    const side=u.id==="hero"?"hero":(S.units.some(x2=>x2.id===u.id)?"ally":"enemy");
    const nombre=u.id==="hero"?S.heroName:info2.name;
-   return `<span class="turnicon ${side} ${idx===0?"now":idx===1?"luego":""}" title="${idx===0?"Ahora: ":idx===1?"Después: ":""}${nombre}">${info2.icon}</span>`;
+   // El sprite de verdad, no el emoji: es lo unico que quedaba en el juego
+   // enseñando el icono de la ficha en vez de su dibujo, y no casaba con el
+   // tablero de al lado. El heroe usa el suyo, como en el panel.
+   const arte=u.id==="hero"?retratoHTML(S.heroSprite||"hero",info2.icon)
+                           :spriteHTML(u.type,info2.icon,info2.rarity);
+   return `<span class="turnicon ${side} ${idx===0?"now":idx===1?"luego":""}" title="${idx===0?"Ahora: ":idx===1?"Después: ":""}${nombre}">${arte}</span>`;
  }).join("");
  html+=`<div class="queue"><span class="small">Orden de turnos:</span>${order}</div>`;
  el.innerHTML=html;
