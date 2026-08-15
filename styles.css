@@ -334,12 +334,18 @@ button.primario:hover{background:linear-gradient(160deg,#6d5a25,#352c13)}
 .projectile{position:absolute;width:16px;height:3px;margin:-1.5px 0 0 -8px;border-radius:2px;
   background:linear-gradient(90deg,transparent,var(--pc,#e8bd55) 30%,#fff 92%);
   box-shadow:0 0 6px var(--pc,#e8bd55);z-index:10;pointer-events:none;
-  transform:rotate(var(--giro,0deg));animation:vuela .42s ease-in forwards}
+  transform:rotate(var(--giro,0deg));animation:vuela .55s ease-in forwards}
+/* El ultimo fotograma tiene que dejarla INVISIBLE. La animacion es `forwards`,
+   asi que conserva su estado final, y el elemento no se va hasta el siguiente
+   dibujado: si acaba opaca, la flecha se queda clavada en el enemigo hasta que
+   vuelvas a actuar. Llega al 70%, se clava un instante y se apaga. */
 @keyframes vuela{
   0%{left:var(--x1);top:var(--y1);opacity:0}
   8%{opacity:1}
-  50%{top:calc((var(--y1) + var(--y2))/2 - 4%)}
-  100%{left:var(--x2);top:var(--y2);opacity:1}}
+  40%{top:calc((var(--y1) + var(--y2))/2 - 4%)}
+  70%{left:var(--x2);top:var(--y2);opacity:1}
+  85%{left:var(--x2);top:var(--y2);opacity:1}
+  100%{left:var(--x2);top:var(--y2);opacity:0}}
 
 @media(prefers-reduced-motion:reduce){
   .cell.fx-atk .medal,.cell.fx-tiro .medal,.cell.fx-hurt .medal,
