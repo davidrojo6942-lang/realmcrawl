@@ -470,7 +470,7 @@ function renderBoard(){
   let content="";
   if(obs){
     // El dibujo si existe (js/props.js), y el emoji de repuesto si no.
-    const dib=typeof propDe==="function"?propDe(obs.id):null;
+    const dib=typeof propDe==="function"?propDe(obs.id,x,y):null;
     const cuerpo=dib?`<span class="propimg" style="background-image:url('${dib}')"></span>`:obs.icon;
     content=`<span class="obsicon" title="${obs.name}: bloquea el paso${obs.alto?" y la línea de tiro":""}">${cuerpo}</span>`;
   }
