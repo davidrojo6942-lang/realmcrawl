@@ -79,9 +79,12 @@ function progresoPorDefecto(){
   legado:{},
   // Vitrina de la portada (ver anotarRun): runs jugadas, ganadas y hasta que
   // combate se ha llegado.
-  runs:0,victorias:0,mejorCombate:0
+  runs:0,victorias:0,mejorCombate:0,
+  // Las TOPE_RECORDS mejores runs, ordenadas por puntuacion. Ver anotarRun.
+  records:[]
  };
 }
+const TOPE_RECORDS=10;
 // Se anota donde se cobran las almas, en defeat() y victory(): es el unico
 // punto por el que pasa el final de una run, gane o pierda.
 // Devuelve true si esta run ha batido el record, para poder cantarlo.
@@ -90,8 +93,45 @@ function anotarRun(gano){
  if(gano)PROGRESO.victorias=(PROGRESO.victorias||0)+1;
  const record=(S.stage||0)>(PROGRESO.mejorCombate||0);
  PROGRESO.mejorCombate=Math.max(PROGRESO.mejorCombate||0,S.stage||0);
+ // La tabla de records se apunta aqui por lo mismo que los contadores: es el
+ // unico sitio por el que pasa el final de una run. Se guarda el nombre de la
+ // clase y de la faccion, no sus ids, para que la tabla siga leyendose aunque
+ // algun dia se renombre el contenido (GDD, decision 7).
+ const fac=FACCIONES[S.faccion];
+ if(!Array.isArray(PROGRESO.records))PROGRESO.records=[];
+ PROGRESO.records.push({
+   heroe:S.heroName||"—",clase:S.heroClass||"—",faccion:fac?fac.name:"—",icono:fac?fac.icon:"",
+   sprite:S.heroSprite||"",combates:S.stage||0,puntos:S.score||0,gano:!!gano,fecha:Date.now()
+ });
+ PROGRESO.records.sort((a,b)=>b.puntos-a.puntos||b.combates-a.combates);
+ PROGRESO.records=PROGRESO.records.slice(0,TOPE_RECORDS);
  guardarProgreso();
  return record;
+}
+
+// Tus mejores runs. Es local a proposito: una clasificacion global necesitaria
+// un servidor (el juego se abre con doble clic y Pages es estatico) y ademas
+// seria falseable desde la consola, porque aqui la partida la lleva el cliente.
+function mostrarRecords(){
+ const b=document.getElementById("modalBox");
+ b.className="modalbox";
+ const lista=Array.isArray(PROGRESO.records)?PROGRESO.records:[];
+ const filas=lista.map((r,i)=>{
+   const dia=new Date(r.fecha).toLocaleDateString();
+   return `<tr class="${i===0?"lider":""}">
+     <td class="puesto">${i+1}</td>
+     <td><span class="recheroe">${retratoHTML(r.sprite,"🧙")}</span></td>
+     <td><b>${r.heroe}</b><div class="small">${r.clase} · ${r.icono} ${r.faccion}</div></td>
+     <td class="cifra">${r.gano?"👑":"💀"} ${r.combates}</td>
+     <td class="cifra puntos">${r.puntos}</td>
+     <td class="small">${dia}</td></tr>`;
+ }).join("");
+ b.innerHTML=`<h2>🏆 Tus mejores runs</h2>`
+  +(filas
+    ? `<table class="records"><thead><tr><th></th><th></th><th>Héroe</th><th>Combates</th><th>Puntos</th><th></th></tr></thead><tbody>${filas}</tbody></table>`
+    : `<p class="hint">Todavía no has terminado ninguna run. Aquí se guardarán tus ${TOPE_RECORDS} mejores.</p>`)
+  +`<div class="actions"><button onclick="mostrarMenuPrincipal()">⬅️ Volver</button></div>`;
+ document.getElementById("modal").style.display="flex";
 }
 
 // Pantalla de fin de run, la misma gane o pierda: cambia el titulo y poco mas.
@@ -111,6 +151,7 @@ function pantallaFinDeRun(gano,almas,record,extra){
   +`<div class="actions">
      <button class="primario" onclick="newGame();showHeroSelection()">⚔️ Otra run</button>
      <button onclick="mostrarDesbloqueos()">🔓 Desbloqueos (${PROGRESO.almas})</button>
+     <button onclick="mostrarRecords()">🏆 Récords</button>
      <button onclick="newGame();mostrarMenuPrincipal()">🏠 Menú</button>
     </div>`;
  document.getElementById("modal").style.display="flex";
@@ -224,6 +265,7 @@ function mostrarMenuPrincipal(){
   <div class="actions portada-botones">
    <button class="${novato?"":"primario"}" onclick="newGame();showHeroSelection()">⚔️ Empezar run</button>
    <button onclick="mostrarDesbloqueos()">🔓 Desbloqueos (${PROGRESO.almas})</button>
+   ${(PROGRESO.records||[]).length?`<button onclick="mostrarRecords()">🏆 Récords</button>`:""}
    <button class="${novato?"primario":""}" onclick="mostrarAyuda(true)">❓ Cómo se juega</button>
    <button onclick="alternarSilencio();mostrarMenuPrincipal()">${estaSilenciado()?"🔇":"🔊"} Sonido</button>
   </div>`;

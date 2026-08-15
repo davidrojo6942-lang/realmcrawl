@@ -37,7 +37,7 @@ const NOMBRES_API = [
   'mostrarMenuPrincipal','mostrarDesbloqueos','newGame','defeat',
   'RANURAS','ranurasDe','equipar','desequipar','equipoDe','artefactoPorId',
   'obtenerArtefacto','ranuraLibrePara','equiparDesdeMochila','soltarBotin','ARTIFACT_POOL',
-  'desbloquearLegendario','reclutasDelCastillo',
+  'desbloquearLegendario','reclutasDelCastillo','TOPE_RECORDS','mostrarRecords',
   'construir','construirHerreria','nivelCastillo','tieneHerreria',
   'precioSiguiente','precioHerreria','reclutasDelCastillo','EDIFICIOS',
   'shop','construirEdificio','construirLaHerreria','generateShopOffers','caminoHasta'
@@ -1662,6 +1662,34 @@ function conAsedio() {
   comprobar('portada: borrar el progreso deja los contadores a cero',
     !api.PROGRESO.runs && !api.PROGRESO.victorias && !api.PROGRESO.mejorCombate,
     JSON.stringify({ r: api.PROGRESO.runs, v: api.PROGRESO.victorias, m: api.PROGRESO.mejorCombate }));
+}
+
+// 102) La tabla de records guarda las mejores, ordenadas y sin pasarse del tope.
+{
+  const api = cargar();
+  // 14 runs con puntuaciones distintas: mas que el tope, para ver que recorta.
+  for (let k = 1; k <= 14; k++) {
+    api.newGame();
+    api.selectHero(0);
+    api.S.stage = k;
+    api.S.score = k * 100;
+    api.defeat();
+  }
+  const t = api.PROGRESO.records;
+  comprobar('records: la tabla se queda en el tope y no crece sin fin',
+    t.length === api.TOPE_RECORDS, t.length + ' filas');
+  comprobar('records: van ordenados de mas a menos puntos',
+    t.every((r, i) => i === 0 || t[i - 1].puntos >= r.puntos),
+    t.map(r => r.puntos).join(' '));
+  comprobar('records: se queda con las mejores, no con las ultimas',
+    t[0].puntos === 1400 && t[t.length - 1].puntos === 500,
+    'de ' + t[0].puntos + ' a ' + t[t.length - 1].puntos);
+  comprobar('records: cada fila sabe de quien y de que faccion fue la run',
+    t.every(r => r.heroe && r.clase && r.faccion && typeof r.combates === 'number'),
+    JSON.stringify({ h: t[0].heroe, c: t[0].clase, f: t[0].faccion, n: t[0].combates }));
+  api.borrarProgreso();
+  comprobar('records: borrar el progreso vacia la tabla',
+    Array.isArray(api.PROGRESO.records) && !api.PROGRESO.records.length, '');
 }
 
 // ------------------------------------------------------------------ informe

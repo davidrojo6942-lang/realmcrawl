@@ -198,3 +198,18 @@ body{background:radial-gradient(circle at 20% 10%,#4b3b22 0,transparent 32%),lin
 button.primario{background:linear-gradient(160deg,#5a4a1e,#2b2410);
   border-color:var(--gold);color:#f6e6b4;font-weight:700;box-shadow:0 0 14px #e8bd5533}
 button.primario:hover{background:linear-gradient(160deg,#6d5a25,#352c13)}
+
+/* --- Tabla de récords ----------------------------------------------------
+   Local a proposito (ver mostrarRecords en js/progreso.js). */
+.records{width:100%;border-collapse:collapse;margin:6px 0 14px}
+.records th{text-align:left;font-family:'Cinzel',serif;font-size:11px;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line);padding:0 6px 5px}
+.records td{padding:6px;border-bottom:1px solid #2a3245;vertical-align:middle}
+.records tr:last-child td{border-bottom:0}
+.records .puesto{font-family:'Cinzel',serif;font-size:15px;color:var(--muted);width:1%;text-align:center}
+.records .cifra{text-align:right;white-space:nowrap}
+.records .puntos{font-family:'Cinzel',serif;font-weight:800;color:var(--gold)}
+.records tr.lider td{background:linear-gradient(90deg,#e8bd5514,transparent)}
+.records tr.lider .puesto{color:var(--gold)}
+.recheroe{display:block;width:30px;height:30px;border-radius:6px;
+  background:radial-gradient(circle at 40% 25%,#39455f,#141926 78%);border:1px solid #3f4a63}
