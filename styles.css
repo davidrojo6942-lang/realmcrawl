@@ -275,10 +275,10 @@ button.primario:hover{background:linear-gradient(160deg,#6d5a25,#352c13)}
 .tiendacab{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;
   padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:4px}
 .tiendacab h2{margin:0 0 2px}
-.tiendacab .bolsa{display:flex;flex-direction:column;align-items:flex-end;line-height:1.1;
+.bolsa{display:flex;flex-direction:column;align-items:flex-end;line-height:1.1;
   padding:6px 12px;border:1px solid #7a6320;border-radius:9px;
   background:linear-gradient(160deg,#3a2f12,#1a1710)}
-.tiendacab .oro{font-family:'Cinzel',serif;font-size:21px;font-weight:800;color:var(--gold);
+.bolsa .oro{font-family:'Cinzel',serif;font-size:21px;font-weight:800;color:var(--gold);
   font-variant-numeric:tabular-nums}
 
 .shoplist{display:flex;flex-direction:column;gap:5px}
@@ -388,3 +388,36 @@ button.primario:hover{background:linear-gradient(160deg,#6d5a25,#352c13)}
 .cell.fx-atk.fx-espada .token::after{
   animation-delay:calc(var(--retardo,0ms) + 420ms)}
 @media(prefers-reduced-motion:reduce){.cell.fx-espada .token::after{animation:none;opacity:0}}
+
+/* --- Pantalla de desbloqueos ----------------------------------------------
+   Mismo lenguaje que la tienda, para que no parezcan dos juegos: chapa con el
+   saldo, precio grande con su moneda, y en rojo cuando no llega diciendo
+   cuánto falta. Antes el precio era una línea al pie de una tarjeta grande y
+   de un héroe solo se veía su pasiva — nada de si es frágil o un tanque. */
+.descab{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;
+  position:sticky;top:-18px;z-index:6;padding:18px 0 10px;margin:-18px 0 4px;
+  background:#1b2030;border-bottom:1px solid var(--line)}
+.descab h2{margin:0 0 2px}
+.bolsa.almas{border-color:#6b5a86;background:linear-gradient(160deg,#2e2440,#171320)}
+.bolsa.almas .oro{color:#cdb6f0}
+
+.unlock{display:flex;flex-direction:column;gap:4px;text-align:left;min-height:104px;
+  padding:9px 11px;background:linear-gradient(150deg,#242c3d,#171d29);
+  border:1px solid #46536c;border-radius:9px;transition:.13s}
+.unlock:hover:not(:disabled){border-color:var(--gold);transform:translateY(-2px)}
+.unlock b{color:var(--gold);font-weight:700}
+.unlock .udesc{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted);line-height:1.35}
+.unlock .udesc2{color:#c3ccdd}
+.unlock .ustats{color:var(--text);font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.unlock .uejercito{color:#8f9ab1;font-style:italic}
+.unlock .upasiva{color:var(--muted)}
+/* El precio manda: va al pie, grande y con su moneda. */
+.unlock .uprecio{margin-top:auto;padding-top:7px;display:flex;align-items:baseline;gap:8px}
+.unlock .coste{font-family:'Cinzel',serif;font-size:17px;font-weight:800;color:#cdb6f0;
+  font-variant-numeric:tabular-nums}
+.unlock .falta{font-size:11px;color:var(--bad)}
+.unlock .hecho{color:var(--good);font-weight:700}
+.unlock .nodisp{color:var(--muted)}
+.unlock.caro{opacity:.7}
+.unlock.caro .coste{color:var(--bad)}
+.unlock.hecho{opacity:.8;border-color:#3c5a45}

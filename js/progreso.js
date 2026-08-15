@@ -281,8 +281,26 @@ const NOMBRE_VENTAJA={
 // disponible=false bloquea la compra por una razon ajena al saldo (p.ej. la
 // facción de la que depende esa clase aun no esta abierta).
 function tarjetaDesbloqueo(titulo,desc,precio,comprado,onclick,disponible=true){
- const bloqueada=comprado||!disponible||PROGRESO.almas<precio;
- return `<button class="shop" ${bloqueada?"disabled":""} onclick="${comprado?"":onclick}"><b>${titulo}</b><span>${desc}</span><div class="price">${comprado?"✅ Desbloqueado":"👻 "+precio}</div></button>`;
+ const falta=Math.max(0,precio-PROGRESO.almas);
+ // "No te llega" y "no lo tienes disponible todavia" no son lo mismo, y antes
+ // los dos apagaban el boton sin decir cual de los dos era.
+ const caro=!comprado&&disponible&&falta>0;
+ const bloqueada=comprado||!disponible||caro;
+ const pie=comprado?`<span class="hecho">✅ Desbloqueado</span>`
+   :!disponible?`<span class="nodisp">🔒 Bloqueado</span>`
+   :`<span class="coste">👻 ${precio}</span>${caro?`<span class="falta">te faltan ${falta}</span>`:""}`;
+ return `<button class="unlock${caro?" caro":""}${comprado?" hecho":""}" ${bloqueada?"disabled":""} onclick="${comprado?"":onclick}">`
+  +`<b>${titulo}</b><span class="udesc">${desc}</span><div class="uprecio">${pie}</div></button>`;
+}
+// Lo que de verdad quieres saber de una clase antes de gastarte las almas: con
+// que empieza. Antes solo salia su pasiva, que no dice si es fragil o un tanque.
+function fichaDeHeroe(h){
+ const ejercito=h.faccionAlAzar
+   ? "Tres pilas de la facción que le toque"
+   : (h.startArmy||[]).map(([tipo,n])=>`${n} ${NOMBRES[tipo]?NOMBRES[tipo].name:tipo}`).join(", ");
+ return `<span class="ustats">❤️${h.hp} ⚔️${h.atk} 🛡️${h.def} 👣${h.mv}</span>`
+   +`<span class="uejercito">${ejercito||"Sin tropas: empieza comprando"}</span>`
+   +`<span class="upasiva">${h.pt}</span>`;
 }
 
 function mostrarDesbloqueos(){
@@ -291,11 +309,17 @@ function mostrarDesbloqueos(){
 
  const facciones=Object.keys(FACCIONES).filter(f=>FACCIONES[f].contenido&&FACCIONES[f].jugable!==false&&f!=="castillo")
    .map(f=>{const fac=FACCIONES[f],hecho=!!PROGRESO.facciones[f];
-     return tarjetaDesbloqueo(`${fac.icon} ${fac.name}`,"Facción jugable completa: 14 unidades y 2 clases.",PRECIOS.faccion,hecho,`desbloquearYRedibujar('faccion','${f}')`);}).join("");
+     // Con qué clases vienes, por su nombre: "2 clases" no dice a qué juegas.
+     const suyas=HEROES.filter(h=>h.faccion===f&&!h.legendario).map(h=>h.cls).join(" y ");
+     return tarjetaDesbloqueo(`${fac.icon} ${fac.name}`,
+       `<span class="udesc2">14 unidades, los 7 niveles con sus mejoras.</span><span class="uejercito">Clases: ${suyas}</span>`,
+       PRECIOS.faccion,hecho,`desbloquearYRedibujar('faccion','${f}')`);}).join("");
 
  const clases=HEROES.filter(h=>!h.claseInicial&&!h.legendario).map(h=>{
      const fac=FACCIONES[h.faccion],facAbierta=!!PROGRESO.facciones[h.faccion],hecho=!!PROGRESO.clases[h.id];
-     const desc=facAbierta?`${fac.icon} ${fac.name} · ${h.pt}`:`Requiere ${fac.icon} ${fac.name}`;
+     const desc=facAbierta
+       ? `<span class="udesc2">${h.n} · ${fac.icon} ${fac.name}</span>${fichaDeHeroe(h)}`
+       : `<span class="udesc2">Requiere ${fac.icon} ${fac.name}</span>`;
      return tarjetaDesbloqueo(`${h.ic} ${h.cls}`,desc,PRECIOS.clase,hecho,`desbloquearYRedibujar('clase','${h.id}')`,facAbierta);
    }).join("");
 
@@ -304,7 +328,9 @@ function mostrarDesbloqueos(){
  const legendarios=HEROES.filter(h=>h.legendario).map(h=>{
      const fac=FACCIONES[h.faccion],hecho=!!PROGRESO.clases[h.id];
      const donde=h.faccionAlAzar?"Facción al azar":`${fac.icon} ${fac.name}`;
-     return tarjetaDesbloqueo(`${h.ic} ${h.n} <span class="raritypill" style="--rc:#e8bd55">Legendario</span>`,`${donde} · ${h.pt}`,PRECIOS.legendario,hecho,`desbloquearYRedibujar('legendario','${h.id}')`);
+     return tarjetaDesbloqueo(`${h.ic} ${h.n} <span class="raritypill" style="--rc:#e8bd55">Legendario</span>`,
+       `<span class="udesc2">${h.cls} · ${donde}</span>${fichaDeHeroe(h)}`,
+       PRECIOS.legendario,hecho,`desbloquearYRedibujar('legendario','${h.id}')`);
    }).join("");
 
  const contenido=[...ARTIFACT_POOL.filter(a=>a.meta),...Object.keys(HECHIZOS).filter(id=>HECHIZOS[id].meta).map(id=>({...HECHIZOS[id],id,esHechizo:true}))]
@@ -326,7 +352,13 @@ function mostrarDesbloqueos(){
    return tarjetaDesbloqueo(titulo,desc,alTope?0:precio,alTope,`comprarLegadoYRedibujar('${clave}')`);
  }).join("");
 
- b.innerHTML=`<h2>🔓 Desbloqueos</h2><p class="hint">👻 Fragmentos de alma: <b>${PROGRESO.almas}</b> · los desbloqueos añaden opciones; el legado, potencia acotada.</p>
+ // La chapa de almas se queda pegada arriba: la pantalla es larga y con el
+ // saldo solo en la cabecera dejabas de verlo en cuanto bajabas.
+ b.innerHTML=`<div class="descab">
+    <div><h2>🔓 Desbloqueos</h2>
+     <span class="hint">Los desbloqueos añaden opciones; el legado, potencia acotada.</span></div>
+    <div class="bolsa almas"><span class="oro">👻 ${PROGRESO.almas}</span><span class="hint">tus almas</span></div>
+   </div>
   <h3 class="shopsec">Legado permanente</h3><div class="shopgrid">${legado}</div>
   <h3 class="shopsec">Facciones</h3><div class="shopgrid">${facciones||"<p class='hint'>Nada que desbloquear.</p>"}</div>
   <h3 class="shopsec">Clases</h3><div class="shopgrid">${clases}</div>
