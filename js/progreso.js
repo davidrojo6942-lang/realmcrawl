@@ -84,11 +84,36 @@ function progresoPorDefecto(){
 }
 // Se anota donde se cobran las almas, en defeat() y victory(): es el unico
 // punto por el que pasa el final de una run, gane o pierda.
+// Devuelve true si esta run ha batido el record, para poder cantarlo.
 function anotarRun(gano){
  PROGRESO.runs=(PROGRESO.runs||0)+1;
  if(gano)PROGRESO.victorias=(PROGRESO.victorias||0)+1;
+ const record=(S.stage||0)>(PROGRESO.mejorCombate||0);
  PROGRESO.mejorCombate=Math.max(PROGRESO.mejorCombate||0,S.stage||0);
  guardarProgreso();
+ return record;
+}
+
+// Pantalla de fin de run, la misma gane o pierda: cambia el titulo y poco mas.
+// Antes eran dos bloques de HTML duplicados, y el de victoria terminaba con una
+// nota de desarrollo ("el siguiente modo sera Abismo infinito") justo en el
+// momento de mas subidon del juego.
+function pantallaFinDeRun(gano,almas,record,extra){
+ const titulo=gano
+   ? `<h1 class="win">👑 ¡VICTORIA!</h1><p>Has derrotado al Señor del Reino.</p>`
+   : `<h1 class="lose">💀 Derrota</h1><p>Tu héroe ha caído en el combate ${S.stage}.</p>`;
+ const marca=record?` <b class="win">¡récord!</b>`:"";
+ document.getElementById("modalBox").innerHTML=titulo
+  +(extra||"")
+  +`<p>Puntuación: <b>${S.score}</b> · Combates superados: <b>${S.stage}</b>${marca}</p>`
+  +`<p>👻 Fragmentos de alma ganados: <b>${almas}</b> — tienes <b>${PROGRESO.almas}</b></p>`
+  +`<p class="hint">${PROGRESO.runs} runs jugadas · ${PROGRESO.victorias||0} ganadas · mejor: combate ${PROGRESO.mejorCombate||0}</p>`
+  +`<div class="actions">
+     <button class="primario" onclick="newGame();showHeroSelection()">⚔️ Otra run</button>
+     <button onclick="mostrarDesbloqueos()">🔓 Desbloqueos (${PROGRESO.almas})</button>
+     <button onclick="newGame();mostrarMenuPrincipal()">🏠 Menú</button>
+    </div>`;
+ document.getElementById("modal").style.display="flex";
 }
 function cargarProgreso(){
  try{

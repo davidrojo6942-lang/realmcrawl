@@ -194,6 +194,7 @@ body{background:radial-gradient(circle at 20% 10%,#4b3b22 0,transparent 32%),lin
 .estado{margin:0 0 16px;font-size:13px}
 .estado b{color:var(--gold)}
 .portada-botones{justify-content:center}
-.portada-botones button.primario{background:linear-gradient(160deg,#5a4a1e,#2b2410);
+/* Sin acotar a la portada: la pantalla de fin de run la usa para "Otra run". */
+button.primario{background:linear-gradient(160deg,#5a4a1e,#2b2410);
   border-color:var(--gold);color:#f6e6b4;font-weight:700;box-shadow:0 0 14px #e8bd5533}
-.portada-botones button.primario:hover{background:linear-gradient(160deg,#6d5a25,#352c13)}
+button.primario:hover{background:linear-gradient(160deg,#6d5a25,#352c13)}
