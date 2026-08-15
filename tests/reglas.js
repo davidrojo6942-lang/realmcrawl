@@ -1628,6 +1628,42 @@ function conAsedio() {
     !vistas.MEZCLA, '');
 }
 
+// --- contadores de la portada ------------------------------------------------
+
+// 100) Perder una run cuenta igual que ganarla, y se guarda hasta donde llegaste.
+{
+  const api = cargar();
+  api.newGame();
+  api.selectHero(0);
+  api.S.stage = 6;
+  api.defeat();
+  comprobar('portada: una derrota cuenta como run jugada',
+    api.PROGRESO.runs === 1 && api.PROGRESO.victorias === 0,
+    api.PROGRESO.runs + ' runs, ' + api.PROGRESO.victorias + ' ganadas');
+  comprobar('portada: guarda el combate mas lejano alcanzado',
+    api.PROGRESO.mejorCombate === 6, 'combate ' + api.PROGRESO.mejorCombate);
+  // Una run peor no debe empeorar el record.
+  api.newGame();
+  api.selectHero(0);
+  api.S.stage = 2;
+  api.defeat();
+  comprobar('portada: una run peor no baja el record',
+    api.PROGRESO.runs === 2 && api.PROGRESO.mejorCombate === 6,
+    api.PROGRESO.runs + ' runs, mejor ' + api.PROGRESO.mejorCombate);
+}
+// 101) Borrar el progreso deja tambien los contadores a cero.
+{
+  const api = cargar();
+  api.newGame();
+  api.selectHero(0);
+  api.S.stage = 4;
+  api.defeat();
+  api.borrarProgreso();
+  comprobar('portada: borrar el progreso deja los contadores a cero',
+    !api.PROGRESO.runs && !api.PROGRESO.victorias && !api.PROGRESO.mejorCombate,
+    JSON.stringify({ r: api.PROGRESO.runs, v: api.PROGRESO.victorias, m: api.PROGRESO.mejorCombate }));
+}
+
 // ------------------------------------------------------------------ informe
 
 let fallos = 0;

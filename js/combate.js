@@ -478,6 +478,6 @@ function bossFight(){
 function defeat(){
  S.phase="dead";
  const almas=almasGanadas();
- PROGRESO.almas+=almas;guardarProgreso();
+ PROGRESO.almas+=almas;anotarRun(false);
  document.getElementById("modalBox").innerHTML=`<h1 class="lose">💀 Derrota</h1><p>Tu héroe ha caído.</p><p>Puntuación: <b>${S.score}</b> · Combates: <b>${S.stage}</b></p><p>👻 Fragmentos de alma ganados: <b>${almas}</b> (total: ${PROGRESO.almas})</p><div class="actions"><button onclick="mostrarDesbloqueos()">🔓 Desbloqueos</button><button onclick="location.reload()">🔄 Nueva partida</button></div>`;document.getElementById("modal").style.display="flex";
 }

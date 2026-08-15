@@ -118,7 +118,7 @@
 /* El siguiente en la cola, un poco mas vivo que el resto */
 .turnicon.luego{opacity:.8}
 .side{padding:13px}.sec{margin-bottom:14px}.sec h3{margin:0 0 8px;color:var(--gold);font-size:13px;text-transform:uppercase;letter-spacing:.08em}.hero{display:flex;gap:9px;align-items:center}.avatar{flex-shrink:0}.bar{height:7px;background:#101319;border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--good)}.armyrow{display:flex;justify-content:space-between;align-items:flex-start;padding:7px 4px;border-bottom:1px solid #2c3345}.log{height:180px;overflow:auto;background:#10131a;border-radius:8px;padding:8px;color:#cbd1df}.log div{margin-bottom:5px}.small{font-size:12px;color:var(--muted)}
-.modal{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;padding:14px;z-index:20}.modalbox{position:relative;width:min(760px,100%);max-height:88vh;overflow-y:auto;background:#1b2030;border:1px solid #4a5673;border-radius:14px;padding:18px;box-shadow:0 20px 60px #000}.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}@media(max-width:650px){.choices{grid-template-columns:1fr}}.choice{text-align:left;min-height:115px}.choice strong{display:block;font-size:17px;margin-bottom:6px;color:var(--gold)}.shopgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}@media(max-width:650px){.shopgrid{grid-template-columns:1fr 1fr}}.shop{min-height:120px;text-align:left}.shop b{display:block;color:var(--gold);margin-bottom:5px}.shop .price{margin-top:8px;color:#e9d68b}.win{color:var(--good)}.lose{color:var(--bad)}
+.modal{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;padding:14px;z-index:20}.modalbox{position:relative;width:min(760px,100%);max-height:88vh;overflow-y:auto;overflow-x:hidden;background:#1b2030;border:1px solid #4a5673;border-radius:14px;padding:18px;box-shadow:0 20px 60px #000}.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}@media(max-width:650px){.choices{grid-template-columns:1fr}}.choice{text-align:left;min-height:115px}.choice strong{display:block;font-size:17px;margin-bottom:6px;color:var(--gold)}.shopgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}@media(max-width:650px){.shopgrid{grid-template-columns:1fr 1fr}}.shop{min-height:120px;text-align:left}.shop b{display:block;color:var(--gold);margin-bottom:5px}.shop .price{margin-top:8px;color:#e9d68b}.win{color:var(--good)}.lose{color:var(--bad)}
 .herogrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding-right:4px}
 @media(max-width:650px){.herogrid{grid-template-columns:1fr 1fr}}
 .herocard{text-align:left;min-height:128px;display:flex;flex-direction:column;gap:3px;transition:.15s}
@@ -169,3 +169,31 @@ body{background:radial-gradient(circle at 20% 10%,#4b3b22 0,transparent 32%),lin
 
 /* Retrato de héroe: el sprite de su clase, ampliado sin suavizar. */
 .retrato{display:block;width:100%;height:100%;background-size:contain;background-position:center;background-repeat:no-repeat;image-rendering:pixelated}
+
+/* --- Portada -------------------------------------------------------------
+   El menu era una caja gris con tres botones: no decia de que iba el juego ni
+   enseñaba nada de lo que hay detras. Ahora manda el titulo, el gancho de una
+   linea y el desfile de heroes, con los que aun no tienes en sombra. La
+   textura del fondo es la misma del tablero, ya incrustada arriba. */
+.modalbox.portada{width:min(860px,100%);text-align:center;padding:24px 20px 20px;
+  background:radial-gradient(ellipse at 50% 0,#40507a55,transparent 62%),#161b28}
+.portada-marca h1{font-family:'Cinzel',serif;font-size:clamp(34px,7vw,58px);font-weight:800;
+  letter-spacing:.06em;margin:2px 0 4px;color:var(--gold);
+  text-shadow:0 0 26px #e8bd5540,0 3px 0 #6b4f14,0 5px 12px #000a}
+.portada-marca .gancho{margin:0 0 4px;color:#cbd1df;font-size:clamp(13px,2.2vw,16px);letter-spacing:.02em}
+.portada-marca .gancho i{color:var(--gold);font-style:italic}
+/* El desfile se parte en varias filas antes que encoger los sprites: a menos
+   de 34 px la silueta deja de leerse y se convierte en confeti. */
+/* Ancho tope para que las filas salgan parejas (10 y 9) en vez de 15 y 4. */
+.desfile{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:14px auto 12px;max-width:560px}
+.retratillo{width:46px;height:46px;display:block;border-radius:8px;padding:2px;
+  background:radial-gradient(circle at 40% 25%,#39455f,#141926 78%);
+  border:1px solid var(--hc,#55637f);box-shadow:0 2px 6px #0007,inset 0 1px #ffffff1a}
+.retratillo.legendario{border-color:var(--gold);box-shadow:0 0 10px #e8bd5566,0 2px 6px #0007}
+.retratillo.cerrado{filter:grayscale(1) brightness(.4);border-color:#2e3648;box-shadow:none}
+.estado{margin:0 0 16px;font-size:13px}
+.estado b{color:var(--gold)}
+.portada-botones{justify-content:center}
+.portada-botones button.primario{background:linear-gradient(160deg,#5a4a1e,#2b2410);
+  border-color:var(--gold);color:#f6e6b4;font-weight:700;box-shadow:0 0 14px #e8bd5533}
+.portada-botones button.primario:hover{background:linear-gradient(160deg,#6d5a25,#352c13)}

@@ -76,8 +76,19 @@ function progresoPorDefecto(){
   // apagan solas y no vuelven en la segunda partida.
   aprendido:{},
   // Niveles comprados de cada mejora permanente (ver LEGADO).
-  legado:{}
+  legado:{},
+  // Vitrina de la portada (ver anotarRun): runs jugadas, ganadas y hasta que
+  // combate se ha llegado.
+  runs:0,victorias:0,mejorCombate:0
  };
+}
+// Se anota donde se cobran las almas, en defeat() y victory(): es el unico
+// punto por el que pasa el final de una run, gane o pierda.
+function anotarRun(gano){
+ PROGRESO.runs=(PROGRESO.runs||0)+1;
+ if(gano)PROGRESO.victorias=(PROGRESO.victorias||0)+1;
+ PROGRESO.mejorCombate=Math.max(PROGRESO.mejorCombate||0,S.stage||0);
+ guardarProgreso();
 }
 function cargarProgreso(){
  try{
@@ -99,16 +110,13 @@ function guardarProgreso(){
 // el cambio igual.
 function borrarProgreso(){
  try{ALMACEN.removeItem(CLAVE_PROGRESO)}catch(e){}
+ // Se copian TODAS las claves del progreso por defecto, no una lista escrita a
+ // mano: esa lista ya se quedo corta dos veces (el legado y las pistas del
+ // tutorial primero, los contadores de la portada despues) y "borrar progreso"
+ // dejaba cosas puestas. Se muta el objeto en vez de reasignarlo porque
+ // PROGRESO es la referencia que tiene todo el juego.
  const limpio=progresoPorDefecto();
- PROGRESO.almas=limpio.almas;
- PROGRESO.facciones=limpio.facciones;
- PROGRESO.clases=limpio.clases;
- PROGRESO.contenido=limpio.contenido;
- PROGRESO.ventajas=limpio.ventajas;
- // Tambien lo que se fue anadiendo despues: si no, "borrar progreso" dejaba el
- // legado comprado y las pistas del tutorial ya vistas.
- PROGRESO.legado=limpio.legado;
- PROGRESO.aprendido=limpio.aprendido;
+ for(const clave of Object.keys(limpio))PROGRESO[clave]=limpio[clave];
 }
 
 let PROGRESO=cargarProgreso();
@@ -165,14 +173,34 @@ function comprarVentaja(clave){
 
 // --- Pantallas --------------------------------------------------------------
 
+// La portada. Es lo primero que ve alguien que abre el juego, asi que tiene que
+// decir de que va antes que nada — de ahi el gancho bajo el titulo — y enseñar
+// que hay detras: el desfile pinta los 19 heroes, los que no tienes en sombra.
+// No usa una sola imagen nueva: son los sprites que ya viven en js/sprites.js.
 function mostrarMenuPrincipal(){
  const b=document.getElementById("modalBox");
- b.className="modalbox";
- b.innerHTML=`<h2>⚔️ Realmcrawl</h2><p class="hint">👻 Fragmentos de alma: <b>${PROGRESO.almas}</b></p>
-  <div class="actions">
-   <button onclick="newGame();showHeroSelection()">⚔️ Empezar run</button>
+ b.className="modalbox portada";
+ const desfile=HEROES.map((h,i)=>{
+   const abierto=heroDesbloqueado(i);
+   return `<span class="retratillo${abierto?"":" cerrado"}${h.legendario?" legendario":""}" title="${abierto?h.n+" — "+h.cls:"Por desbloquear"}" style="--hc:${h.color}">${retratoHTML(h.id,h.ic)}</span>`;
+ }).join("");
+ const abiertas=Object.keys(PROGRESO.facciones).filter(f=>PROGRESO.facciones[f]).length;
+ const estado=[`👻 <b>${PROGRESO.almas}</b> almas`,`🏰 <b>${abiertas}/8</b> facciones`]
+   .concat(PROGRESO.runs?[`⚔️ <b>${PROGRESO.runs}</b> runs · <b>${PROGRESO.victorias||0}</b> ganadas`,
+                          `🏆 mejor: combate <b>${PROGRESO.mejorCombate||0}</b>`]:[]).join(" · ");
+ // Primera visita: lo que urge no es empezar, es entender el tablero.
+ const novato=!Object.keys(PROGRESO.aprendido||{}).length&&!PROGRESO.runs;
+ b.innerHTML=`<div class="portada-marca">
+   <h1>Realmcrawl</h1>
+   <p class="gancho">El combate de <i>Heroes III</i> en quince minutos</p>
+  </div>
+  <div class="desfile">${desfile}</div>
+  <p class="hint estado">${estado}</p>
+  <div class="actions portada-botones">
+   <button class="${novato?"":"primario"}" onclick="newGame();showHeroSelection()">⚔️ Empezar run</button>
    <button onclick="mostrarDesbloqueos()">🔓 Desbloqueos (${PROGRESO.almas})</button>
-   <button onclick="mostrarAyuda(true)">❓ Cómo se juega</button>
+   <button class="${novato?"primario":""}" onclick="mostrarAyuda(true)">❓ Cómo se juega</button>
+   <button onclick="alternarSilencio();mostrarMenuPrincipal()">${estaSilenciado()?"🔇":"🔊"} Sonido</button>
   </div>`;
  document.getElementById("modal").style.display="flex";
 }
