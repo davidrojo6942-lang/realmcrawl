@@ -471,7 +471,15 @@ button.primario:hover{background:linear-gradient(160deg,#6d5a25,#352c13)}
 
 /* 3) Los obstáculos se apoyan en el suelo: base de tierra y sombra debajo,
    en vez del hexágono negro de antes. */
-.cell.obstaculo{background-color:#4a3f2acc;
-  background-image:radial-gradient(ellipse at 50% 72%,#00000055 0%,transparent 55%),
-                   linear-gradient(180deg,#ffffff10,transparent 40%,#0000002e)}
+/* Con el objeto ya dibujado (js/props.js) la base marron sobra: el dibujo trae
+   su propia sombra y se apoya solo. Solo se oscurece un poco la casilla para
+   que se lea que ahi no se pasa. */
+.cell.obstaculo{background-color:rgba(20,26,16,.22)}
 .obsicon{position:relative;z-index:2}
+/* El objeto de mapa dibujado (js/props.js). Ocupa casi toda la casilla y lleva
+   la contra-escala de la vista inclinada, como los sprites de unidad, o saldria
+   aplastado. Se apoya abajo: el arbol tiene que salir del suelo, no flotar. */
+.propimg{display:block;width:96%;height:96%;background-size:contain;
+  background-position:center bottom;background-repeat:no-repeat;
+  image-rendering:pixelated;transform:scaleY(var(--contra));transform-origin:center 82%}
+.cell.obstaculo .obsicon{display:block;width:100%;height:100%}

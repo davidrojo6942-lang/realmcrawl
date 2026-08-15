@@ -167,12 +167,14 @@ function lineaDeTiro(a,b){
 }
 
 // Todos bloquean el paso; solo los altos tapan ademas la linea de tiro.
+// El `id` engancha con el dibujo de js/props.js; el `icon` se queda de repuesto
+// por si algun dia falta la imagen.
 const TIPOS_OBSTACULO=[
- {icon:"🪨",name:"Roca",alto:true},
- {icon:"🌲",name:"Arbol",alto:true},
- {icon:"🪵",name:"Tronco",alto:false},
- {icon:"🌿",name:"Matorral",alto:false},
- {icon:"💀",name:"Osamenta",alto:false}
+ {id:"roca",     icon:"🪨",name:"Roca",     alto:true},
+ {id:"arbol",    icon:"🌲",name:"Arbol",    alto:true},
+ {id:"tocon",    icon:"🪵",name:"Tocón",    alto:false},
+ {id:"matorral", icon:"🌿",name:"Matorral", alto:false},
+ {id:"osamenta", icon:"💀",name:"Osamenta", alto:false}
 ];
 
 // Solo en las columnas centrales: las formaciones salen en los extremos, asi
