@@ -41,41 +41,90 @@ function shop(isBoss=false){
  generateShopOffers(isBoss);
  renderShop();
 }
+// Una linea de tienda: nombre, una descripcion que explique de verdad, y el
+// precio. Si no llega el oro se dice — antes el boton solo se apagaba y no
+// contaba por que.
+function filaTienda(onclick,titulo,desc,precio,vendido,extra){
+ const caro=!vendido&&S.gold<precio;
+ const etiqueta=vendido?"Vendido":precio;
+ return `<button class="shopline${caro?" caro":""}" onclick="${vendido||caro?"":onclick}" ${vendido||caro?"disabled":""}>`
+  +`<span class="sl-txt"><b>${titulo}</b><span class="sl-desc">${desc}</span></span>`
+  +`<span class="sl-precio">${vendido?"":"🪙 "}${etiqueta}${extra?`<span class="sl-extra">${extra}</span>`:""}</span></button>`;
+}
+// Que gana la tropa al mejorarla, calculado y no escrito a mano: asi no se
+// queda desfasado cada vez que se toca el balance.
+function saltoDeMejora(base,upg){
+ const partes=[];
+ const dif=(a,b,etiqueta)=>{const d=b-a;if(d)partes.push((d>0?"+":"")+d+" "+etiqueta)};
+ dif(base.atk,upg.atk,"ataque");dif(base.def,upg.def,"defensa");
+ dif(base.hp,upg.hp,"vida");dif(base.mv,upg.mv,"movimiento");
+ if(!base.ranged&&upg.ranged)partes.push("gana tiro");
+ const nuevas=Object.keys(upg.hab||{}).filter(k=>!(base.hab||{})[k]);
+ nuevas.forEach(k=>partes.push("gana "+(HABILIDADES[k]?HABILIDADES[k].name.toLowerCase():k)));
+ return partes.length?partes.join(", "):"mismas estadísticas";
+}
+// Las stats que decides mirar antes de comprar una tropa.
+function statsDeTropa(t){
+ return `⚔️${t.atk} 🛡️${t.def} ❤️${t.hp}${t.ranged?" 🏹 dispara":""}`;
+}
 function renderShop(){
  const sinHerreria=!tieneHerreria();
- const upgSection=sinHerreria?`<p class="hint">Sin herrería no puedes mejorar tropas.</p>`
-   :S.shopUpgrades.length?S.shopUpgrades.map((slot,i)=>{
+ const upgSection=S.shopUpgrades.map((slot,i)=>{
    const base=T[slot.type],upg=T[UNIT_UPGRADES[slot.type].to];
-   const price=slot.price;
-   return `<button class="shop" onclick="buyUpgrade(${i})" ${slot.sold?"disabled":""}><b>${base.icon}➜${upg.icon} ${upg.name} ${habsHTML(upg)}</b><span>Mejora tus ${base.name} <span class="raritypill" style="--rc:${RARITY_COLORS[upg.rarity]}">${upg.rarity}</span></span><div class="price">🪙 ${slot.sold?"Vendido":price}</div></button>`;
- }).join(""):`<p class="hint">No tienes tropas mejorables ahora mismo.</p>`;
- const recruitSection=S.shopRecruits.map((c,i)=>`<button class="shop" onclick="buyRecruit(${i})" ${c.sold?"disabled":""}><b>${c.name} ${c.tipo?habsHTML(T[c.tipo]):""}</b><span>${c.desc}</span><div class="price">🪙 ${c.sold?"Vendido":c.price}</div></button>`).join("");
- const artifactSection=S.shopArtifacts.map((c,i)=>`<button class="shop" onclick="buyArtifact(${i})" ${c.sold?"disabled":""}><b>${c.name}</b><span>${c.desc}</span><div class="price">🪙 ${c.sold?"Vendido":c.price}</div></button>`).join("");
+   const cuantas=(S.units.find(u=>u.type===slot.type&&u.alive)||{}).n||0;
+   // Ya comprada, la pila ha cambiado de tipo y el recuento saldria a cero:
+   // "Tus 0 Piqueros del Vado" no dice nada.
+   const desc=slot.sold?`Tus ${base.name} ya son ${upg.name}.`
+                       :`Tus ${cuantas} ${base.name}: ${saltoDeMejora(base,upg)}`;
+   return filaTienda(`buyUpgrade(${i})`,
+     `${base.icon}➜${upg.icon} ${upg.name} ${habsHTML(upg)}`,desc,slot.price,slot.sold);
+ }).join("");
+ const recruitSection=S.shopRecruits.map((c,i)=>{
+   const t=c.tipo?T[c.tipo]:null;
+   // El precio por tropa es lo que deja comparar un lote de 8 baratas con uno
+   // de 2 caras, que es la decision real de la tienda.
+   const porTropa=c.cant?Math.round(c.price/c.cant):null;
+   return filaTienda(`buyRecruit(${i})`,
+     `${c.name} ${t?habsHTML(t):""}`,
+     `${c.cant} tropas · nivel ${t?t.nivel:"?"} · ${t?statsDeTropa(t):""}`,
+     c.price,c.sold,porTropa?`${porTropa}/tropa`:"");
+ }).join("");
+ const artifactSection=S.shopArtifacts.map((c,i)=>
+   filaTienda(`buyArtifact(${i})`,c.name,c.desc,c.price,c.sold)).join("");
  // El castillo va primero: es la decision que condiciona todo lo demas.
  const sig=siguienteEdificio();
  const fac=FACCIONES[S.faccion];
  let obras=[];
  if(sig){
-   const precio=precioSiguiente();
-   obras.push(`<button class="shop obra" onclick="construirEdificio()" ${S.gold<precio?"disabled":""}><b>${sig.name}</b><span>${sig.desc}</span><div class="price">🪙 ${precio}</div></button>`);
- }else obras.push(`<div class="shop obra hecha"><b>🏰 Castillo completo</b><span>No queda nada por levantar.</span></div>`);
+   // "Recluta tropas de nivel 4" no dice nada; el nombre de la unidad que abre,
+   // si. Se busca en la faccion de la run, que es de la que reclutas.
+   const abre=UNIDADES.find(u=>u.faccion===S.faccion&&u.nivel===sig.nivel&&!u.mejorada);
+   obras.push(filaTienda("construirEdificio()",sig.name,
+     abre?`Abre el reclutamiento de ${NOMBRES[abre.id].icon} ${NOMBRES[abre.id].name} (nivel ${sig.nivel})`:sig.desc,
+     precioSiguiente(),false));
+ }else obras.push(`<div class="shopline hecha"><span class="sl-txt"><b>🏰 Castillo completo</b><span class="sl-desc">Los siete niveles levantados.</span></span><span class="sl-precio">✅</span></div>`);
  if(!tieneHerreria()){
-   const ph=precioHerreria();
-   obras.push(`<button class="shop obra" onclick="construirLaHerreria()" ${S.gold<ph?"disabled":""}><b>${HERRERIA.name}</b><span>${HERRERIA.desc}</span><div class="price">🪙 ${ph}</div></button>`);
- }else obras.push(`<div class="shop obra hecha"><b>⚒️ Herrería</b><span>Ya construida.</span></div>`);
+   obras.push(filaTienda("construirLaHerreria()",HERRERIA.name,
+     "Permite mejorar tus tropas a su versión superior",precioHerreria(),false));
+ }else obras.push(`<div class="shopline hecha"><span class="sl-txt"><b>⚒️ Herrería</b><span class="sl-desc">Ya puedes mejorar tropas.</span></span><span class="sl-precio">✅</span></div>`);
  const b=document.getElementById("modalBox");
- b.className="modalbox wide";
- b.innerHTML=`<h2>🏰 Castillo ${S.shopIsBoss?"— visita del Señor":""}</h2>`
-   +`<p class="hint">${fac?fac.icon+" "+fac.name:""} · nivel ${nivelCastillo()} de 7. Construye para abrir tropas nuevas, o gasta el oro en las que ya tienes.</p>`
-   +`<h3 class="shopsec">🏗️ Construcción</h3><div class="shopgrid">${obras.join("")}</div>`
+ b.className="modalbox tienda";
+ // El oro va en la cabecera y no en la barra de arriba: el modal la tapa, asi
+ // que estabas comprando sin ver cuanto te quedaba.
+ b.innerHTML=`<div class="tiendacab">
+    <div><h2>🏰 Castillo${S.shopIsBoss?" — visita del Señor":""}</h2>
+     <span class="hint">${fac?fac.icon+" "+fac.name:""} · nivel ${nivelCastillo()} de 7</span></div>
+    <div class="bolsa"><span class="oro">🪙 ${S.gold}</span><span class="hint">tu oro</span></div>
+   </div>`
+   +`<h3 class="shopsec">🏗️ Construcción</h3><div class="shoplist">${obras.join("")}</div>`
    // Las mejoras solo se enseñan cuando existen de verdad. En las primeras
    // visitas la seccion solo decia "sin herrería no puedes mejorar tropas", y
    // una seccion que solo sirve para decir que está vacía sobra.
    +(sinHerreria||!S.shopUpgrades.length?""
-     :`<h3 class="shopsec">⭐ Mejoras de Unidades</h3><div class="shopgrid">${upgSection}</div>`)
-   +`<h3 class="shopsec">⚔️ Reclutamiento${nivelCastillo()>1?` (nivel 1–${nivelCastillo()})`:""}</h3><div class="shopgrid">${recruitSection}</div>`
-   +`<h3 class="shopsec">💠 Objetos y Artefactos</h3><div class="shopgrid">${artifactSection}</div>`
-   +`<div class="actions"><button onclick="rerollShop()">🔄 Refrescar objetos (🪙 ${S.shopRerollCost})</button><button onclick="leaveShop()">➡️ Continuar</button></div>`;
+     :`<h3 class="shopsec">⭐ Mejoras de tropa</h3><div class="shoplist">${upgSection}</div>`)
+   +`<h3 class="shopsec">⚔️ Reclutamiento${nivelCastillo()>1?` (nivel 1–${nivelCastillo()})`:""}</h3><div class="shoplist">${recruitSection}</div>`
+   +(artifactSection?`<h3 class="shopsec">💠 Objetos</h3><div class="shoplist">${artifactSection}</div>`:"")
+   +`<div class="actions"><button onclick="rerollShop()">🔄 Refrescar objetos (🪙 ${S.shopRerollCost})</button><button class="primario" onclick="leaveShop()">➡️ Continuar</button></div>`;
  document.getElementById("modal").style.display="flex";
 }
 function buyUpgrade(i){

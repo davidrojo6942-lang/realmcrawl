@@ -271,3 +271,35 @@ button.primario:hover{background:linear-gradient(160deg,#6d5a25,#352c13)}
    donde gana la cascada a los `background` en atajo de .move y .attack. */
 .cell.amenaza{background-image:repeating-linear-gradient(45deg,
   rgba(255,138,138,.55) 0 3px,transparent 3px 9px)}
+
+/* --- Tienda ---------------------------------------------------------------
+   Era `wide` (920 px) con tarjetas de 120 px de alto en rejilla de tres, y no
+   enseñaba el oro por ningún lado — el modal tapa la barra de arriba, así que
+   se compraba a ciegas. Ahora: filas compactas, ancho normal, y el oro en la
+   cabecera. */
+.modalbox.tienda{width:min(680px,100%)}
+.tiendacab{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;
+  padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:4px}
+.tiendacab h2{margin:0 0 2px}
+.tiendacab .bolsa{display:flex;flex-direction:column;align-items:flex-end;line-height:1.1;
+  padding:6px 12px;border:1px solid #7a6320;border-radius:9px;
+  background:linear-gradient(160deg,#3a2f12,#1a1710)}
+.tiendacab .oro{font-family:'Cinzel',serif;font-size:21px;font-weight:800;color:var(--gold);
+  font-variant-numeric:tabular-nums}
+
+.shoplist{display:flex;flex-direction:column;gap:5px}
+.shopline{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;
+  text-align:left;padding:8px 11px;background:linear-gradient(150deg,#242c3d,#171d29);
+  border:1px solid #46536c;border-radius:8px;transition:.13s}
+.shopline:hover:not(:disabled){border-color:var(--gold);transform:translateX(3px)}
+.shopline .sl-txt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.shopline b{color:var(--gold);font-weight:700}
+.shopline .sl-desc{font-size:12px;color:var(--muted);line-height:1.35}
+.shopline .sl-precio{display:flex;flex-direction:column;align-items:flex-end;gap:1px;
+  white-space:nowrap;color:#e9d68b;font-weight:700;font-variant-numeric:tabular-nums}
+.shopline .sl-extra{font-size:10px;color:var(--muted);font-weight:400}
+/* Sin oro suficiente: se dice, no solo se apaga el botón. */
+.shopline.caro{opacity:.62}
+.shopline.caro .sl-precio{color:var(--bad)}
+.shopline.hecha{opacity:.75;cursor:default}
+.shopline.hecha .sl-precio{color:var(--good)}
