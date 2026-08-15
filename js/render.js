@@ -154,7 +154,7 @@ function elegirHechizo(id){
 }
 function cancelarHechizo(){S.hechizoPendiente=null;render()}
 
-function resetFx(){S.fxAtk=[];S.fxHurt=[];S.fxDir={};S.fxProj=[];S.fxMove={}}
+function resetFx(){S.fxAtk=[];S.fxHurt=[];S.fxDir={};S.fxProj=[];S.fxMove={};S.fxTiro=[]}
 function render(){
  document.getElementById("stats").innerHTML=`<span class="pill">🪙 ${S.gold}</span><span class="pill">⚔️ Combate ${S.stage}</span><span class="pill">🏆 ${S.score}</span>`;
  document.getElementById("encounter").textContent=S.stage?"Encuentro "+S.stage:"Preparación";
@@ -471,7 +471,9 @@ function renderBoard(){
       +`<span class="hpbar"><i style="width:${pct}%;background:${pct>50?"#c9a227":"#d1495b"}"></i></span>`;
   }
   if(u){
-    if(fxAtk.includes(u.id))cls+=" fx-atk";
+    // El que dispara tensa; el que pega de cerca, embiste. Antes los dos
+    // llevaban la misma embestida.
+    if(fxAtk.includes(u.id))cls+=(S.fxTiro||[]).includes(u.id)?" fx-tiro":" fx-atk";
     if(fxHurt.includes(u.id))cls+=" fx-hurt";
     const info=unitInfo(u);
     const side=u.id==="hero"?"hero":(S.units.some(x2=>x2.id===u.id)?"ally":"enemy");
@@ -504,13 +506,21 @@ function renderBoard(){
  (S.fxProj||[]).forEach(p=>{
    const x1=p.x1*cw+(p.y1%2?cw/2:0)+cw/2,y1=p.y1*rh+ch/2;
    const x2=p.x2*cw+(p.y2%2?cw/2:0)+cw/2,y2=p.y2*rh+ch/2;
-   out+=`<div class="projectile" style="--x1:${x1}%;--y1:${y1}%;--x2:${x2}%;--y2:${y2}%;--pc:${p.color};left:${x1}%;top:${y1}%"></div>`;
+   // La flecha apunta a donde va. El angulo se mide en pixeles del tablero, no
+   // en porcentajes: una casilla no es igual de ancha que de alta y el giro
+   // saldria torcido.
+   const caja=b.getBoundingClientRect?b.getBoundingClientRect():{width:100,height:100};
+   const giro=Math.atan2((y2-y1)/100*(caja.height||1),(x2-x1)/100*(caja.width||1))*180/Math.PI;
+   out+=`<div class="projectile" style="--x1:${x1}%;--y1:${y1}%;--x2:${x2}%;--y2:${y2}%;--pc:${p.color};--giro:${giro.toFixed(1)}deg;left:${x1}%;top:${y1}%"></div>`;
  });
  b.innerHTML=out;
  if(escena)escena.className="scene"+(actor?(actorIsPlayer?" turno-mio":" turno-suyo"):"");
  // Las casillas de antes ya no existen: el resaltado lo repone el raton.
  aproxMarcada=null;
  animarCaminos(b);
+ // El retardo viaja al CSS: el tajo, el empujon y la flecha lo usan para no
+ // dispararse hasta que el atacante ha terminado de andar.
+ if(b.style)b.style.setProperty("--retardo",retardoGolpe+"ms");
 }
 
 // Anda el camino casilla a casilla en vez de aparecer en el destino.
@@ -520,7 +530,11 @@ function renderBoard(){
 // sobre `.medal` (58% de la casilla) el paso salia diez veces mas corto de lo
 // debido y el movimiento parecia un tic. Una casilla a lo ancho es 100%; una
 // fila a lo alto es 75%, porque los hexagonos se solapan (rh = ch * 0.75).
+// Cuanto tiene que esperar el golpe a que el atacante llegue andando. Lo fija
+// animarCaminos y lo lee el CSS como retardo de sus animaciones.
+let retardoGolpe=0;
 function animarCaminos(tablero){
+ retardoGolpe=0;
  // Fuera del navegador (simulador) no hay nodos que animar: se sale sin ruido.
  if(!tablero||!tablero.children)return;
  const fxMove=S.fxMove||{};
@@ -545,6 +559,11 @@ function animarCaminos(tablero){
    // Ritmo de paso: ni instantaneo ni eterno aunque cruce el tablero.
    const dur=Math.min(800,150*(camino.length-1));
    try{token.animate(fotogramas,{duration:dur,easing:"linear"})}catch(e){}
+   // Si el que anda es ademas el que ataca, el golpe tiene que esperar a que
+   // llegue. Antes salian a la vez: el defensor encajaba el golpe mientras el
+   // atacante todavia estaba cruzando el tablero, y eso se veia como un
+   // fogonazo en vez de como un ataque.
+   if((S.fxAtk||[]).includes(id))retardoGolpe=Math.max(retardoGolpe,dur);
  }
 }
 function renderActions(){

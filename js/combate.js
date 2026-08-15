@@ -341,7 +341,7 @@ function performAttack(attacker,defender,isRetaliation,esSegundoGolpe){
  if(ranged&&usedShot)S.shots[attacker.id]=(S.shots[attacker.id]||0)-1;
  applyDamage(defender,totalDamage);
  S.score+=10;
- S.fxAtk=S.fxAtk||[];S.fxHurt=S.fxHurt||[];S.fxDir=S.fxDir||{};S.fxProj=S.fxProj||[];
+ S.fxAtk=S.fxAtk||[];S.fxHurt=S.fxHurt||[];S.fxDir=S.fxDir||{};S.fxProj=S.fxProj||[];S.fxTiro=S.fxTiro||[];
  if(!S.fxAtk.includes(attacker.id))S.fxAtk.push(attacker.id);
  if(!S.fxHurt.includes(defender.id))S.fxHurt.push(defender.id);
  // Mismo vector (atacante -> defensor) para los dos: el atacante lo usa para
@@ -351,7 +351,14 @@ function performAttack(attacker,defender,isRetaliation,esSegundoGolpe){
  S.fxDir[attacker.id]=dirGolpe;
  S.fxDir[defender.id]=dirGolpe;
  sonar(ranged&&usedShot?"flecha":"golpe");
- if(ranged&&usedShot)S.fxProj.push({x1:attacker.x,y1:attacker.y,x2:defender.x,y2:defender.y,color:isHeroAtk?(S.heroColor||"#e8bd55"):(S.enemy.includes(attacker)?"#d1495b":"#4f9dde")});
+ // Quien dispara no embiste: tensa y suelta. Antes se le ponia el mismo efecto
+ // que a un espadachin y un ballestero se lanzaba hacia delante para tirar
+ // desde el otro lado del tablero.
+ if(ranged&&usedShot){
+   S.fxTiro=S.fxTiro||[];
+   if(!S.fxTiro.includes(attacker.id))S.fxTiro.push(attacker.id);
+   S.fxProj.push({x1:attacker.x,y1:attacker.y,x2:defender.x,y2:defender.y,color:isHeroAtk?(S.heroColor||"#e8bd55"):(S.enemy.includes(attacker)?"#d1495b":"#4f9dde")});
+ }
  log(`${aInfo.icon} ${isHeroAtk?S.heroName:aInfo.name} ataca a ${dInfo.icon} ${isHeroDef?S.heroName:dInfo.name}${crit?" (¡CRÍTICO!)":""}${golpeSuerte>0?" 🍀 (¡suerte!)":golpeSuerte<0?" 💢 (mala suerte)":""}${ranged&&usedShot?" 🏹":""}.`);
  let danoCausado=totalDamage;
  if(tieneHab(attacker,"area")){

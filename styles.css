@@ -60,12 +60,6 @@
 .cell.aprox{background:rgba(232,189,85,.3);box-shadow:inset 0 0 0 2px #e8bd55;animation:pulseAprox 1.1s infinite}
 @keyframes pulseAprox{0%,100%{box-shadow:inset 0 0 0 2px #e8bd55}50%{box-shadow:inset 0 0 0 3px #ffe9a8}}
 @keyframes pulseGold{0%{box-shadow:inset 0 0 0 2px #e8bd55,0 0 0 0 #e8bd5599}70%{box-shadow:inset 0 0 0 2px #e8bd55,0 0 0 10px #e8bd5500}100%{box-shadow:inset 0 0 0 2px #e8bd55,0 0 0 0 #e8bd5500}}
-@keyframes hitFlash{0%{filter:brightness(2.4) saturate(1.7);transform:translate(calc(var(--dx,0)*22%),calc(var(--dy,0)*22%)) scale(1.2)}60%{filter:brightness(1.3);transform:translate(calc(var(--dx,0)*8%),calc(var(--dy,0)*8%)) scale(1.05)}100%{filter:none;transform:translate(0,0) scale(1)}}
-@keyframes lunge{0%{transform:translate(0,0) rotate(0)}22%{transform:translate(calc(var(--dx,0)*-10%),calc(var(--dy,0)*-10%)) rotate(calc(var(--dx,0)*-6deg))}55%{transform:translate(calc(var(--dx,0)*48%),calc(var(--dy,0)*48%)) scale(1.18) rotate(calc(var(--dx,0)*10deg))}100%{transform:translate(0,0) scale(1) rotate(0)}}
-.cell.fx-hurt .medal{animation:hitFlash .45s ease-out}
-.cell.fx-atk .medal{animation:lunge .4s ease-out}
-.projectile{position:absolute;width:9px;height:9px;margin:-4.5px;border-radius:50%;background:radial-gradient(circle,#fff,var(--pc,#e8bd55));box-shadow:0 0 10px var(--pc,#e8bd55),0 0 3px #fff;z-index:10;pointer-events:none;animation:flyProjectile .38s linear forwards}
-@keyframes flyProjectile{0%{left:var(--x1);top:var(--y1);opacity:1}100%{left:var(--x2);top:var(--y2);opacity:.3}}
 .token{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center;padding-bottom:9%}
 /* Sombra en el suelo: elipse achatada acorde a la inclinacion, y encoge con
    la profundidad igual que la unidad. Es lo que la apoya en el terreno en vez
@@ -303,3 +297,70 @@ button.primario:hover{background:linear-gradient(160deg,#6d5a25,#352c13)}
 .shopline.caro .sl-precio{color:var(--bad)}
 .shopline.hecha{opacity:.75;cursor:default}
 .shopline.hecha .sl-precio{color:var(--good)}
+
+/* --- Ataque: caminar y golpear, no destellar ------------------------------
+   Antes el paseo de la carga (hasta 800 ms) y el golpe (450 ms) salian a la
+   VEZ: el defensor encajaba el golpe mientras el atacante seguia cruzando el
+   tablero, y eso se leia como un fogonazo, no como un ataque. Ahora todo lo
+   que es golpe espera a --retardo, que renderBoard pone con lo que dura el
+   paseo del atacante. Y el destello de brillo desaparece: el defensor no
+   parpadea, sale empujado. */
+
+/* El que pega de cerca entra, golpea y vuelve. */
+@keyframes embestida{
+  0%{transform:translate(0,0)}
+  25%{transform:translate(calc(var(--dx,0)*-12%),calc(var(--dy,0)*-12%))}
+  55%{transform:translate(calc(var(--dx,0)*52%),calc(var(--dy,0)*52%))}
+  100%{transform:translate(0,0)}}
+/* El que dispara no se mueve del sitio: tensa hacia atras y suelta. */
+@keyframes tensar{
+  0%{transform:translate(0,0)}
+  45%{transform:translate(calc(var(--dx,0)*-16%),calc(var(--dy,0)*-16%))}
+  60%{transform:translate(calc(var(--dx,0)*6%),calc(var(--dy,0)*6%))}
+  100%{transform:translate(0,0)}}
+/* Recibir es que te empujan hacia atras y te recolocas. Sin brillo. */
+@keyframes empujon{
+  0%{transform:translate(0,0)}
+  18%{transform:translate(calc(var(--dx,0)*26%),calc(var(--dy,0)*26%)) rotate(calc(var(--dx,0)*-7deg))}
+  45%{transform:translate(calc(var(--dx,0)*-7%),calc(var(--dy,0)*-7%)) rotate(calc(var(--dx,0)*3deg))}
+  70%{transform:translate(calc(var(--dx,0)*9%),calc(var(--dy,0)*9%))}
+  100%{transform:translate(0,0) rotate(0)}}
+.cell.fx-atk .medal{animation:embestida .42s ease-out var(--retardo,0ms) backwards}
+.cell.fx-tiro .medal{animation:tensar .5s ease-out backwards}
+.cell.fx-hurt .medal{animation:empujon .5s ease-out var(--retardo,0ms) backwards}
+
+/* El tajo: aparece sobre el defensor cuando el golpe llega, no antes. */
+.cell.fx-hurt .token::after{content:'';position:absolute;left:12%;top:6%;width:76%;height:76%;
+  z-index:7;pointer-events:none;
+  background:linear-gradient(115deg,transparent 42%,#fff 47%,#ffe9a8 50%,transparent 56%);
+  transform:scaleY(var(--contra)) rotate(calc(var(--dx,0)*18deg));
+  animation:tajo .34s ease-out var(--retardo,0ms) backwards}
+@keyframes tajo{
+  0%{opacity:0;clip-path:polygon(0 0,0 0,0 100%,0 100%)}
+  25%{opacity:.95}
+  100%{opacity:0;clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}}
+
+/* La flecha: alargada, girada hacia donde vuela, y con arco. */
+.projectile{position:absolute;width:16px;height:3px;margin:-1.5px 0 0 -8px;border-radius:2px;
+  background:linear-gradient(90deg,transparent,var(--pc,#e8bd55) 30%,#fff 92%);
+  box-shadow:0 0 6px var(--pc,#e8bd55);z-index:10;pointer-events:none;
+  transform:rotate(var(--giro,0deg));animation:vuela .42s ease-in forwards}
+@keyframes vuela{
+  0%{left:var(--x1);top:var(--y1);opacity:0}
+  8%{opacity:1}
+  50%{top:calc((var(--y1) + var(--y2))/2 - 4%)}
+  100%{left:var(--x2);top:var(--y2);opacity:1}}
+
+@media(prefers-reduced-motion:reduce){
+  .cell.fx-atk .medal,.cell.fx-tiro .medal,.cell.fx-hurt .medal,
+  .cell.fx-hurt .token::after,.projectile{animation:none}}
+
+/* Casi todo ataque cuerpo a cuerpo recibe contragolpe, asi que el atacante
+   lleva fx-atk Y fx-hurt a la vez, y antes la segunda le pisaba la embestida:
+   nunca se veia cargar. Encadenadas cuentan la secuencia real — entra, golpea,
+   y el contragolpe le echa para atras. */
+.cell.fx-atk.fx-hurt .medal{
+  animation:embestida .42s ease-out var(--retardo,0ms) backwards,
+            empujon .5s ease-out calc(var(--retardo,0ms) + 420ms) backwards}
+.cell.fx-atk.fx-hurt .token::after{
+  animation:tajo .34s ease-out calc(var(--retardo,0ms) + 420ms) backwards}
