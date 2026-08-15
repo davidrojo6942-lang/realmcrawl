@@ -19,3 +19,6 @@ node_modules/
 # Packs de arte descargados y pruebas de paleta (fuentes en docs/CREDITOS.md)
 herramientas/entrada/
 herramientas/salida/
+
+# Solo el resultado del empaquetado, no se versiona
+herramientas/salida/
