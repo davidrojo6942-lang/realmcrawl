@@ -341,7 +341,7 @@ function performAttack(attacker,defender,isRetaliation,esSegundoGolpe){
  if(ranged&&usedShot)S.shots[attacker.id]=(S.shots[attacker.id]||0)-1;
  applyDamage(defender,totalDamage);
  S.score+=10;
- S.fxAtk=S.fxAtk||[];S.fxHurt=S.fxHurt||[];S.fxDir=S.fxDir||{};S.fxProj=S.fxProj||[];S.fxTiro=S.fxTiro||[];
+ S.fxAtk=S.fxAtk||[];S.fxHurt=S.fxHurt||[];S.fxDir=S.fxDir||{};S.fxProj=S.fxProj||[];S.fxTiro=S.fxTiro||[];S.fxEspada=S.fxEspada||[];
  if(!S.fxAtk.includes(attacker.id))S.fxAtk.push(attacker.id);
  if(!S.fxHurt.includes(defender.id))S.fxHurt.push(defender.id);
  // Mismo vector (atacante -> defensor) para los dos: el atacante lo usa para
@@ -354,6 +354,12 @@ function performAttack(attacker,defender,isRetaliation,esSegundoGolpe){
  // Quien dispara no embiste: tensa y suelta. Antes se le ponia el mismo efecto
  // que a un espadachin y un ballestero se lanzaba hacia delante para tirar
  // desde el otro lado del tablero.
+ // A quien le cae una espada encima: solo al que recibe de cerca. Al que le
+ // llega una flecha no le va a caer una espada.
+ if(!(ranged&&usedShot)){
+   S.fxEspada=S.fxEspada||[];
+   if(!S.fxEspada.includes(defender.id))S.fxEspada.push(defender.id);
+ }
  if(ranged&&usedShot){
    S.fxTiro=S.fxTiro||[];
    if(!S.fxTiro.includes(attacker.id))S.fxTiro.push(attacker.id);

@@ -329,16 +329,6 @@ button.primario:hover{background:linear-gradient(160deg,#6d5a25,#352c13)}
 .cell.fx-tiro .medal{animation:tensar .5s ease-out backwards}
 .cell.fx-hurt .medal{animation:empujon .5s ease-out var(--retardo,0ms) backwards}
 
-/* El tajo: aparece sobre el defensor cuando el golpe llega, no antes. */
-.cell.fx-hurt .token::after{content:'';position:absolute;left:12%;top:6%;width:76%;height:76%;
-  z-index:7;pointer-events:none;
-  background:linear-gradient(115deg,transparent 42%,#fff 47%,#ffe9a8 50%,transparent 56%);
-  transform:scaleY(var(--contra)) rotate(calc(var(--dx,0)*18deg));
-  animation:tajo .34s ease-out var(--retardo,0ms) backwards}
-@keyframes tajo{
-  0%{opacity:0;clip-path:polygon(0 0,0 0,0 100%,0 100%)}
-  25%{opacity:.95}
-  100%{opacity:0;clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}}
 
 /* La flecha: alargada, girada hacia donde vuela, y con arco. */
 .projectile{position:absolute;width:16px;height:3px;margin:-1.5px 0 0 -8px;border-radius:2px;
@@ -362,10 +352,33 @@ button.primario:hover{background:linear-gradient(160deg,#6d5a25,#352c13)}
 .cell.fx-atk.fx-hurt .medal{
   animation:embestida .42s ease-out var(--retardo,0ms) backwards,
             empujon .5s ease-out calc(var(--retardo,0ms) + 420ms) backwards}
-.cell.fx-atk.fx-hurt .token::after{
-  animation:tajo .34s ease-out calc(var(--retardo,0ms) + 420ms) backwards}
 
 /* Mientras una ficha camina, su casilla suelta el recorte hexagonal y sube por
    encima de las demas. Sin esto el clip-path recorta a la ficha en movimiento y
    no se ve andar a nadie: solo aparece al llegar. Ver animarCaminos. */
 .cell.andando{clip-path:none;border-color:transparent;z-index:9}
+
+/* --- La espada del golpe --------------------------------------------------
+   Sustituye a la raya blanca que habia antes. Es el MISMO dibujo SVG que usa
+   el cursor de ataque (DIBUJO_ESPADA en js/render.js), publicado en --espada:
+   asi el arma con la que apuntas es la que ves caer. Solo en cuerpo a cuerpo —
+   a quien le llega una flecha no le cae una espada encima (fx-espada). */
+.cell.fx-espada .token::after{content:'';position:absolute;left:14%;top:12%;width:72%;height:72%;
+  z-index:8;pointer-events:none;
+  background:var(--espada) center/contain no-repeat;
+  filter:drop-shadow(0 2px 3px #000c);
+  transform-origin:50% 50%;
+  animation:espadazo .36s cubic-bezier(.2,.7,.3,1) var(--retardo,0ms) backwards}
+/* Entra en alto por el lado del atacante, cae girando y se desvanece al pasar.
+   --dx es -1, 0 o 1 segun de que lado venga el golpe, asi que la espada entra
+   siempre desde donde de verdad viene. */
+@keyframes espadazo{
+  0%{opacity:0;transform:translate(calc(var(--dx,1)*-55%),-60%) rotate(calc(var(--dx,1)*-88deg)) scale(.72)}
+  18%{opacity:1}
+  50%{transform:translate(0,-4%) rotate(calc(var(--dx,1)*-34deg)) scale(1.14)}
+  72%{opacity:.9;transform:translate(calc(var(--dx,1)*14%),12%) rotate(calc(var(--dx,1)*26deg)) scale(1.02)}
+  100%{opacity:0;transform:translate(calc(var(--dx,1)*30%),22%) rotate(calc(var(--dx,1)*52deg)) scale(.95)}}
+/* Con contragolpe, el atacante recibe la suya despues de haber cargado. */
+.cell.fx-atk.fx-espada .token::after{
+  animation-delay:calc(var(--retardo,0ms) + 420ms)}
+@media(prefers-reduced-motion:reduce){.cell.fx-espada .token::after{animation:none;opacity:0}}

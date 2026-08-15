@@ -154,7 +154,7 @@ function elegirHechizo(id){
 }
 function cancelarHechizo(){S.hechizoPendiente=null;render()}
 
-function resetFx(){S.fxAtk=[];S.fxHurt=[];S.fxDir={};S.fxProj=[];S.fxMove={};S.fxTiro=[]}
+function resetFx(){S.fxAtk=[];S.fxHurt=[];S.fxDir={};S.fxProj=[];S.fxMove={};S.fxTiro=[];S.fxEspada=[]}
 function render(){
  document.getElementById("stats").innerHTML=`<span class="pill">🪙 ${S.gold}</span><span class="pill">⚔️ Combate ${S.stage}</span><span class="pill">🏆 ${S.score}</span>`;
  document.getElementById("encounter").textContent=S.stage?"Encuentro "+S.stage:"Preparación";
@@ -240,13 +240,20 @@ function cursorSVG(dibujo,ang){
    +`<g transform="rotate(${Math.round(ang)} 16 16)">${dibujo}</g></svg>`;
  return `url("data:image/svg+xml,${encodeURIComponent(svg)}") 16 16, crosshair`;
 }
-function cursorEspada(ang){
- return cursorSVG(
+// El dibujo de la espada, aparte del cursor: lo usan los dos. El cursor la
+// enseña apuntando al flanco por el que vas a entrar, y el golpe la deja caer
+// sobre el defensor (ver .espadazo en styles.css).
+const DIBUJO_ESPADA=
    `<path d="M5 16 L21 16" stroke="#000" stroke-width="7" stroke-linecap="round"/>`
   +`<path d="M5 16 L21 16" stroke="#e9ecf5" stroke-width="3.5" stroke-linecap="round"/>`
   +`<path d="M20 10 L30 16 L20 22 Z" fill="#e9ecf5" stroke="#000" stroke-width="1.5" stroke-linejoin="round"/>`
   +`<path d="M10 9 L10 23" stroke="#000" stroke-width="6" stroke-linecap="round"/>`
-  +`<path d="M10 9 L10 23" stroke="#c79b3f" stroke-width="3" stroke-linecap="round"/>`,ang);
+  +`<path d="M10 9 L10 23" stroke="#c79b3f" stroke-width="3" stroke-linecap="round"/>`;
+function cursorEspada(ang){return cursorSVG(DIBUJO_ESPADA,ang)}
+// La misma espada como imagen suelta, para pintarla encima de quien recibe.
+function imagenEspada(){
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">${DIBUJO_ESPADA}</svg>`;
+ return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 }
 function cursorArco(){
  return cursorSVG(
@@ -474,7 +481,7 @@ function renderBoard(){
     // El que dispara tensa; el que pega de cerca, embiste. Antes los dos
     // llevaban la misma embestida.
     if(fxAtk.includes(u.id))cls+=(S.fxTiro||[]).includes(u.id)?" fx-tiro":" fx-atk";
-    if(fxHurt.includes(u.id))cls+=" fx-hurt";
+    if(fxHurt.includes(u.id))cls+=" fx-hurt"+((S.fxEspada||[]).includes(u.id)?" fx-espada":"");
     const info=unitInfo(u);
     const side=u.id==="hero"?"hero":(S.units.some(x2=>x2.id===u.id)?"ally":"enemy");
     const hpPct=Math.max(0,100*u.hp/u.maxHp);
@@ -525,7 +532,12 @@ function renderBoard(){
  animarCaminos(b);
  // El retardo viaja al CSS: el tajo, el empujon y la flecha lo usan para no
  // dispararse hasta que el atacante ha terminado de andar.
- if(b.style)b.style.setProperty("--retardo",retardoGolpe+"ms");
+ if(b.style){
+   b.style.setProperty("--retardo",retardoGolpe+"ms");
+   // El dibujo de la espada se publica una vez por dibujado, no una por
+   // casilla: es el mismo SVG para todas.
+   if(!b.style.getPropertyValue("--espada"))b.style.setProperty("--espada",imagenEspada());
+ }
 }
 
 // Anda el camino casilla a casilla en vez de aparecer en el destino.
