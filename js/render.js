@@ -175,11 +175,13 @@ function render(){
  const fac=FACCIONES[S.faccion];
  document.getElementById("passive").innerHTML=(fac?`<b>Facción:</b> <span style="color:${fac.color}">${fac.icon} ${fac.name}</span><br>`:"")
    +(S.heroClass?`<b>Clase:</b> ${S.heroClass}<br>`:"")+"<b>Pasiva:</b> "+(S.passive||"Elige un héroe al inicio.");
+ // Cual de TUS pilas es la que actua, sin tener que buscarla en el tablero.
+ const enTurno=S.phase==="combat"?currentActor():null;
  document.getElementById("army").innerHTML=S.units.filter(u=>u.alive&&u.n>0).map(u=>{
    const t=T[u.type];
    const atk=t.atk+bonoPorTipo(u)+S.buffs.allAtk;
    const def=t.def+S.buffs.allDef;
-   return `<div class="armyrow"><span>${t.icon} ${t.name} ${t.rarity?`<span class="raritypill" style="--rc:${RARITY_COLORS[t.rarity]}">${t.rarity}</span>`:""}<div class="small">⚔️${atk} 🛡️${def} ❤️${t.hp}${t.ranged?" 🏹":""}${habsHTML(t)}${efectosHTML(u)}</div></span><b>${u.n}</b></div>`;
+   return `<div class="armyrow${enTurno&&enTurno.id===u.id?" actuando":""}"><span>${t.icon} ${t.name} ${t.rarity?`<span class="raritypill" style="--rc:${RARITY_COLORS[t.rarity]}">${t.rarity}</span>`:""}<div class="small">⚔️${atk} 🛡️${def} ❤️${t.hp}${t.ranged?" 🏹":""}${habsHTML(t)}${efectosHTML(u)}</div></span><b>${u.n}</b></div>`;
  }).join("")||"<span class='lose'>Sin tropas</span>";
  document.getElementById("items").innerHTML=equipoHTML();
  const bs=document.getElementById("btnSonido");
@@ -395,6 +397,9 @@ function renderBoard(){
  // colgada apuntando a nada.
  ocultarFicha();
  const b=document.getElementById("board");let out="";
+ // El marco entero del tablero se tiñe de quien tiene el turno: se pilla por el
+ // rabillo del ojo, sin tener que buscar nada dentro del tablero.
+ const escena=document.getElementById("scene");
  const cw=100/(W+0.5),ch=100/(1+0.75*(H-1)),rh=ch*0.75;
  const actor=S.phase==="combat"?currentActor():null;
  const actorIsPlayer=actor&&isPlayerActor(actor);
@@ -444,7 +449,10 @@ function renderBoard(){
     const hpColor=hpPct>60?"#5fd88f":hpPct>30?"#e8c15a":"#e2585c";
     let medalStyle=`--dx:${(fxDir[u.id]&&fxDir[u.id].dx)||0};--dy:${(fxDir[u.id]&&fxDir[u.id].dy)||0}`;
     if(side==="hero"&&S.heroColor)medalStyle+=`;box-shadow:0 0 12px ${S.heroColor}aa,0 3px 6px #0009,inset 0 2px 3px #ffffff2e`;
-    const tokenCls="token";
+    // Lo que NO actúa se apaga. Es lo que más ayuda a ver de quién es el turno,
+    // porque en vez de sumar otro adorno le quita competencia a la ficha
+    // activa. Solo durante el combate: fuera de él no hay actor.
+    const tokenCls="token"+(actor&&actor.id!==u.id?" apagada":"");
     // El numero de tropas manda: multiplica el dano de la pila, asi que va
     // grande y debajo de la ficha. La vida solo se ve de un vistazo en el
     // heroe (no tiene pila y su muerte acaba la run); la del resto vive en la
@@ -469,6 +477,7 @@ function renderBoard(){
    out+=`<div class="projectile" style="--x1:${x1}%;--y1:${y1}%;--x2:${x2}%;--y2:${y2}%;--pc:${p.color};left:${x1}%;top:${y1}%"></div>`;
  });
  b.innerHTML=out;
+ if(escena)escena.className="scene"+(actor?(actorIsPlayer?" turno-mio":" turno-suyo"):"");
  // Las casillas de antes ya no existen: el resaltado lo repone el raton.
  aproxMarcada=null;
  animarCaminos(b);
@@ -514,12 +523,14 @@ function renderActions(){
  const actor=currentActor();
  if(!actor||!isPlayerActor(actor)){
    const info2=actor?unitInfo(actor):null;
-   el.innerHTML=`<div class="phase suyo">⏳ Turno enemigo${info2?` — ${info2.icon} ${info2.name}`:""}…</div>`;
+   el.innerHTML=`<div class="phase suyo"><span class="quien">⏳ Turno enemigo</span>${info2?`<span class="quienunidad">${info2.icon} ${info2.name}</span>`:""}</div>`;
    return;
  }
  const info=unitInfo(actor);
  const waited=(S.waitedIds||[]).includes(actor.id);
- let html=`<div class="phase mio">▶ Ronda ${S.round} — te toca: ${info.icon} <b>${actor.id==="hero"?S.heroName:info.name}</b>${actor.n?` (${actor.n})`:""}</div>`;
+ let html=`<div class="phase mio"><span class="quien">▶ TE TOCA</span>`
+  +`<span class="quienunidad">${info.icon} <b>${actor.id==="hero"?S.heroName:info.name}</b>${actor.n?` ×${actor.n}`:""}</span>`
+  +`<span class="quienronda">Ronda ${S.round}</span></div>`;
  const pista=pistaActual();
  if(pista)html+=`<div class="pista">💡 ${pista}</div>`;
  if(S.hechizoPendiente){
