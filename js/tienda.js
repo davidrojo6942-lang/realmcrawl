@@ -68,6 +68,7 @@ function statsDeTropa(t){
  return `⚔️${t.atk} 🛡️${t.def} ❤️${t.hp}${t.ranged?" 🏹 dispara":""}`;
 }
 function renderShop(){
+ sinCerrar();
  const sinHerreria=!tieneHerreria();
  const upgSection=S.shopUpgrades.map((slot,i)=>{
    const base=T[slot.type],upg=T[UNIT_UPGRADES[slot.type].to];

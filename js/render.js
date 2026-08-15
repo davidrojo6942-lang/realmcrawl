@@ -61,6 +61,7 @@ function rerollHeroSelection(){
  renderHeroSelection();
 }
 function renderHeroSelection(){
+ sinCerrar();
  const b=document.getElementById("modalBox");
  b.className="modalbox wide";
  const cards=S.heroSelectPool.map(i=>{const h=HEROES[i];// La Errante no puede anunciar faccion: la suya se sortea al confirmarla.
@@ -133,6 +134,7 @@ function selectHero(i){
  startCombat();
 }
 function showChoices(title,sub,choices){
+ sinCerrar();
  S.pending=choices;document.getElementById("modalBox").innerHTML=`<h2>${title}</h2><p class="hint">${sub}</p><div class="choices">${choices.map((c,i)=>`<button class="choice" onclick="choose(${i})"><strong>${c[0]}</strong><span>${c[1]}</span></button>`).join("")}</div>`;document.getElementById("modal").style.display="flex";
 }
 function choose(i){

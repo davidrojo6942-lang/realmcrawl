@@ -12,7 +12,10 @@
 function mostrarAyuda(volverAlMenu){
  const b=document.getElementById("modalBox");
  b.className="modalbox wide";
- b.innerHTML=`<h2>❓ Cómo se juega</h2>
+ // La salida estaba solo al final de una pantalla larga: ahora tambien arriba,
+ // y con Esc. La accion es la misma que el boton del pie.
+ b.innerHTML=botonCerrar(volverAlMenu?mostrarMenuPrincipal:cerrarAyuda)
+  +`<h2>❓ Cómo se juega</h2>
   <p class="hint">Un roguelike de batallas por turnos. Ocho combates y el Señor del Reino.</p>
 
   <h3 class="shopsec">⚔️ En el combate</h3>

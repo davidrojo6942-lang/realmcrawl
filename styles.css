@@ -421,3 +421,15 @@ button.primario:hover{background:linear-gradient(160deg,#6d5a25,#352c13)}
 .unlock.caro{opacity:.7}
 .unlock.caro .coste{color:var(--bad)}
 .unlock.hecho{opacity:.8;border-color:#3c5a45}
+
+/* La X de cerrar. Solo la llevan las ventanas que se consultan (desbloqueos,
+   récords, ayuda): en las que obligan a decidir no hay salida a proposito.
+   Va pegada arriba a la derecha del modal, por encima de todo, porque en las
+   pantallas largas el boton del pie queda a 31 tarjetas de distancia. */
+.cerrarx{position:sticky;position:-webkit-sticky;float:right;top:0;z-index:9;
+  width:32px;height:32px;padding:0;line-height:1;font-size:15px;
+  display:flex;align-items:center;justify-content:center;
+  background:#2b3346;border:1px solid #4a5673;border-radius:8px;color:var(--muted)}
+.cerrarx:hover{background:#3d2630;border-color:var(--bad);color:#ffd8d8}
+/* En desbloqueos va dentro de la cabecera pegada, asi que ahi no flota. */
+.descab .cerrarx{position:static;float:none;align-self:flex-start}

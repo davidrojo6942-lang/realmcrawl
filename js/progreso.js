@@ -109,6 +109,31 @@ function anotarRun(gano){
  return record;
 }
 
+// --- Cerrar ventanas de consulta --------------------------------------------
+// Solo las que se miran y se cierran (desbloqueos, records, ayuda) llevan X y
+// responden a Esc. Las que obligan a decidir —elegir heroe, subir de nivel— no:
+// cerrarlas dejaria la partida bloqueada sin ventana con la que seguir.
+let cerrarVentana=null;
+function botonCerrar(fn){
+ cerrarVentana=fn;
+ return `<button class="cerrarx" title="Cerrar (Esc)" onclick="cerrarVentanaActual()">✖</button>`;
+}
+function cerrarVentanaActual(){
+ const fn=cerrarVentana;cerrarVentana=null;
+ if(fn)fn();
+}
+// Las ventanas que obligan a decidir la borran al abrirse, para que Esc no
+// arrastre la salida de la anterior y te saque de una partida en curso.
+function sinCerrar(){cerrarVentana=null}
+if(typeof document!=="undefined"&&document.addEventListener){
+ document.addEventListener("keydown",e=>{
+   if(e.key!=="Escape"||!cerrarVentana)return;
+   const modal=document.getElementById("modal");
+   if(!modal||modal.style.display==="none")return;
+   cerrarVentanaActual();
+ });
+}
+
 // Tus mejores runs. Es local a proposito: una clasificacion global necesitaria
 // un servidor (el juego se abre con doble clic y Pages es estatico) y ademas
 // seria falseable desde la consola, porque aqui la partida la lleva el cliente.
@@ -126,7 +151,7 @@ function mostrarRecords(){
      <td class="cifra puntos">${r.puntos}</td>
      <td class="small">${dia}</td></tr>`;
  }).join("");
- b.innerHTML=`<h2>🏆 Tus mejores runs</h2>`
+ b.innerHTML=botonCerrar(mostrarMenuPrincipal)+`<h2>🏆 Tus mejores runs</h2>`
   +(filas
     ? `<table class="records"><thead><tr><th></th><th></th><th>Héroe</th><th>Combates</th><th>Puntos</th><th></th></tr></thead><tbody>${filas}</tbody></table>`
     : `<p class="hint">Todavía no has terminado ninguna run. Aquí se guardarán tus ${TOPE_RECORDS} mejores.</p>`)
@@ -139,6 +164,7 @@ function mostrarRecords(){
 // nota de desarrollo ("el siguiente modo sera Abismo infinito") justo en el
 // momento de mas subidon del juego.
 function pantallaFinDeRun(gano,almas,record,extra){
+ sinCerrar();
  const titulo=gano
    ? `<h1 class="win">👑 ¡VICTORIA!</h1><p>Has derrotado al Señor del Reino.</p>`
    : `<h1 class="lose">💀 Derrota</h1><p>Tu héroe ha caído en el combate ${S.stage}.</p>`;
@@ -244,6 +270,7 @@ function comprarVentaja(clave){
 // que hay detras: el desfile pinta los 19 heroes, los que no tienes en sombra.
 // No usa una sola imagen nueva: son los sprites que ya viven en js/sprites.js.
 function mostrarMenuPrincipal(){
+ sinCerrar();
  const b=document.getElementById("modalBox");
  b.className="modalbox portada";
  const desfile=HEROES.map((h,i)=>{
@@ -358,6 +385,7 @@ function mostrarDesbloqueos(){
     <div><h2>🔓 Desbloqueos</h2>
      <span class="hint">Los desbloqueos añaden opciones; el legado, potencia acotada.</span></div>
     <div class="bolsa almas"><span class="oro">👻 ${PROGRESO.almas}</span><span class="hint">tus almas</span></div>
+    ${botonCerrar(mostrarMenuPrincipal)}
    </div>
   <h3 class="shopsec">Legado permanente</h3><div class="shopgrid">${legado}</div>
   <h3 class="shopsec">Facciones</h3><div class="shopgrid">${facciones||"<p class='hint'>Nada que desbloquear.</p>"}</div>
