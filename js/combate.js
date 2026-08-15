@@ -10,12 +10,17 @@ function formation(list,xCol){
 }
 function startCombat(){
  S.stage++;S.turn=0;S.phase="combat";S.round=0;S.asedio=null;
- let p=generarEncuentro(S.stage,S.faccion);
+ // El ejercito enemigo es EL QUE TE ENSEÑARON al elegir camino, no uno nuevo:
+ // si se volviera a sortear aqui, la pantalla de caminos seria una mentira.
+ // El camino elegido YA trae el refuerzo por tramo sumado (ver generarCaminos):
+ // si se sumara otra vez aqui, la pantalla habria prometido menos de lo que sale.
+ const delCamino=S.caminoElegido&&S.caminoElegido.enemigos;
+ let p=delCamino||reforzarEncuentro(generarEncuentro(S.stage,S.faccion),S.stage);
  // La vida se calcula sobre el numero final de tropas, refuerzo incluido. Antes
  // el refuerzo por tramo sumaba tropas pero no vida, asi que a partir del
  // combate 3 el enemigo traia tropas "de mentira" que caian al primer roce.
  S.enemy=p.map((e,i)=>{
-   const n=e[1]+Math.floor(S.stage/3);
+   const n=e[1];
    const vida=n*T[e[0]].hp;
    return {id:"e"+S.stage+i,type:e[0],n,hp:vida,maxHp:vida,alive:true,x:7,y:1};
  });
@@ -443,6 +448,10 @@ function reanimarCaidos(){
 function victory(){
  S.phase="reward";sonar("victoria");
  let goldGain=70+S.stage*15,xpGain=12;
+ // El camino que elegiste paga lo que prometia: el duro trae mas oro, y su
+ // botin es seguro en vez de una tirada al 50%.
+ const camino=S.caminoElegido;
+ if(camino&&camino.oro)goldGain=Math.round(goldGain*camino.oro);
  if(S.heroGoldFind)goldGain=Math.round(goldGain*(1+S.heroGoldFind/100));
  if(S.heroWisdom)xpGain=Math.round(xpGain*(1+S.heroWisdom/100));
  S.gold+=goldGain;S.xp+=xpGain;S.score+=100;
@@ -451,10 +460,12 @@ function victory(){
  // El equipo cae peleando. Una de cada dos victorias, y siempre tras el Señor:
  // con ocho combates y el jefe salen unos cuatro o cinco por run, que llenan
  // buena parte de las siete ranuras sin regalarlas todas.
- if(S.enemy.some(e=>e.boss)||S.botinSiempre||rand(100)<50){if(soltarBotin())sonar("botin")}
+ if(S.enemy.some(e=>e.boss)||S.botinSiempre||(camino&&camino.botin)||rand(100)<50){if(soltarBotin())sonar("botin")}
  reanimarCaidos();
+ // El camino ya esta cobrado: fuera, para que la siguiente eleccion sea limpia.
+ S.caminoElegido=null;
  if(checkLevel())return;
- abrirTienda();
+ elegirCamino();
 }
 function checkLevel(){
  if(S.xp>=S.level*20){S.xp-=S.level*20;S.level++;S.hero.maxHp+=11;S.hero.hp=S.hero.maxHp;

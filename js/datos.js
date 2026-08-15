@@ -489,7 +489,49 @@ function precioDeCombate(u){return u.precio||PRECIO_NEUTRAL[u.id]||100}
 function fuerzaEjercitoJugador(){
  return (S.units||[]).filter(u=>u.alive&&u.n>0).reduce((suma,u)=>suma+Math.max(0,u.hp),0);
 }
-function generarEncuentro(stage,faccionJugador){
+// --- Los tres caminos -------------------------------------------------------
+//
+// Tras cada victoria eliges por donde sigues, viendo QUE enemigo te espera y
+// QUE recompensa da. Es lo que le faltaba a la run: hasta ahora tenia unas 13
+// decisiones en quince minutos y todas eran la misma (comprar mas tropas).
+//
+// El riesgo se paga, y ese es todo el diseño: el duro trae mas enemigo pero mas
+// oro y artefacto seguro. `dureza` multiplica el presupuesto del tramo, que es
+// la perilla que ya existia, asi que no hay una segunda escala que cuadrar.
+// La MEDIA de `oro` tiene que salir 1: los tres caminos reparten la recompensa,
+// no la inflan. Primer intento fallido y medido: con 1.0/1.2/1.6 la media era
+// 1.27, o sea un juego un 27% mas rico sin ser mas dificil (la dureza media es
+// 1.03). La brecha de balance se disparo de 16 a 34 puntos y Torre —la faccion
+// cara, la que mas rinde por cada moneda extra— se fue al 65%. El oro no es
+// decoracion: es la perilla que decide cuantos cuerpos pones en el tablero.
+// El abanico es ESTRECHO a proposito. Con 0.65/1.0/1.45 una sola mala eleccion
+// en un combate temprano te dejaba sin ejercito y la run entera se caia: el
+// coste de equivocarse no era perder algo, era perderlo todo. Con 0.8/1.0/1.25
+// la decision sigue valiendo (25 puntos de diferencia entre extremos) pero
+// elegir mal se paga, no se castiga.
+const CAMINOS=[
+ {id:"sendero",    name:"🌾 Sendero",     desc:"El rodeo tranquilo",      dureza:0.80,oro:0.85,botin:false},
+ {id:"camino",     name:"🛤️ Camino",      desc:"La ruta principal",       dureza:1.00,oro:1.00,botin:false},
+ {id:"desfiladero",name:"⛰️ Desfiladero", desc:"Atajo por terreno hostil",dureza:1.25,oro:1.20,botin:true}
+];
+
+// Tres opciones para el combate `stage`, cada una con su ejercito ya sorteado:
+// lo que ves en la pantalla es exactamente contra lo que vas a pelear.
+// El refuerzo por tramo se suma AQUI, no en startCombat, o la pantalla mentiria:
+// prometia 8 Goblins y en el tablero salian 9. Lo que se enseña tiene que ser
+// el numero final.
+function reforzarEncuentro(pares,stage){
+ const extra=Math.floor(stage/3);
+ return pares.map(([tipo,n])=>[tipo,n+extra]);
+}
+function generarCaminos(stage,faccionJugador){
+ return CAMINOS.map(c=>({
+   ...c,
+   enemigos:reforzarEncuentro(generarEncuentro(stage,faccionJugador,c.dureza),stage)
+ }));
+}
+
+function generarEncuentro(stage,faccionJugador,dureza){
  const tramo=tramoDe(stage);
  const neutrales=UNIDADES.filter(u=>u.faccion==="neutral");
  const rivales=faccionesJugables().filter(f=>f!==faccionJugador);
@@ -506,7 +548,9 @@ function generarEncuentro(stage,faccionJugador){
  // Base de tabla (marca el arranque) mas una parte de lo que vale tu ejercito
  // (mantiene la tension segun creces). ESCALA_JUGADOR por debajo de 1 deja que
  // el jugador siga sintiendose mas fuerte segun avanza, que es la gracia.
- const presupuesto=tramo.presupuesto+ESCALA_JUGADOR*fuerzaEjercitoJugador();
+ // `dureza` es el multiplicador del camino elegido (ver CAMINOS). Sin camino
+ // —el jefe, o cualquier llamada vieja— vale 1 y todo sigue como estaba.
+ const presupuesto=(tramo.presupuesto+ESCALA_JUGADOR*fuerzaEjercitoJugador())*(dureza||1);
  const porPila=presupuesto/tramo.pilas;
  // Una pila tiene que parecer un grupo, no un bicho suelto. Antes se elegia la
  // unidad al azar y se compraba lo que diera: con presupuesto corto y una

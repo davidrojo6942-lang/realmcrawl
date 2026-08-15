@@ -29,6 +29,7 @@ const NOMBRES_API = [
   'casillasDeAtaque',
   'murosEnPie','torresEnPie','hayAsedio',
   'buyUpgrade','buyRecruit','buyArtifact','rerollShop','leaveShop',
+  'tomarCamino','generarCaminos','CAMINOS',
   'construir','construirHerreria','precioSiguiente','precioHerreria',
   'nivelCastillo','tieneHerreria','generateShopOffers'
 ];
@@ -311,6 +312,19 @@ function jugarPartida(codigo, indiceHeroe, semilla) {
       } else if (S.phase === 'level') {
         informe.subidasDeNivel.push(S.stage);
         api.choose(Math.floor(aleatorio() * 3));
+      } else if (S.phase === 'camino') {
+        // Al azar, y a proposito. Se probo un bot 'con criterio' que cogia el
+        // camino mas duro que su ejercito aguantase, midiendo la fuerza por
+        // VIDA TOTAL, y midio mucho PEOR (brecha 38): esa medida discrimina
+        // contra las facciones de poca vida y mucho daño —Fortaleza al 21%,
+        // Bastion al 19%—, que nunca pasaban el umbral, siempre cogian el
+        // suave y entraban en espiral. Mismo error que atar el presupuesto
+        // enemigo al valor en oro del ejercito. Al azar no es realista, pero
+        // al menos no favorece a un tipo de faccion sobre otro.
+        informe.caminos = informe.caminos || {};
+        const k = Math.floor(aleatorio() * api.S.caminos.length);
+        informe.caminos[api.S.caminos[k].id] = (informe.caminos[api.S.caminos[k].id] || 0) + 1;
+        api.tomarCamino(k);
       } else if (S.phase === 'shop') {
         turnoDeTienda(api, aleatorio, informe);
       } else {

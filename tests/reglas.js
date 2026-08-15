@@ -38,6 +38,7 @@ const NOMBRES_API = [
   'RANURAS','ranurasDe','equipar','desequipar','equipoDe','artefactoPorId',
   'obtenerArtefacto','ranuraLibrePara','equiparDesdeMochila','soltarBotin','ARTIFACT_POOL',
   'desbloquearLegendario','reclutasDelCastillo','TOPE_RECORDS','mostrarRecords',
+  'generarCaminos','CAMINOS','reforzarEncuentro','elegirCamino','tomarCamino','COMBATES_ANTES_DEL_JEFE',
   'RANURAS_EJERCITO','pilasVivas','hayRanuraLibre','dividirPila','juntarPilas','fundirRepetidas',
   'upgradeUnitType','UNIT_UPGRADES',
   'construir','construirHerreria','nivelCastillo','tieneHerreria',
@@ -1770,6 +1771,63 @@ function conAsedio() {
     mejorada.length === 1, mejorada.length + ' pilas del tipo mejorado');
   comprobar('mejora: no se pierde ni una tropa por el camino',
     mejorada[0].n === total, mejorada[0].n + ' de ' + total);
+}
+
+// --- Los tres caminos --------------------------------------------------------
+
+// 107) Lo que te enseñan es contra lo que peleas. Si startCombat volviera a
+// sortear el ejercito, la pantalla de caminos seria una mentira.
+{
+  const api = cargar();
+  api.newGame(); api.selectHero(0);
+  const caminos = api.generarCaminos(3, api.S.faccion);   // stage 3: el refuerzo por tramo es +1
+  comprobar('caminos: se ofrecen tres', caminos.length === 3,
+    caminos.map(c => c.id).join(', '));
+  const duro = caminos.find(c => c.id === 'desfiladero');
+  api.S.caminoElegido = duro;
+  api.S.stage = 2;   // startCombat lo sube a 3
+  api.startCombat();
+  // Con las CANTIDADES, no solo los tipos: mirando solo los tipos no se cazaba
+  // que startCombat sumaba un refuerzo por tramo DESPUES de haber enseñado el
+  // numero, y la pantalla prometia 8 Goblins para sacar 9.
+  //
+  // Se compara contra S.tropasEnemigas, que startCombat calcula antes de que
+  // nadie mueva. Leer S.enemy aqui da menos tropas y no por un fallo del juego:
+  // startCombat termina resolviendo los turnos de la IA, y un contragolpe ya se
+  // ha llevado alguna por delante.
+  const tiposTablero = api.S.enemy.map(e => e.type).sort().join(',');
+  const tiposPrometidos = duro.enemigos.map(([t]) => t).sort().join(',');
+  const totalPrometido = duro.enemigos.reduce((n, [, q]) => n + q, 0);
+  comprobar('caminos: el enemigo del tablero es EL QUE te enseñaron, cantidades incluidas',
+    tiposTablero === tiposPrometidos && api.S.tropasEnemigas === totalPrometido,
+    'prometidas ' + totalPrometido + ' tropas, salieron ' + api.S.tropasEnemigas);
+}
+// 108) El riesgo se paga: mas dureza trae mas enemigo.
+{
+  const api = cargar();
+  api.newGame(); api.selectHero(0);
+  // Varias muestras: el sorteo de unidades mete ruido y una sola no dice nada.
+  let facil = 0, duro = 0;
+  for (let i = 0; i < 40; i++) {
+    const c = api.generarCaminos(4, api.S.faccion);
+    const suma = (x) => x.enemigos.reduce((n, [tipo, q]) => n + q * api.T[tipo].hp, 0);
+    facil += suma(c.find(x => x.id === 'sendero'));
+    duro += suma(c.find(x => x.id === 'desfiladero'));
+  }
+  comprobar('caminos: el desfiladero trae mas enemigo que el sendero',
+    duro > facil * 1.3, Math.round(facil / 40) + ' vs ' + Math.round(duro / 40) + ' de vida enemiga');
+  const c = api.CAMINOS;
+  comprobar('caminos: el duro paga mas oro y garantiza botin',
+    c[2].oro > c[0].oro && c[2].botin === true && c[0].botin === false, '');
+}
+// 109) Antes del jefe no hay ramas: el Señor es uno solo.
+{
+  const api = cargar();
+  api.newGame(); api.selectHero(0);
+  api.S.stage = api.COMBATES_ANTES_DEL_JEFE;
+  api.elegirCamino();
+  comprobar('caminos: antes del jefe se va derecho al castillo, sin ramas',
+    api.S.phase === 'shop', 'fase ' + api.S.phase);
 }
 
 // ------------------------------------------------------------------ informe

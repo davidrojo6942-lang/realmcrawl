@@ -554,3 +554,22 @@ button.primario:hover{background:linear-gradient(160deg,#6d5a25,#352c13)}
   animation:pulseAprox 1.2s infinite}
 .pila.incompatible{opacity:.4}
 .pistaej b{color:var(--gold)}
+
+/* --- Elegir camino --------------------------------------------------------
+   Tras cada victoria, viendo el ejército enemigo exacto y la recompensa. La
+   carta enseña las pilas con su sprite y sus stats: la decisión es riesgo
+   contra recompensa, y sin ver contra qué peleas no hay decisión que valga. */
+.caminos{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+@media(max-width:700px){.caminos{grid-template-columns:1fr}}
+.choice.camino{display:flex;flex-direction:column;gap:5px;min-height:0;text-align:left}
+.choice.camino strong{font-size:16px}
+.enemigos{display:flex;flex-direction:column;gap:4px;margin:4px 0;padding:6px;
+  border-radius:7px;background:#0f141d99;border:1px solid #3a4356}
+.enemigo{display:flex;align-items:center;gap:6px;font-size:12px}
+.enemigo .sprite{width:26px;height:26px;flex:none;transform:none;animation:none;
+  background-size:contain;background-position:center;background-repeat:no-repeat;
+  image-rendering:pixelated}
+.enemigo b{color:#ffb3b3}
+.totaltropas{color:var(--muted)}
+.premio{margin-top:auto;padding-top:6px;border-top:1px solid #3a4356;
+  color:#e9d68b;font-weight:700;font-size:12px}

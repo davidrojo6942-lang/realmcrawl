@@ -148,6 +148,48 @@ function selectHero(i){
  if(h.castilloInicial){shop(false);return}
  startCombat();
 }
+// --- Elegir camino ----------------------------------------------------------
+// Tras cada victoria, antes de la tienda: eliges viendo el ejercito enemigo
+// EXACTO y la recompensa. El orden importa — si eligieras despues de comprar,
+// comprarias a ciegas, y la gracia es preparar el ejercito contra lo que viene.
+function elegirCamino(){
+ // Antes del jefe no hay ramas: el Señor es el final y es uno solo.
+ if(S.stage>=COMBATES_ANTES_DEL_JEFE){abrirTienda();return}
+ S.phase="camino";
+ sinCerrar();
+ S.caminos=generarCaminos(S.stage+1,S.faccion);
+ renderCaminos();
+}
+function renderCaminos(){
+ const cartas=S.caminos.map((c,i)=>{
+   const tropas=c.enemigos.reduce((n,[,cuantas])=>n+cuantas,0);
+   const filas=c.enemigos.map(([tipo,cuantas])=>{
+     const t=T[tipo];
+     return `<div class="enemigo">${spriteHTML(tipo,t.icon,t.rarity)}`
+      +`<span><b>${t.name}</b> ×${cuantas}<div class="small">⚔️${t.atk} 🛡️${t.def} ❤️${t.hp}${t.ranged?" 🏹":""}${habsHTML(t)}</div></span></div>`;
+   }).join("");
+   const premio=[`🪙 ×${c.oro.toFixed(1)} de oro`];
+   if(c.botin)premio.push("💠 artefacto garantizado");
+   return `<button class="choice camino" onclick="tomarCamino(${i})">`
+    +`<strong>${c.name}</strong><div class="small">${c.desc}</div>`
+    +`<div class="enemigos">${filas}</div>`
+    +`<div class="small totaltropas">${tropas} tropas enemigas</div>`
+    +`<div class="premio">${premio.join(" · ")}</div></button>`;
+ }).join("");
+ const b=document.getElementById("modalBox");
+ b.className="modalbox wide";
+ b.innerHTML=`<h2>🧭 ¿Por dónde sigues?</h2>`
+  +`<p class="hint">Combate ${S.stage+1} de ${COMBATES_ANTES_DEL_JEFE}. Verás exactamente a quién te enfrentas: elige sabiendo lo que hay, y después pasa por el castillo a prepararte.</p>`
+  +`<div class="caminos">${cartas}</div>`;
+ document.getElementById("modal").style.display="flex";
+}
+function tomarCamino(i){
+ const c=S.caminos&&S.caminos[i];
+ if(!c)return;
+ S.caminoElegido=c;
+ log(`🧭 Tomas el ${c.name.replace(/^\S+\s/,"")}: ${c.enemigos.reduce((n,[,q])=>n+q,0)} tropas enemigas.`);
+ abrirTienda();
+}
 function showChoices(title,sub,choices){
  sinCerrar();
  S.pending=choices;document.getElementById("modalBox").innerHTML=`<h2>${title}</h2><p class="hint">${sub}</p><div class="choices">${choices.map((c,i)=>`<button class="choice" onclick="choose(${i})"><strong>${c[0]}</strong><span>${c[1]}</span></button>`).join("")}</div>`;document.getElementById("modal").style.display="flex";
@@ -159,7 +201,10 @@ function choose(i){
   S.pending=null;
   if(typeof action==="function") action();
   document.getElementById("modal").style.display="none";
-  if(wasLevel) abrirTienda();
+  // Tras subir de nivel toca elegir camino, no ir derecho a la tienda: el
+  // orden es victoria -> camino -> tienda, para que compres sabiendo a que te
+  // enfrentas.
+  if(wasLevel) elegirCamino();
   render();
 }
 
