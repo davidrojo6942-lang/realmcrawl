@@ -546,3 +546,11 @@ button.primario:hover{background:linear-gradient(160deg,#6d5a25,#352c13)}
   color:var(--muted);display:flex;align-items:center;justify-content:center}
 .pila .pdiv:hover:not(:disabled){border-color:var(--gold);color:var(--gold)}
 .pistaej{font-size:11px;margin:0 0 4px}
+
+/* Con una pila elegida se ve CUÁL admite juntarse. Antes el rechazo solo se
+   avisaba en el registro, que el modal de la tienda tapa con una capa negra:
+   el jugador pulsaba dos pilas, se le rechazaba con razón, y no veía nada. */
+.pila.compatible{border-color:var(--good);box-shadow:0 0 9px #6bd18b55;
+  animation:pulseAprox 1.2s infinite}
+.pila.incompatible{opacity:.4}
+.pistaej b{color:var(--gold)}

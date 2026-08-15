@@ -83,42 +83,73 @@ function statsDeTropa(t){
 // Interaccion en dos pasos y no arrastrar: el arrastre no funciona con el dedo
 // sin escribir mucho mas, y el juego tiene que valer en movil.
 let ranuraElegida=null;
+// El aviso NO puede ir solo al registro: el modal de la tienda lo tapa con una
+// capa negra, asi que el jugador pulsaba dos pilas, se le rechazaba con razon,
+// y no veia nada. Desde fuera eso es "juntar no funciona".
+let mensajeEjercito="";
 function tocarRanura(id){
+ mensajeEjercito="";
  if(ranuraElegida===id){ranuraElegida=null;renderShop();return}
  if(ranuraElegida===null){ranuraElegida=id;renderShop();return}
- if(!juntarPilas(ranuraElegida,id)){
-   log("⚠️ Solo se juntan pilas de la misma unidad.");
- }else{
-   const u=S.units.find(x=>x.id===ranuraElegida);
-   log(`🛡️ Juntas tus ${u?T[u.type].name:"tropas"} en una sola pila.`);
+ const a=S.units.find(x=>x.id===ranuraElegida),b=S.units.find(x=>x.id===id);
+ if(a&&b&&a.type!==b.type){
+   // Cambiar la seleccion es lo que espera el jugador al pulsar otra distinta,
+   // mucho mas que perder la que tenia.
+   ranuraElegida=id;
+   mensajeEjercito=`⚠️ ${T[a.type].name} y ${T[b.type].name} no se juntan: son unidades distintas. Ahora tienes elegidos los ${T[b.type].name}.`;
+   renderShop();return;
+ }
+ if(juntarPilas(ranuraElegida,id)){
+   mensajeEjercito=`🛡️ Juntas tus ${a?T[a.type].name:"tropas"} en una sola pila.`;
+   log(mensajeEjercito);
  }
  ranuraElegida=null;renderShop();
 }
 function dividirRanura(id){
  const u=S.units.find(x=>x.id===id&&x.alive);
  if(!u)return;
- if(u.n<2){log("⚠️ Una pila de una tropa no se puede dividir.");return}
- if(!hayRanuraLibre()){log(`⚠️ No hay ranura libre (${RANURAS_EJERCITO} máximo).`);renderShop();return}
- if(dividirPila(id,Math.floor(u.n/2)))log(`🛡️ Divides tus ${T[u.type].name} en dos pilas.`);
+ mensajeEjercito="";
+ if(u.n<2){mensajeEjercito="⚠️ Una pila de una sola tropa no se puede dividir.";renderShop();return}
+ if(!hayRanuraLibre()){mensajeEjercito=`⚠️ No hay ranura libre: el ejército está al máximo (${RANURAS_EJERCITO} pilas).`;renderShop();return}
+ if(dividirPila(id,Math.floor(u.n/2))){
+   mensajeEjercito=`🛡️ Divides tus ${T[u.type].name} en dos pilas.`;
+   log(mensajeEjercito);
+ }
  ranuraElegida=null;renderShop();
 }
 function panelEjercito(){
  const pilas=pilasVivas();
+ const elegida=pilas.find(u=>u.id===ranuraElegida);
  const casillas=[];
  for(let i=0;i<RANURAS_EJERCITO;i++){
    const u=pilas[i];
    if(!u){casillas.push(`<div class="pila vacia"></div>`);continue}
    const t=T[u.type];
-   const elegida=ranuraElegida===u.id?" elegida":"";
-   casillas.push(`<div class="pila${elegida}">`
-    +`<button class="pbase" onclick="tocarRanura('${u.id}')" title="${t.name} — pulsa dos pilas iguales para juntarlas">`
+   // Con una pila elegida se marca CUALES admiten juntarse y se apagan las que
+   // no. Sin esto el jugador prueba a ciegas y, como el aviso queda tapado por
+   // el modal, concluye que juntar esta roto.
+   let clases="pila";
+   if(elegida){
+     if(u.id===elegida.id)clases+=" elegida";
+     else if(u.type===elegida.type)clases+=" compatible";
+     else clases+=" incompatible";
+   }
+   const pista=elegida&&u.id!==elegida.id
+     ? (u.type===elegida.type?`Juntar con los ${T[elegida.type].name}`:`${t.name}: no se junta con ${T[elegida.type].name}`)
+     : `${t.name} — pulsa dos pilas iguales para juntarlas`;
+   casillas.push(`<div class="${clases}">`
+    +`<button class="pbase" onclick="tocarRanura('${u.id}')" title="${pista}">`
     +`${spriteHTML(u.type,t.icon,t.rarity)}<span class="pnum">${u.n}</span></button>`
     +`<button class="pdiv" onclick="dividirRanura('${u.id}')" title="Dividir en dos pilas" ${u.n<2?"disabled":""}>÷</button>`
     +`</div>`);
  }
- const pista=ranuraElegida
-   ? `Pulsa otra pila <b>de la misma unidad</b> para juntarlas.`
-   : `Pulsa dos pilas iguales para juntarlas, o <b>÷</b> para partir una en dos.`;
+ const hermanas=elegida?pilas.filter(u=>u.id!==elegida.id&&u.type===elegida.type).length:0;
+ let pista;
+ if(mensajeEjercito)pista=mensajeEjercito;
+ else if(elegida)pista=hermanas
+   ? `Elegidos los <b>${T[elegida.type].name}</b>. Pulsa la pila <b>resaltada</b> para juntarlas.`
+   : `Elegidos los <b>${T[elegida.type].name}</b>, pero no tienes otra pila igual con la que juntarlos.`;
+ else pista=`Pulsa dos pilas de <b>la misma unidad</b> para juntarlas, o <b>÷</b> para partir una en dos.`;
  return `<div class="ejercito">${casillas.join("")}</div><p class="hint pistaej">${pista}</p>`;
 }
 function renderShop(){
