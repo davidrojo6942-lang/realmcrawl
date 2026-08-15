@@ -63,7 +63,8 @@ function rerollHeroSelection(){
 function renderHeroSelection(){
  const b=document.getElementById("modalBox");
  b.className="modalbox wide";
- const cards=S.heroSelectPool.map(i=>{const h=HEROES[i];const f=FACCIONES[h.faccion]||{name:"—",icon:"",color:"#55637f"};return `<button class="choice herocard" style="--hc:${h.color}" onclick="selectHero(${i})"><div class="portrait" style="--hc:${h.color}">${retratoHTML(h.id,h.ic)}</div><strong>${h.n}</strong><div class="small">${h.cls}</div><div class="faccion" style="--fc:${f.color}">${f.icon} ${f.name}</div><div class="small">❤️${h.hp} ⚔️${h.atk} 🛡️${h.def} 👣${h.mv}</div><div class="quote">"${h.quote}"</div><div class="small hp-passive">${h.pt}</div></button>`;}).join("");
+ const cards=S.heroSelectPool.map(i=>{const h=HEROES[i];// La Errante no puede anunciar faccion: la suya se sortea al confirmarla.
+const f=h.faccionAlAzar?{name:"Facción al azar",icon:"🎲",color:"#5fb0b7"}:(FACCIONES[h.faccion]||{name:"—",icon:"",color:"#55637f"});return `<button class="choice herocard" style="--hc:${h.color}" onclick="selectHero(${i})"><div class="portrait" style="--hc:${h.color}">${retratoHTML(h.id,h.ic)}</div><strong>${h.n}</strong><div class="small">${h.cls}</div><div class="faccion" style="--fc:${f.color}">${f.icon} ${f.name}</div><div class="small">❤️${h.hp} ⚔️${h.atk} 🛡️${h.def} 👣${h.mv}</div><div class="quote">"${h.quote}"</div><div class="small hp-passive">${h.pt}</div></button>`;}).join("");
  // En la primera partida solo hay una clase desbloqueada: prometer "elige uno
  // de estos 3" y enseñar uno, con un reroll que no puede cambiar nada, es
  // mentirle al jugador en su primera pantalla.
@@ -88,8 +89,16 @@ function selectHero(i){
  S.hero={...T.hero,id:"hero",hp:T.hero.hp,maxHp:T.hero.hp,x:S.hero.x,y:S.hero.y,alive:true};
  S.heroSprite=h.id;S.heroName=h.n;S.heroIcon=h.ic;S.heroClass=h.cls;S.passive=h.pt;S.heroColor=h.color;S.heroQuote=h.quote;
  // La clase fija la faccion de toda la run: a partir de aqui solo se recluta
- // y se mejora dentro de ella.
+ // y se mejora dentro de ella. La Errante la sortea entre las ocho, incluidas
+ // las que el jugador no ha comprado: es su gracia (ver HEROES legendarios).
  S.faccion=h.faccion;
+ if(h.faccionAlAzar){
+   const todas=faccionesJugables();
+   S.faccion=todas[rand(todas.length)];
+ }
+ S.botinSiempre=!!h.botinSiempre;
+ if(h.oroInicial)S.gold=h.oroInicial+bonoLegado("oro");
+ if(h.castilloInicial)S.castillo.nivel=h.castilloInicial;
  S.reanima=h.reanima||0;
  S.sacrificio=h.sacrificio||0;
  // Hay clases que nacen con el libro: es un dato del heroe, no un caso
@@ -105,11 +114,22 @@ function selectHero(i){
  // El legado engorda la PRIMERA pila, no todas: asi no multiplica el ejercito
  // entero, que es lo que descuadraria el balance.
  const extra=bonoLegado("tropa");
- (h.startArmy||[]).forEach(([type,n],i)=>S.units.push(makeUnit(type,n+(i===0?extra:0),1,4)));
+ // La Errante no puede traer ejercito escrito: su faccion no se sabe hasta
+ // aqui. Se le arma con los dos primeros niveles de la que le haya tocado.
+ // Tres pilas, como casi todas las clases: con dos se medio al 30%, el suelo
+ // del rango, y el numero de pilas de salida es la palanca que mas manda.
+ const ejercito=h.faccionAlAzar
+   ?[["unidad_"+S.faccion+"_1",10],["unidad_"+S.faccion+"_2",5],["unidad_"+S.faccion+"_3",4]]
+   :(h.startArmy||[]);
+ ejercito.forEach(([type,n],i)=>S.units.push(makeUnit(type,n+(i===0?extra:0),1,4)));
  document.getElementById("modalBox").className="modalbox";
  document.getElementById("modal").style.display="none";
- const f=FACCIONES[h.faccion];
+ const f=FACCIONES[S.faccion];
  log(`🧙 Eliges a ${h.n}, ${h.cls} de ${f?f.name:"sin facción"}. ${h.pt}`);
+ // El Mercenario sale sin tropas: si fuese derecho al combate lucharia solo
+ // con el heroe y sus 450 oro sin gastar. Pasa por el castillo primero, que es
+ // justo su fantasia. leaveShop() arranca el combate al salir.
+ if(h.castilloInicial){shop(false);return}
  startCombat();
 }
 function showChoices(title,sub,choices){

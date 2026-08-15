@@ -433,7 +433,7 @@ function victory(){
  // El equipo cae peleando. Una de cada dos victorias, y siempre tras el Señor:
  // con ocho combates y el jefe salen unos cuatro o cinco por run, que llenan
  // buena parte de las siete ranuras sin regalarlas todas.
- if(S.enemy.some(e=>e.boss)||rand(100)<50){if(soltarBotin())sonar("botin")}
+ if(S.enemy.some(e=>e.boss)||S.botinSiempre||rand(100)<50){if(soltarBotin())sonar("botin")}
  reanimarCaidos();
  if(checkLevel())return;
  abrirTienda();

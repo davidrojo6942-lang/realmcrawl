@@ -61,7 +61,7 @@ function main() {
     ['HEROES', 'FACCIONES', 'faccionesJugables']);
 
   const clases = api.HEROES
-    .map((h, i) => ({ i, cls: h.cls, nombre: h.n, faccion: h.faccion }))
+    .map((h, i) => ({ i, cls: h.cls, nombre: h.n, faccion: h.faccion, legendario: !!h.legendario }))
     .filter(c => c.faccion !== 'prov')                       // el contenido provisional no se mide
     .filter(c => !opciones.faccion || c.faccion === opciones.faccion);
 
@@ -82,11 +82,16 @@ function main() {
     const fuera = pct < OBJETIVO_MIN || pct > OBJETIVO_MAX;
     if (fuera) avisos++;
     erroresTotales += r.errores;
-    if (!porFaccion.has(c.faccion)) porFaccion.set(c.faccion, { v: 0, n: 0 });
-    const acc = porFaccion.get(c.faccion);
-    acc.v += r.victorias; acc.n += opciones.partidas;
+    // Los legendarios no entran en la media de su faccion: no son clases de
+    // ella (comparten facha y tropas, pero se compran aparte y rompen reglas de
+    // la run). Meterlos falsearia la brecha entre facciones.
+    if (!c.legendario) {
+      if (!porFaccion.has(c.faccion)) porFaccion.set(c.faccion, { v: 0, n: 0 });
+      const acc = porFaccion.get(c.faccion);
+      acc.v += r.victorias; acc.n += opciones.partidas;
+    }
     console.log(
-      c.faccion.padEnd(13) + c.cls.padEnd(24) +
+      (c.legendario ? '★ ' + c.faccion : c.faccion).padEnd(13) + c.cls.padEnd(24) +
       (r.victorias + '/' + opciones.partidas).padEnd(11) +
       String(pct).padStart(3) + '   ' + r.medio.toFixed(1) +
       (fuera ? '   <-- fuera de rango' : '') +

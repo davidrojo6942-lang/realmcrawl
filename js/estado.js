@@ -9,7 +9,7 @@ function newGame(){
  equipo:{},mochila:[],castillo:{nivel:1,herreria:false},tocado:null,
  nextId:1,fxAtk:[],fxHurt:[],fxDir:{},fxProj:[],heroRerollsLeft:2,
  libro:false,hechizos:[],mana:10,manaMax:10,hechizoPendiente:null,hechizoRonda:false,
- faccion:null,reanima:0,sacrificio:0,tropasEnemigas:0
+ faccion:null,reanima:0,sacrificio:0,tropasEnemigas:0,botinSiempre:false
  };
  // Ventajas de inicio compradas en la meta-progresion (js/progreso.js).
  if(PROGRESO.ventajas.oroExtra)S.gold+=75;

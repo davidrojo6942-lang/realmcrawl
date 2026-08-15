@@ -69,7 +69,11 @@ const HEROES_TILE = {
   heroe_torre_1: 98,      heroe_torre_2: 110,      // Alquimista, Maga
   heroe_mazmorra_1: 16,   heroe_mazmorra_2: 26,    // Señor de la Guerra, Hechicera
   heroe_inferno_1: 39,    heroe_inferno_2: 103,    // Demoníaco, Hereje
-  heroe_ciudadela_1: 45,  heroe_ciudadela_2: 97    // Bestiario, Bruja
+  heroe_ciudadela_1: 45,  heroe_ciudadela_2: 97,   // Bestiario, Bruja
+  // Legendarios (js/datos.js): tienen que cantar mas que las 16 clases, asi que
+  // se eligieron las siluetas mas raras que quedaban libres — un armado con
+  // escudo, una figura alada y un caminante palido.
+  heroe_legendario_1: 108, heroe_legendario_2: 70, heroe_legendario_3: 96
 };
 
 const filas = [];

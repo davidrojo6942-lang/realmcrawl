@@ -132,6 +132,12 @@ Al acabar cada run, ganes o pierdas, obtienes **fragmentos de alma** según comb
 - **Ventajas de inicio** modestas: oro extra, un reroll más, empezar con un hechizo.
 - **Legado permanente** (añadido después): mejoras **repetibles y con tope** que sí dan potencia — oro inicial, vida del héroe, tropas de salida y tiradas de héroe. Matiza la regla de "los desbloqueos añaden opciones, no potencia", y se hizo con motivo: los desbloqueos son finitos (945 almas en total) y se agotan sobre la run 25, así que a partir de ahí terminar una partida dejaba de recompensar. Los topes son deliberados: sin ellos un veterano rompería el balance. **Medido con `node tests/legado.js`: el legado completo da +14 puntos de victoria** (45% → 59%), notable pero acotado.
 
+- **Héroes legendarios** (120 almas cada uno), el desbloqueo caro. Tres, y ninguno es una tercera clase: cada uno rompe una regla de la run. **No exigen su facción**, y ahí está el motivo para ahorrar — comprarlos es la única forma de jugar una facción que aún no tienes.
+  - **Draven, Mercenario** (Castillo): sin tropas, 700 oro, el castillo **al máximo** desde el minuto uno y todo un 15% más barato. Pasas por el castillo antes del primer combate y te compras el ejército que quieras, de cualquier nivel.
+  - **Rhea la Cuerva, Saqueadora** (Fortaleza): banda propia más grande, +30% de oro por victoria y **botín en todas las victorias**, no en la mitad.
+  - **Nym, Errante** (Mazmorra): su **facción se sortea entre las ocho** al empezar la run, tengas la que tengas. De paso enseña lo que aún no has comprado.
+  - **El castillo de Draven está al máximo por medición, no por generosidad.** Con el castillo a medias se medía al **8% de victorias**: su oro se iba en subirlo y llegaba al primer combate con dos pilas. Sin nada que construir, todo el oro es tropa, que es la única moneda que compone en una run. 8% → 28% → 52% al añadirle el descuento.
+
 Regla de diseño: los desbloqueos **añaden opciones, no potencia**. Un jugador con todo abierto tiene más variedad, no una run más fácil. La dificultad se mantiene; lo que cambia es cuántos juegos distintos tienes disponibles.
 
 Se guarda en `localStorage`. Debe haber forma de borrar el progreso.

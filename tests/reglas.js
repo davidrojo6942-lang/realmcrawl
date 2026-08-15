@@ -37,6 +37,7 @@ const NOMBRES_API = [
   'mostrarMenuPrincipal','mostrarDesbloqueos','newGame','defeat',
   'RANURAS','ranurasDe','equipar','desequipar','equipoDe','artefactoPorId',
   'obtenerArtefacto','ranuraLibrePara','equiparDesdeMochila','soltarBotin','ARTIFACT_POOL',
+  'desbloquearLegendario','reclutasDelCastillo',
   'construir','construirHerreria','nivelCastillo','tieneHerreria',
   'precioSiguiente','precioHerreria','reclutasDelCastillo','EDIFICIOS',
   'shop','construirEdificio','construirLaHerreria','generateShopOffers','caminoHasta'
@@ -732,7 +733,8 @@ function conAsedio() {
   comprobar('castillo: catorce unidades en total',
     api.UNIDADES.filter(u => u.faccion === 'castillo').length === 14,
     api.UNIDADES.filter(u => u.faccion === 'castillo').length + ' unidades');
-  const clases = api.HEROES.filter(h => h.faccion === 'castillo');
+  // Sin legendarios: Draven es de Castillo pero no es una clase de la faccion.
+  const clases = api.HEROES.filter(h => h.faccion === 'castillo' && !h.legendario);
   comprobar('castillo: dos clases de heroe', clases.length === 2,
     clases.map(h => h.cls).join(' y '));
   comprobar('castillo: sus heroes empiezan con tropas de Castillo',
@@ -856,7 +858,7 @@ function conAsedio() {
       api.UNIDADES.filter(u => u.faccion === f).length === 14,
       api.UNIDADES.filter(u => u.faccion === f).length + '');
     comprobar(f + ': dos clases de heroe',
-      api.HEROES.filter(h => h.faccion === f).length === 2, '');
+      api.HEROES.filter(h => h.faccion === f && !h.legendario).length === 2, '');
   }
   // Castillo aguanta, Fortaleza pega: los numeros tienen que decirlo.
   const medio = (f, campo) => {
@@ -1541,6 +1543,89 @@ function conAsedio() {
   comprobar('camino: no pisa el obstaculo',
     !camino.some(c => api.hayObstaculo(c.x, c.y)),
     camino.map(c => c.x + ',' + c.y).join(' -> '));
+}
+
+// --- heroes legendarios ------------------------------------------------------
+
+// 96) Se compran sin tener la faccion, que es justo lo que los hace caros.
+{
+  const api = cargar();
+  const leg = api.HEROES.filter(h => h.legendario);
+  comprobar('legendarios: hay tres en la tabla', leg.length === 3,
+    leg.map(h => h.n).join(', '));
+  const rhea = leg.find(h => h.botinSiempre);
+  // Fortaleza no esta desbloqueada: solo se empieza con Castillo.
+  comprobar('legendarios: su faccion NO esta abierta al empezar',
+    !api.PROGRESO.facciones[rhea.faccion], rhea.faccion);
+  const i = api.HEROES.indexOf(rhea);
+  comprobar('legendarios: sin comprar, no salen en la eleccion',
+    !api.heroDesbloqueado(i), '');
+  api.PROGRESO.almas = api.PRECIOS.legendario - 1;
+  comprobar('legendarios: no se compran sin almas de sobra',
+    !api.desbloquearLegendario(rhea.id), '');
+  api.PROGRESO.almas = api.PRECIOS.legendario;
+  comprobar('legendarios: se compran aunque falte su faccion',
+    api.desbloquearLegendario(rhea.id) && api.heroDesbloqueado(i) &&
+    !api.PROGRESO.facciones[rhea.faccion], '');
+  comprobar('legendarios: no se compran dos veces',
+    !api.desbloquearLegendario(rhea.id), 'almas ' + api.PROGRESO.almas);
+  comprobar('legendarios: no se cuelan por la puerta de las clases',
+    !api.desbloquearClase(rhea.id), '');
+}
+// 97) El Mercenario: sin tropas, con su oro y el castillo ya a nivel 3.
+{
+  const api = cargar();
+  api.newGame();
+  const i = api.HEROES.findIndex(h => h.castilloInicial);
+  const h = api.HEROES[i];
+  api.selectHero(i);
+  comprobar('legendarios: el Mercenario sale sin una sola tropa',
+    api.S.units.length === 0, api.S.units.length + ' pilas');
+  comprobar('legendarios: el Mercenario sale con su oro, no con los 180',
+    api.S.gold === h.oroInicial, api.S.gold + ' oro');
+  comprobar('legendarios: el Mercenario sale con el castillo ya subido',
+    api.nivelCastillo() === h.castilloInicial, 'nivel ' + api.nivelCastillo());
+  comprobar('legendarios: y con algo que reclutar antes de pelear',
+    api.reclutasDelCastillo().length > 0,
+    api.reclutasDelCastillo().length + ' reclutas hasta nivel ' + api.nivelCastillo());
+}
+// 98) La Saqueadora: botin en TODAS las victorias, no en una de cada dos.
+{
+  const api = cargar();
+  api.newGame();
+  const i = api.HEROES.findIndex(h => h.botinSiempre);
+  api.selectHero(i);
+  comprobar('legendarios: la Saqueadora marca el botin permanente',
+    api.S.botinSiempre === true, '');
+  // Diez victorias seguidas: con el 50% de siempre esto caeria muy por debajo.
+  let caidos = 0;
+  for (let k = 0; k < 10; k++) { if (api.S.botinSiempre && api.soltarBotin()) caidos++; }
+  comprobar('legendarios: diez victorias dan diez artefactos', caidos === 10,
+    caidos + ' de 10');
+  const api2 = cargar();
+  api2.newGame();
+  api2.selectHero(0);
+  comprobar('legendarios: una clase normal no lleva la marca',
+    !api2.S.botinSiempre, '');
+}
+// 99) La Errante: faccion sorteada, y el ejercito sale de la que le toque.
+{
+  const vistas = {};
+  for (let k = 0; k < 40; k++) {
+    const api = cargar();
+    api.newGame();
+    const i = api.HEROES.findIndex(h => h.faccionAlAzar);
+    api.selectHero(i);
+    vistas[api.S.faccion] = true;
+    if (api.S.units.some(u => api.T[u.type].faccion !== api.S.faccion)) {
+      vistas.MEZCLA = true;
+    }
+  }
+  comprobar('legendarios: la Errante no siempre cae en la misma faccion',
+    Object.keys(vistas).filter(f => f !== 'MEZCLA').length >= 4,
+    Object.keys(vistas).filter(f => f !== 'MEZCLA').join(', '));
+  comprobar('legendarios: sus tropas son de la faccion sorteada, sin mezclas',
+    !vistas.MEZCLA, '');
 }
 
 // ------------------------------------------------------------------ informe

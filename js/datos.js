@@ -390,6 +390,23 @@ const HEROES=[
  // cambio, funciona desde el primer golpe y le pega igual de bien a una chamana.
  {id:"heroe_fortaleza_2",faccion:"fortaleza",n:"Ysha",cls:"Chamana",startArmy:[["unidad_fortaleza_1",10],["unidad_fortaleza_2",4],["unidad_fortaleza_3",4]],ic:"🌀",hp:75,atk:8,def:4,mv:4,pt:"+1 moral y +1 suerte: los espíritus guían tus golpes.",color:"#d98a3d",quote:"Los espíritus de la estepa gritan conmigo.",apply:()=>{buffMoral(1);buffSuerte(1)}},
 
+ // --- Legendarios: se compran con almas y NO piden su faccion ---------------
+ // Es el unico sitio donde ahorrar almas da algo que el desbloqueo normal no
+ // vende, y por eso son el sumidero caro del meta-progreso (PRECIOS.legendario
+ // en js/progreso.js). Ninguno es una tercera clase: cada uno rompe una regla
+ // de la run, y por eso llevan campos propios en vez de un `apply` mas.
+ //   oroInicial      — sustituye a los 180 de salida
+ //   castilloInicial — nivel de castillo ya construido. En Draven es 7 a
+ //     proposito y no por generosidad: con el castillo a medias, su oro se iba
+ //     en subirlo y llegaba al primer combate con dos pilas, medido al 8% de
+ //     victorias. Al maximo no hay nada que construir y todo el oro es tropa,
+ //     que es la unica moneda que compone en una run.
+ //   botinSiempre    — cae equipo en todas las victorias, no en una de cada dos
+ //   faccionAlAzar   — la faccion se sortea al empezar, entre las ocho
+ {id:"heroe_legendario_1",legendario:true,faccion:"castillo",n:"Draven",cls:"Mercenario",startArmy:[],oroInicial:700,castilloInicial:7,ic:"💼",hp:80,atk:8,def:6,mv:5,pt:"Sin tropas, con 700 oro, el castillo al máximo y todo un 15% más barato.",color:"#c9a227",quote:"El acero no tiene bandera. Tiene precio.",apply:()=>buffDiscount(15)},
+ {id:"heroe_legendario_2",legendario:true,faccion:"fortaleza",n:"Rhea la Cuerva",cls:"Saqueadora",startArmy:[["unidad_fortaleza_1",13],["unidad_fortaleza_2",6],["unidad_fortaleza_3",6]],botinSiempre:true,ic:"🪶",hp:78,atk:8,def:5,mv:5,pt:"Llegas con banda propia y +30% de oro, y cae un artefacto en TODAS las victorias.",color:"#8a93a8",quote:"Lo que el muerto ya no usa, alguien tendrá que usarlo.",apply:()=>buffGoldFind(30)},
+ {id:"heroe_legendario_3",legendario:true,faccion:"mazmorra",n:"Nym",cls:"Errante",startArmy:[],faccionAlAzar:true,ic:"🧭",hp:78,atk:8,def:5,mv:5,pt:"Tu facción se sortea entre las ocho, tengas la que tengas. +1 moral: nadie discute al que ha visto de todo.",color:"#5fb0b7",quote:"Mañana pelearé por otros. Hoy peleo aquí.",apply:()=>buffMoral(1)},
+
 ];
 const RARITY_COLORS={"Común":"#9aa5b1","Poco Común":"#6bd18b","Raro":"#4f9dde","Épico":"#b16fe0","Legendario":"#e8bd55","Ancestral":"#ff4d6d"};
 // --- Asedio del jefe --------------------------------------------------------

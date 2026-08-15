@@ -7,7 +7,7 @@
 
 // Constantes de balance, mismo patron que ASEDIO en js/datos.js.
 const ALMAS={porCombate:3,porJefe:25};
-const PRECIOS={faccion:60,clase:25,contenido:20,ventaja:30};
+const PRECIOS={faccion:60,clase:25,contenido:20,ventaja:30,legendario:120};
 
 // --- Legado: mejoras permanentes repetibles ---------------------------------
 //
@@ -122,7 +122,11 @@ function contenidoDesbloqueado(item){return !item.meta||!!PROGRESO.contenido[ite
 
 function heroDesbloqueado(i){
  const h=HEROES[i];
- if(!h||!PROGRESO.facciones[h.faccion])return false;
+ if(!h)return false;
+ // Los legendarios se saltan el requisito de faccion a proposito: comprarlo es
+ // la unica forma de jugar una faccion que aun no tienes. Ver HEROES.
+ if(h.legendario)return !!PROGRESO.clases[h.id];
+ if(!PROGRESO.facciones[h.faccion])return false;
  return !!h.claseInicial||!!PROGRESO.clases[h.id];
 }
 
@@ -136,9 +140,17 @@ function desbloquearFaccion(id){
 }
 function desbloquearClase(heroId){
  const h=HEROES.find(x=>x.id===heroId);
- if(!h||h.claseInicial||!PROGRESO.facciones[h.faccion]||PROGRESO.clases[heroId])return false;
+ if(!h||h.claseInicial||h.legendario||!PROGRESO.facciones[h.faccion]||PROGRESO.clases[heroId])return false;
  if(PROGRESO.almas<PRECIOS.clase)return false;
  PROGRESO.almas-=PRECIOS.clase;PROGRESO.clases[heroId]=true;guardarProgreso();return true;
+}
+// Mismo mapa que las clases (son heroes), pero sin pedir la faccion y a su
+// precio. Se separa para que la pantalla de desbloqueos no mezcle las dos.
+function desbloquearLegendario(heroId){
+ const h=HEROES.find(x=>x.id===heroId);
+ if(!h||!h.legendario||PROGRESO.clases[heroId])return false;
+ if(PROGRESO.almas<PRECIOS.legendario)return false;
+ PROGRESO.almas-=PRECIOS.legendario;PROGRESO.clases[heroId]=true;guardarProgreso();return true;
 }
 function desbloquearContenido(id){
  if(PROGRESO.contenido[id])return false;
@@ -186,10 +198,18 @@ function mostrarDesbloqueos(){
    .map(f=>{const fac=FACCIONES[f],hecho=!!PROGRESO.facciones[f];
      return tarjetaDesbloqueo(`${fac.icon} ${fac.name}`,"Facción jugable completa: 14 unidades y 2 clases.",PRECIOS.faccion,hecho,`desbloquearYRedibujar('faccion','${f}')`);}).join("");
 
- const clases=HEROES.filter(h=>!h.claseInicial).map(h=>{
+ const clases=HEROES.filter(h=>!h.claseInicial&&!h.legendario).map(h=>{
      const fac=FACCIONES[h.faccion],facAbierta=!!PROGRESO.facciones[h.faccion],hecho=!!PROGRESO.clases[h.id];
      const desc=facAbierta?`${fac.icon} ${fac.name} · ${h.pt}`:`Requiere ${fac.icon} ${fac.name}`;
      return tarjetaDesbloqueo(`${h.ic} ${h.cls}`,desc,PRECIOS.clase,hecho,`desbloquearYRedibujar('clase','${h.id}')`,facAbierta);
+   }).join("");
+
+ // Los legendarios van en su propia seccion y sin "Requiere tal faccion": lo
+ // que los hace caros es justo que no la piden.
+ const legendarios=HEROES.filter(h=>h.legendario).map(h=>{
+     const fac=FACCIONES[h.faccion],hecho=!!PROGRESO.clases[h.id];
+     const donde=h.faccionAlAzar?"Facción al azar":`${fac.icon} ${fac.name}`;
+     return tarjetaDesbloqueo(`${h.ic} ${h.n} <span class="raritypill" style="--rc:#e8bd55">Legendario</span>`,`${donde} · ${h.pt}`,PRECIOS.legendario,hecho,`desbloquearYRedibujar('legendario','${h.id}')`);
    }).join("");
 
  const contenido=[...ARTIFACT_POOL.filter(a=>a.meta),...Object.keys(HECHIZOS).filter(id=>HECHIZOS[id].meta).map(id=>({...HECHIZOS[id],id,esHechizo:true}))]
@@ -215,6 +235,7 @@ function mostrarDesbloqueos(){
   <h3 class="shopsec">Legado permanente</h3><div class="shopgrid">${legado}</div>
   <h3 class="shopsec">Facciones</h3><div class="shopgrid">${facciones||"<p class='hint'>Nada que desbloquear.</p>"}</div>
   <h3 class="shopsec">Clases</h3><div class="shopgrid">${clases}</div>
+  <h3 class="shopsec">Héroes legendarios</h3><p class="hint">No necesitan su facción: comprarlos es la única forma de jugar una que aún no tienes.</p><div class="shopgrid">${legendarios}</div>
   <h3 class="shopsec">Artefactos y hechizos</h3><div class="shopgrid">${contenido||"<p class='hint'>Nada que desbloquear.</p>"}</div>
   <h3 class="shopsec">Ventajas de inicio</h3><div class="shopgrid">${ventajas}</div>
   <div class="actions"><button onclick="if(confirm('¿Borrar todo el progreso? No se puede deshacer.')){borrarProgreso();mostrarDesbloqueos();}">🗑️ Borrar progreso</button><button onclick="mostrarMenuPrincipal()">⬅️ Volver</button></div>`;
@@ -223,6 +244,7 @@ function mostrarDesbloqueos(){
 function desbloquearYRedibujar(tipo,id){
  if(tipo==="faccion")desbloquearFaccion(id);
  else if(tipo==="clase")desbloquearClase(id);
+ else if(tipo==="legendario")desbloquearLegendario(id);
  else if(tipo==="contenido")desbloquearContenido(id);
  else if(tipo==="ventaja")comprarVentaja(id);
  mostrarDesbloqueos();
