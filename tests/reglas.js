@@ -38,6 +38,8 @@ const NOMBRES_API = [
   'RANURAS','ranurasDe','equipar','desequipar','equipoDe','artefactoPorId',
   'obtenerArtefacto','ranuraLibrePara','equiparDesdeMochila','soltarBotin','ARTIFACT_POOL',
   'desbloquearLegendario','reclutasDelCastillo','TOPE_RECORDS','mostrarRecords',
+  'RANURAS_EJERCITO','pilasVivas','hayRanuraLibre','dividirPila','juntarPilas','fundirRepetidas',
+  'upgradeUnitType','UNIT_UPGRADES',
   'construir','construirHerreria','nivelCastillo','tieneHerreria',
   'precioSiguiente','precioHerreria','reclutasDelCastillo','EDIFICIOS',
   'shop','construirEdificio','construirLaHerreria','generateShopOffers','caminoHasta'
@@ -1690,6 +1692,84 @@ function conAsedio() {
   api.borrarProgreso();
   comprobar('records: borrar el progreso vacia la tabla',
     Array.isArray(api.PROGRESO.records) && !api.PROGRESO.records.length, '');
+}
+
+// --- El ejercito por ranuras -------------------------------------------------
+
+// 103) Dividir: reparte tropas y vida, y no cura por el camino.
+{
+  const api = cargar();
+  api.newGame(); api.selectHero(0);
+  const u = api.S.units[0];
+  const tipo = u.type, total = u.n;
+  u.hp = Math.round(u.maxHp * 0.5);                 // la pila llega herida
+  const pilasAntes = api.pilasVivas().length;
+  comprobar('ranuras: dividir crea una pila mas',
+    api.dividirPila(u.id, Math.floor(total / 2)) &&
+    api.pilasVivas().length === pilasAntes + 1, api.pilasVivas().length + ' pilas');
+  const suyas = api.S.units.filter(x => x.type === tipo && x.alive);
+  const tropas = suyas.reduce((n, x) => n + x.n, 0);
+  comprobar('ranuras: al dividir no aparecen ni desaparecen tropas',
+    tropas === total, tropas + ' de ' + total);
+  const pct = suyas.map(x => x.hp / x.maxHp);
+  comprobar('ranuras: dividir no cura — las dos mitades siguen al 50%',
+    pct.every(p => Math.abs(p - 0.5) < 0.06), pct.map(p => Math.round(p * 100) + '%').join(' y '));
+}
+// 104) Juntar: solo del mismo tipo, y suma en vez de regenerar.
+{
+  const api = cargar();
+  api.newGame(); api.selectHero(0);
+  const a = api.S.units[0], b = api.S.units[1];
+  comprobar('ranuras: no se juntan pilas de unidades distintas',
+    !api.juntarPilas(a.id, b.id), a.type + ' con ' + b.type);
+  const total = a.n;
+  api.dividirPila(a.id, Math.floor(total / 2));
+  const dos = api.S.units.filter(x => x.type === a.type && x.alive);
+  const vida = dos.reduce((h, x) => h + x.hp, 0);
+  comprobar('ranuras: juntar dos iguales las deja en una',
+    api.juntarPilas(dos[0].id, dos[1].id) &&
+    api.S.units.filter(x => x.type === a.type && x.alive && x.n > 0).length === 1, '');
+  const junta = api.S.units.find(x => x.type === a.type && x.alive);
+  comprobar('ranuras: juntar suma tropas y vida, no regenera',
+    junta.n === total && junta.hp === vida, junta.n + ' tropas, ' + junta.hp + ' de vida');
+}
+// 105) El tope de siete: es lo que impide llenar la cola de iniciativa gratis.
+{
+  const api = cargar();
+  api.newGame(); api.selectHero(0);
+  let cortes = 0;
+  for (let i = 0; i < 30; i++) {
+    const u = api.pilasVivas().find(x => x.n > 1);
+    if (!u) break;
+    if (!api.dividirPila(u.id, 1)) { cortes++; break; }
+  }
+  comprobar('ranuras: no se puede pasar de ' + api.RANURAS_EJERCITO + ' pilas',
+    api.pilasVivas().length <= api.RANURAS_EJERCITO,
+    api.pilasVivas().length + ' pilas');
+  comprobar('ranuras: reclutar con el ejercito lleno no cuela',
+    api.pilasVivas().length < api.RANURAS_EJERCITO || api.addUnit('unidad_castillo_7', 1) === false, '');
+}
+// 106) EL AGUJERO: mejorar tiene que convertir TODAS las pilas de ese tipo.
+//
+// Con una ranura por tipo daba igual — solo habia una. Desde que hay ranuras se
+// pueden tener los Piqueros repartidos en dos, y mejorar una sola seria cobrar
+// por medio trabajo.
+{
+  const api = cargar();
+  api.newGame(); api.selectHero(0);
+  const u = api.S.units[0], tipo = u.type, total = u.n;
+  api.dividirPila(u.id, Math.floor(total / 2));
+  comprobar('mejora: el caso de prueba tiene la unidad en dos ranuras',
+    api.S.units.filter(x => x.type === tipo && x.alive).length === 2, '');
+  api.upgradeUnitType(tipo);
+  const sinMejorar = api.S.units.filter(x => x.type === tipo && x.alive && x.n > 0);
+  comprobar('mejora: no queda NINGUNA pila sin mejorar',
+    sinMejorar.length === 0, sinMejorar.length + ' pilas sin mejorar');
+  const mejorada = api.S.units.filter(x => x.alive && x.n > 0 && x.type === api.UNIT_UPGRADES[tipo].to);
+  comprobar('mejora: las pilas mejoradas se funden en una',
+    mejorada.length === 1, mejorada.length + ' pilas del tipo mejorado');
+  comprobar('mejora: no se pierde ni una tropa por el camino',
+    mejorada[0].n === total, mejorada[0].n + ' de ' + total);
 }
 
 // ------------------------------------------------------------------ informe

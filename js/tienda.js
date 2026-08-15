@@ -1,13 +1,23 @@
 // Realmcrawl — tienda entre combates.
 
 function ownedUpgradeableTypes(){return Object.keys(UNIT_UPGRADES).filter(t=>S.units.some(u=>u.type===t&&u.alive&&u.n>0));}
+// Mejora TODAS las pilas de ese tipo, no la primera que encuentre.
+//
+// Con una sola ranura por tipo daba igual, pero desde que el ejercito va por
+// ranuras puedes tener los Piqueros repartidos en dos: pagar la mejora y que se
+// te convierta una sola seria cobrarte por medio trabajo. Y si al mejorarlas
+// coinciden con una pila que ya era del tipo mejorado, se funden.
 function upgradeUnitType(baseType){
  const upg=UNIT_UPGRADES[baseType];if(!upg)return false;
- const stack=S.units.find(u=>u.type===baseType&&u.alive);if(!stack)return false;
- const pct=stack.hp/stack.maxHp;
- stack.type=upg.to;
- stack.maxHp=stack.n*T[upg.to].hp;
- stack.hp=Math.max(1,Math.round(stack.maxHp*pct));
+ const pilas=S.units.filter(u=>u.type===baseType&&u.alive&&u.n>0);
+ if(!pilas.length)return false;
+ for(const stack of pilas){
+   const pct=stack.hp/stack.maxHp;
+   stack.type=upg.to;
+   stack.maxHp=stack.n*T[upg.to].hp;
+   stack.hp=Math.max(1,Math.round(stack.maxHp*pct));
+ }
+ fundirRepetidas();
  return true;
 }
 function generateShopOffers(isBoss){
@@ -67,12 +77,58 @@ function saltoDeMejora(base,upg){
 function statsDeTropa(t){
  return `⚔️${t.atk} 🛡️${t.def} ❤️${t.hp}${t.ranged?" 🏹 dispara":""}`;
 }
+// Las siete ranuras, para juntar y dividir como en HOMM3. Solo aqui, entre
+// combates: dentro de la batalla el ejercito no se toca.
+//
+// Interaccion en dos pasos y no arrastrar: el arrastre no funciona con el dedo
+// sin escribir mucho mas, y el juego tiene que valer en movil.
+let ranuraElegida=null;
+function tocarRanura(id){
+ if(ranuraElegida===id){ranuraElegida=null;renderShop();return}
+ if(ranuraElegida===null){ranuraElegida=id;renderShop();return}
+ if(!juntarPilas(ranuraElegida,id)){
+   log("⚠️ Solo se juntan pilas de la misma unidad.");
+ }else{
+   const u=S.units.find(x=>x.id===ranuraElegida);
+   log(`🛡️ Juntas tus ${u?T[u.type].name:"tropas"} en una sola pila.`);
+ }
+ ranuraElegida=null;renderShop();
+}
+function dividirRanura(id){
+ const u=S.units.find(x=>x.id===id&&x.alive);
+ if(!u)return;
+ if(u.n<2){log("⚠️ Una pila de una tropa no se puede dividir.");return}
+ if(!hayRanuraLibre()){log(`⚠️ No hay ranura libre (${RANURAS_EJERCITO} máximo).`);renderShop();return}
+ if(dividirPila(id,Math.floor(u.n/2)))log(`🛡️ Divides tus ${T[u.type].name} en dos pilas.`);
+ ranuraElegida=null;renderShop();
+}
+function panelEjercito(){
+ const pilas=pilasVivas();
+ const casillas=[];
+ for(let i=0;i<RANURAS_EJERCITO;i++){
+   const u=pilas[i];
+   if(!u){casillas.push(`<div class="pila vacia"></div>`);continue}
+   const t=T[u.type];
+   const elegida=ranuraElegida===u.id?" elegida":"";
+   casillas.push(`<div class="pila${elegida}">`
+    +`<button class="pbase" onclick="tocarRanura('${u.id}')" title="${t.name} — pulsa dos pilas iguales para juntarlas">`
+    +`${spriteHTML(u.type,t.icon,t.rarity)}<span class="pnum">${u.n}</span></button>`
+    +`<button class="pdiv" onclick="dividirRanura('${u.id}')" title="Dividir en dos pilas" ${u.n<2?"disabled":""}>÷</button>`
+    +`</div>`);
+ }
+ const pista=ranuraElegida
+   ? `Pulsa otra pila <b>de la misma unidad</b> para juntarlas.`
+   : `Pulsa dos pilas iguales para juntarlas, o <b>÷</b> para partir una en dos.`;
+ return `<div class="ejercito">${casillas.join("")}</div><p class="hint pistaej">${pista}</p>`;
+}
 function renderShop(){
  sinCerrar();
  const sinHerreria=!tieneHerreria();
  const upgSection=S.shopUpgrades.map((slot,i)=>{
    const base=T[slot.type],upg=T[UNIT_UPGRADES[slot.type].to];
-   const cuantas=(S.units.find(u=>u.type===slot.type&&u.alive)||{}).n||0;
+   // El TOTAL de ese tipo, no el de una ranura: la mejora las convierte todas.
+   const cuantas=S.units.filter(u=>u.type===slot.type&&u.alive&&u.n>0)
+     .reduce((n,u)=>n+u.n,0);
    // Ya comprada, la pila ha cambiado de tipo y el recuento saldria a cero:
    // "Tus 0 Piqueros del Vado" no dice nada.
    const desc=slot.sold?`Tus ${base.name} ya son ${upg.name}.`
@@ -123,6 +179,7 @@ function renderShop(){
    // una seccion que solo sirve para decir que está vacía sobra.
    +(sinHerreria||!S.shopUpgrades.length?""
      :`<h3 class="shopsec">⭐ Mejoras de tropa</h3><div class="shoplist">${upgSection}</div>`)
+   +`<h3 class="shopsec">🛡️ Tu ejército (${pilasVivas().length}/${RANURAS_EJERCITO} pilas)</h3>${panelEjercito()}`
    +`<h3 class="shopsec">⚔️ Reclutamiento${nivelCastillo()>1?` (nivel 1–${nivelCastillo()})`:""}</h3><div class="shoplist">${recruitSection}</div>`
    +(artifactSection?`<h3 class="shopsec">💠 Objetos</h3><div class="shoplist">${artifactSection}</div>`:"")
    +`<div class="actions"><button onclick="rerollShop()">🔄 Refrescar objetos (🪙 ${S.shopRerollCost})</button><button class="primario" onclick="leaveShop()">➡️ Continuar</button></div>`;
@@ -140,6 +197,13 @@ function buyUpgrade(i){
 function buyRecruit(i){
  const c=S.shopRecruits[i];if(!c||c.sold)return;
  if(S.gold<c.price){log("No tienes suficiente oro.");return}
+ // Se comprueba ANTES de cobrar: si el ejercito esta lleno y la tropa no cabe,
+ // cobrar y no darla seria robar.
+ const yaLaTienes=S.units.some(u=>u.type===c.tipo&&u.alive&&u.n>0);
+ if(!yaLaTienes&&!hayRanuraLibre()){
+   log(`⚠️ Ejército lleno (${RANURAS_EJERCITO} pilas). Junta dos pilas para hacer sitio.`);
+   renderShop();return;
+ }
  S.gold-=c.price;c.sold=true;c.fn();log("Compras: "+c.name);renderShop();
 }
 function buyArtifact(i){

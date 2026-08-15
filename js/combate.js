@@ -432,7 +432,12 @@ function reanimarCaidos(){
  const caidas=S.tropasEnemigas||0;
  const cuantas=Math.floor(caidas*pct/100);
  if(cuantas<=0)return;
- addUnit(tipo,cuantas);
+ // Si el ejercito esta lleno no caben, y antes se perdian en silencio mientras
+ // el registro decia que se habian levantado. Que lo diga cuando es verdad.
+ if(!addUnit(tipo,cuantas)){
+   log(`💀 ${cuantas} ${T[tipo].name} se levantan, pero no tienes ranura libre y se pierden.`);
+   return;
+ }
  log(`💀 Se levantan ${cuantas} ${T[tipo].name} de entre los caídos.`);
 }
 function victory(){

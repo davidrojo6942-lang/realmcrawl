@@ -23,7 +23,75 @@ function newGame(){
 function makeUnit(type,n,x,y){return{id:"u"+(S.nextId++),type,n,x,y,hp:n*T[type].hp,maxHp:n*T[type].hp,alive:true}}
 function allPlayer(){return [S.hero,...S.units.filter(u=>u.alive)]}
 function unitAt(x,y){return allPlayer().find(u=>u.x===x&&u.y===y)||S.enemy.find(u=>u.alive&&u.x===x&&u.y===y)}
-function addUnit(type,n){let u=S.units.find(u=>u.type===type&&u.alive);if(u)u.n+=n,u.maxHp+=n*T[type].hp,u.hp+=n*T[type].hp;else S.units.push(makeUnit(type,n,1,4));}
+// --- El ejercito por ranuras, como en HOMM3 ---------------------------------
+//
+// El tope NO es decoracion: sin el, partir una pila de 10 en diez de 1 llenaria
+// la cola de iniciativa de turnos gratis, que es el abuso clasico de HOMM3.
+//
+// OCHO y no siete, por diseño y no por balance: con siete el tope coincidia
+// EXACTAMENTE con los 7 tipos reclutables de cada faccion, asi que un ejercito
+// completo no dejaba sitio para dividir NADA —la funcion entera seria letra
+// muerta— y la reanimacion de Necropolis, que es un octavo tipo, no cabia.
+// Medido: pasar de 7 a 8 no movio el balance ni una decima (las ocho facciones
+// dieron cifra identica), asi que la octava ranura sale gratis.
+const RANURAS_EJERCITO=8;
+function pilasVivas(){return S.units.filter(u=>u.alive&&u.n>0)}
+function hayRanuraLibre(){return pilasVivas().length<RANURAS_EJERCITO}
+
+// Llena la ranura del mismo tipo si existe, y si no la primera libre. Devuelve
+// false si el ejercito esta lleno: quien llame decide que decirle al jugador.
+function addUnit(type,n){
+ const u=S.units.find(u=>u.type===type&&u.alive&&u.n>0);
+ if(u){u.n+=n;u.maxHp+=n*T[type].hp;u.hp+=n*T[type].hp;return true}
+ if(!hayRanuraLibre())return false;
+ // Se reaprovecha una ranura muerta antes de crecer la lista: si no, las bajas
+ // dejarian huecos que cuentan y el ejercito se "llenaria" sin tropas.
+ const hueca=S.units.findIndex(u=>!u.alive||u.n<=0);
+ const nueva=makeUnit(type,n,1,4);
+ if(hueca>=0)S.units[hueca]=nueva;else S.units.push(nueva);
+ return true;
+}
+
+// Divide una pila dejando `n` en una ranura nueva. La vida se reparte
+// PROPORCIONAL: si no, dividir curaria gratis a la mitad herida.
+function dividirPila(id,n){
+ const u=S.units.find(x=>x.id===id&&x.alive);
+ if(!u||n<1||n>=u.n||!hayRanuraLibre())return false;
+ const vidaUnidad=T[u.type].hp;
+ const quedan=u.n-n;
+ const pct=u.hp/u.maxHp;
+ const nueva=makeUnit(u.type,n,u.x,u.y);
+ nueva.maxHp=n*vidaUnidad;nueva.hp=Math.max(1,Math.round(nueva.maxHp*pct));
+ u.n=quedan;u.maxHp=quedan*vidaUnidad;u.hp=Math.max(1,Math.round(u.maxHp*pct));
+ const hueca=S.units.findIndex(x=>!x.alive||x.n<=0);
+ if(hueca>=0)S.units[hueca]=nueva;else S.units.push(nueva);
+ return true;
+}
+
+// Junta dos pilas del MISMO tipo. La vida se suma, no se regenera.
+function juntarPilas(idA,idB){
+ const a=S.units.find(x=>x.id===idA&&x.alive),b=S.units.find(x=>x.id===idB&&x.alive);
+ if(!a||!b||a===b||a.type!==b.type)return false;
+ a.n+=b.n;a.maxHp+=b.maxHp;a.hp+=b.hp;
+ b.alive=false;b.n=0;b.hp=0;
+ return true;
+}
+
+// Funde las pilas repetidas del mismo tipo. Hace falta tras mejorar: si ya
+// tenias Alabarderos y tus Piqueros acaban de serlo, sin esto te comerian dos
+// ranuras para nada.
+function fundirRepetidas(){
+ const porTipo={};
+ let fundidas=0;
+ for(const u of S.units){
+   if(!u.alive||u.n<=0)continue;
+   const primera=porTipo[u.type];
+   if(!primera){porTipo[u.type]=u;continue}
+   primera.n+=u.n;primera.maxHp+=u.maxHp;primera.hp+=u.hp;
+   u.alive=false;u.n=0;u.hp=0;fundidas++;
+ }
+ return fundidas;
+}
 function findId(id){return allPlayer().find(u=>u.id===id)||S.enemy.find(u=>u.id===id)}
 function unitInfo(u){return u.id==="hero"?T.hero:T[u.type]}
 function unitMove(u){
