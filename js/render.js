@@ -22,6 +22,21 @@ function retratoHTML(idHeroe,emoji){
  return sp?`<span class="retrato" style="background-image:url('${sp}')"></span>`:`<span>${emoji}</span>`;
 }
 
+// Arco o espada para la chapa del numero, dibujados para verse a 10 px.
+//
+// Aqui NO valen los emoji: probados a ese tamaño, ⚔️ colapsa en una "×" y 🏹 no
+// se distingue de una mancha. Dos trazos rectos si se leen. Usan currentColor,
+// asi que heredan el dorado, el azul o el rojo de la chapa sin duplicar reglas.
+function iconoAlcance(dispara){
+ const t='fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"';
+ const dibujo=dispara
+   // Arco: el arco, la cuerda y la flecha apuntando fuera.
+   ? `<path d="M3.2 1.2 A5 5 0 0 1 3.2 8.8" ${t}/><path d="M3.2 1.2 L3.2 8.8" ${t} stroke-width="1"/><path d="M2.4 5 L8.6 5" ${t}/>`
+   // Espada: hoja vertical y guarda cruzada.
+   : `<path d="M5 1 L5 9" ${t}/><path d="M2.6 6.4 L7.4 6.4" ${t}/>`;
+ return `<svg class="alcance" viewBox="0 0 10 10" aria-hidden="true">${dibujo}</svg>`;
+}
+
 // Iconos de habilidad de una ficha, con el nombre en el tooltip.
 function habsHTML(ficha){
  return habsDe(ficha).map(k=>{
@@ -510,7 +525,10 @@ function renderBoard(){
     content=`<div class="${tokenCls}">${esElDeTurno?`<span class="flecha ${actorIsPlayer?"mio":"suyo"}">▼</span>`:""}<div class="tokshadow"></div><div class="medal ${side}" style="${medalStyle}">${spriteHTML(u.id==="hero"?(S.heroSprite||"hero"):u.type,info.icon,info.rarity)}</div>`
       +(efectosDe(u).length?`<span class="efectos">${efectosHTML(u)}</span>`:"")
       +(u.id==="hero"?`<span class="hpbar"><i style="width:${hpPct}%;background:${hpColor}"></i></span>`
-                     :`<span class="tropas ${side}">${u.n}</span>`)
+                     // Si dispara o pega de cerca, en la propia chapa del
+                     // numero: es el dato que decide si te acercas o no, y
+                     // hasta ahora habia que mirar la ficha con Mayus.
+                     :`<span class="tropas ${side}" title="${info.ranged?"Dispara a distancia":"Pelea cuerpo a cuerpo"}">${iconoAlcance(info.ranged)}${u.n}</span>`)
       +`</div>`;
   }
   let left=x*cw+(y%2?cw/2:0),top=y*rh;

@@ -491,3 +491,11 @@ button.primario:hover{background:linear-gradient(160deg,#6d5a25,#352c13)}
    solo no marca dónde acaba la plantilla. */
 .cell.move{border-color:rgba(130,195,255,.75)}
 .cell.attack{border-color:rgba(255,140,150,.8)}
+
+/* Arco o espada en la chapa del número: si la pila dispara o pega de cerca es
+   lo que decide si te acercas, y hasta ahora había que sacar la ficha con
+   Mayús. Va más pequeño que la cifra —el número sigue mandando— y sin la
+   cursiva que hereda de <i>. */
+.tropas .alcance{width:.78em;height:.78em;margin-right:3px;vertical-align:-.06em;
+  opacity:.9;flex:none}
+.tropas{display:inline-flex;align-items:center}
