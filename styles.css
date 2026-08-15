@@ -364,3 +364,8 @@ button.primario:hover{background:linear-gradient(160deg,#6d5a25,#352c13)}
             empujon .5s ease-out calc(var(--retardo,0ms) + 420ms) backwards}
 .cell.fx-atk.fx-hurt .token::after{
   animation:tajo .34s ease-out calc(var(--retardo,0ms) + 420ms) backwards}
+
+/* Mientras una ficha camina, su casilla suelta el recorte hexagonal y sube por
+   encima de las demas. Sin esto el clip-path recorta a la ficha en movimiento y
+   no se ve andar a nadie: solo aparece al llegar. Ver animarCaminos. */
+.cell.andando{clip-path:none;border-color:transparent;z-index:9}

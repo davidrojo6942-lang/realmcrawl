@@ -490,9 +490,14 @@ function renderBoard(){
     // heroe (no tiene pila y su muerte acaba la run); la del resto vive en la
     // ficha de stats, al pasar el raton.
     const esElDeTurno=actor&&u.id===actor.id;
-    content=`<div class="${tokenCls}">${esElDeTurno?`<span class="flecha ${actorIsPlayer?"mio":"suyo"}">▼</span>`:""}<div class="tokshadow"></div><div class="medal ${side}" style="${medalStyle}">${spriteHTML(u.id==="hero"?(S.heroSprite||"hero"):u.type,info.icon,info.rarity)}</div></div>${efectosDe(u).length?`<span class="efectos">${efectosHTML(u)}</span>`:""}`
+    // El numero de tropas, los efectos y la barra van DENTRO del token: la
+    // animacion de andar mueve el token, y si cuelgan de la casilla se quedan
+    // clavados en el destino mientras la ficha cruza el tablero sin su cifra.
+    content=`<div class="${tokenCls}">${esElDeTurno?`<span class="flecha ${actorIsPlayer?"mio":"suyo"}">▼</span>`:""}<div class="tokshadow"></div><div class="medal ${side}" style="${medalStyle}">${spriteHTML(u.id==="hero"?(S.heroSprite||"hero"):u.type,info.icon,info.rarity)}</div>`
+      +(efectosDe(u).length?`<span class="efectos">${efectosHTML(u)}</span>`:"")
       +(u.id==="hero"?`<span class="hpbar"><i style="width:${hpPct}%;background:${hpColor}"></i></span>`
-                     :`<span class="tropas ${side}">${u.n}</span>`);
+                     :`<span class="tropas ${side}">${u.n}</span>`)
+      +`</div>`;
   }
   let left=x*cw+(y%2?cw/2:0),top=y*rh;
   // Profundidad: lo que esta al fondo del tablero se dibuja un poco mas
@@ -558,7 +563,18 @@ function animarCaminos(tablero){
    }));
    // Ritmo de paso: ni instantaneo ni eterno aunque cruce el tablero.
    const dur=Math.min(800,150*(camino.length-1));
-   try{token.animate(fotogramas,{duration:dur,easing:"linear"})}catch(e){}
+   // SIN ESTO NO SE VE ANDAR A NADIE. Las casillas llevan clip-path hexagonal,
+   // que recorta tambien a sus hijos: la ficha se desplaza de verdad, pero fuera
+   // de su hexagono de destino esta cortada, asi que solo aparece al llegar y
+   // parece un teletransporte. Medido: a mitad de camino el token estaba a 94 px
+   // de su casilla, que mide 79. Mientras camina, la casilla suelta el recorte y
+   // sube por encima de las demas.
+   celda.classList.add("andando");
+   try{
+     const anim=token.animate(fotogramas,{duration:dur,easing:"linear"});
+     const soltar=()=>celda.classList.remove("andando");
+     anim.onfinish=soltar;anim.oncancel=soltar;
+   }catch(e){celda.classList.remove("andando")}
    // Si el que anda es ademas el que ataca, el golpe tiene que esperar a que
    // llegue. Antes salian a la vez: el defensor encajaba el golpe mientras el
    // atacante todavia estaba cruzando el tablero, y eso se veia como un
