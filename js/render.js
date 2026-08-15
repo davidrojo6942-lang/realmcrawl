@@ -272,6 +272,31 @@ function marcarAprox(c){
  const el=celdaEn(c.x,c.y);
  if(el&&el.classList){el.classList.add("aprox");aproxMarcada=el}
 }
+
+// Hasta donde llega un enemigo, al pasarle el raton por encima. Se pinta con la
+// misma funcion que calcula tu movimiento, asi que dice la verdad: cuenta sus
+// puntos de movimiento, el vuelo, los obstaculos y quien le corta el paso.
+//
+// Va como CONTORNO y no como relleno a proposito: en tu turno esas casillas ya
+// estan pintadas de azul (tu movimiento) y de rojo (ataque), y un tercer relleno
+// encima seria ilegible. El contorno se superpone sin pelearse.
+let alcanceMarcado=[];
+function limpiarAlcance(){
+ alcanceMarcado.forEach(el=>{if(el&&el.classList)el.classList.remove("amenaza")});
+ alcanceMarcado=[];
+}
+function marcarAlcance(u){
+ limpiarAlcance();
+ if(S.phase!=="combat"||!u||!u.alive)return;
+ // key(x,y) es y*W+x (js/util.js), que es justo el indice de la casilla dentro
+ // del tablero: no hace falta deshacer la clave para encontrar el elemento.
+ const b=document.getElementById("board");
+ if(!b||!b.children)return;
+ casillasAlcanzables(u).forEach(k=>{
+   const el=b.children[k];
+   if(el&&el.classList){el.classList.add("amenaza");alcanceMarcado.push(el)}
+ });
+}
 // Al pasear el raton por encima de un enemigo: el angulo respecto al centro de
 // su casilla decide por que lado se entra. No repinta el tablero — solo cambia
 // el cursor y la casilla resaltada — porque esto se dispara en cada pixel.
@@ -378,10 +403,15 @@ function pintarFicha(id,celda){
 // (el dano estimado) va aparte, en la etiqueta que sigue al cursor.
 function verFicha(id,celda){
  fichaSobre={id,celda};
+ // Solo de los enemigos: hasta donde llegas tu ya lo pinta el tablero cuando
+ // te toca, y repetirlo al pasar el raton por los tuyos solo haria ruido.
+ const u=findId(id);
+ if(u&&S.enemy.includes(u))marcarAlcance(u);
  if(shiftPulsado)pintarFicha(id,celda);
 }
 function ocultarFicha(){
  fichaSobre=null;
+ limpiarAlcance();
  const caja=document.getElementById("ficha");if(caja)caja.style.display="none";
  ocultarDano();
 }

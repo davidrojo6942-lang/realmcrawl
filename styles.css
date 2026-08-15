@@ -262,3 +262,12 @@ button.primario:hover{background:linear-gradient(160deg,#6d5a25,#352c13)}
   box-shadow:inset 3px 0 0 var(--gold);border-radius:6px}
 
 @media(prefers-reduced-motion:reduce){.flecha{animation:none}}
+
+/* --- Hasta dónde llega un enemigo ----------------------------------------
+   Al pasarle el ratón por encima. Se pinta como TRAMA y no como relleno plano
+   porque en tu turno esas casillas ya llevan el azul de tu movimiento o el rojo
+   del ataque: al tocar solo `background-image` y no el color, la trama se
+   superpone encima sin borrar lo que ya había. Por eso va al final del archivo,
+   donde gana la cascada a los `background` en atajo de .move y .attack. */
+.cell.amenaza{background-image:repeating-linear-gradient(45deg,
+  rgba(255,138,138,.55) 0 3px,transparent 3px 9px)}
