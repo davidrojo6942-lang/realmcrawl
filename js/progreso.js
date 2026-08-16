@@ -53,7 +53,11 @@ function comprarLegado(clave){
 function almasGanadas(){
  const base=(S.stage||0)*ALMAS.porCombate;
  const bono=S.phase==="win"?ALMAS.porJefe:0;
- return base+bono;
+ const total=base+bono;
+ // La apuesta de la etapa 2: cerrarla paga el doble, caerse en ella se lleva la
+ // mitad. Sin las dos mitades no habria apuesta — solo un premio por seguir.
+ if((S.etapa||1)===2)return Math.round(total*(S.phase==="win"?2:0.5));
+ return total;
 }
 
 // --- Almacen ------------------------------------------------------------
@@ -157,6 +161,57 @@ function mostrarRecords(){
     : `<p class="hint">Todavía no has terminado ninguna run. Aquí se guardarán tus ${TOPE_RECORDS} mejores.</p>`)
   +`<div class="actions"><button onclick="mostrarMenuPrincipal()">⬅️ Volver</button></div>`;
  document.getElementById("modal").style.display="flex";
+}
+
+// --- Fin de la etapa 1: plantarse o doblar ----------------------------------
+//
+// Cae el Señor y la run NO se acaba: se decide. Cobrar sale con la victoria y
+// las almas de siempre; seguir se juega la mitad de esas almas a cambio del
+// doble largo — y de ver por fin la mitad de arriba del juego, que hasta ahora
+// no aparecia ni en tu bando ni enfrente (medido: 83 unidades sin ver en doce
+// runs).
+function pantallaFinEtapa(){
+ sinCerrar();
+ S.phase="finetapa";
+ const almas=almasGanadas();
+ document.getElementById("modalBox").className="modalbox";
+ document.getElementById("modalBox").innerHTML=
+   `<h1 class="win">👑 ¡El Señor del Reino ha caído!</h1>`
+  +`<p>Has cerrado la primera etapa con <b>${S.stage}</b> combates a la espalda.</p>`
+  +`<div class="apuesta">`
+   +`<div class="opcion"><b>🏅 Cobrar y terminar</b>`
+    +`<span>Ganas la run. Te llevas <b>👻 ${almas}</b> fragmentos de alma, seguros.</span>`
+    +`<button class="primario" onclick="cobrarEtapa()">Terminar aquí</button></div>`
+   +`<div class="opcion"><b>💀 Seguir al Abismo</b>`
+    +`<span>Ocho combates más y el <b>Tirano</b>. Saqueas el castillo del Señor: <b>+${TESORO_DEL_SENOR} oro</b> y el héroe curado. Aparecen las unidades de nivel alto, en los dos bandos, y da para levantar el castillo entero.<br>`
+     +`Si caes ahí, te llevas <b>la mitad</b> de lo que tienes ahora. Si lo cierras, <b>el doble</b>.</span>`
+    +`<button onclick="seguirEtapa()">Seguir</button></div>`
+  +`</div>`;
+ document.getElementById("modal").style.display="flex";
+}
+function cobrarEtapa(){
+ S.phase="win";
+ const almas=almasGanadas();
+ PROGRESO.almas+=almas;
+ const f=FACCIONES[S.faccion];
+ pantallaFinDeRun(true,almas,anotarRun(true),
+   `<p class="hint">${S.heroName}, ${S.heroClass}${f?" de "+f.name:""}, se retira tras matar al Señor.</p>`);
+}
+// El tesoro del Señor. NO es un regalo: es lo que hace que seguir sea posible.
+// Medido — al matar al jefe llegas con el ejercito al ~45%, y el enemigo del
+// combate 9 te sacaba ventaja (ratio 0.80 a su favor). Sin nada con lo que
+// rehacerte, "seguir" no era una apuesta sino un suicidio. Y de paso es el oro
+// que por fin permite levantar el castillo entero, que era la queja de origen:
+// una run daba 1280 y el castillo cuesta 2400.
+const TESORO_DEL_SENOR=700;
+function seguirEtapa(){
+ S.etapa=2;
+ S.gold+=TESORO_DEL_SENOR;
+ S.hero.hp=S.hero.maxHp;
+ log(`💀 Saqueas el castillo del Señor: +${TESORO_DEL_SENOR} oro, y tu héroe se recupera.`);
+ log("💀 Sigues hacia el Abismo. Ya no hay vuelta atrás.");
+ // Se entra por la eleccion de camino, como cualquier otro combate.
+ elegirCamino();
 }
 
 // Pantalla de fin de run, la misma gane o pierda: cambia el titulo y poco mas.

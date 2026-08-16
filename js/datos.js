@@ -459,8 +459,30 @@ const TRAMOS=[
  {hasta:2, presupuesto:400, pilas:2, niveles:[1,2], neutral:1.0},
  {hasta:4, presupuesto:500, pilas:2, niveles:[1,2], neutral:0.7},
  {hasta:6, presupuesto:375, pilas:3, niveles:[1,3], neutral:0.45},
- {hasta:8, presupuesto:525, pilas:3, niveles:[2,4], neutral:0.15}
+ {hasta:8, presupuesto:525, pilas:3, niveles:[2,4], neutral:0.15},
+ // --- Etapa 2 -------------------------------------------------------------
+ // Aqui es donde aparecen por fin los niveles altos, y no por capricho: hasta
+ // el tramo de arriba el enemigo nunca pasaba de nivel 4, asi que la mitad
+ // superior del juego —dragones incluidos— no existia en la partida ni en tu
+ // bando ni enfrente. Medido: 116 unidades en el juego, 19,4 distintas por run
+ // y 83 sin ver en doce runs.
+ //
+ // El presupuesto sube pero ESCALA_JUGADOR sigue mandando: en la etapa 2 llegas
+ // con un ejercito grande, y es esa escala la que mantiene la tension.
+ // `escala` propia y TRES pilas, no cuatro. Las dos cosas salieron de medir:
+ // con la escala global de 0.26 el tramo alto daba ratio 0.68 a favor del
+ // enemigo aun con presupuesto CERO, y con 4 pilas el suelo lo ponia el minimo
+ // de una unidad por pila — cuatro bichos de nivel 7 ya son enormes cueste lo
+ // que cueste. Ratios medidos con esta tabla: 2.53 / 1.91 / 1.13, frente al
+ // ~2.7 en el que esta calibrada la etapa 1. Es tension creciente, no un muro.
+ {hasta:11,presupuesto:90,  pilas:3, niveles:[3,5], neutral:0.10, escala:0.20},
+ {hasta:14,presupuesto:110, pilas:3, niveles:[4,6], neutral:0.05, escala:0.15},
+ {hasta:16,presupuesto:130, pilas:3, niveles:[4,7], neutral:0.0,  escala:0.11}
 ];
+// Donde termina cada etapa. La 1 acaba en el Señor del Reino; quien quiera mas
+// sigue a la 2 y se juega lo ganado.
+const FIN_ETAPA_1=8;
+const FIN_ETAPA_2=16;
 // Las neutrales no tienen precio (no se compran), asi que se les pone uno solo
 // para poder medirlas con la misma vara que al resto.
 const PRECIO_NEUTRAL={unidad_neutral_1:45,unidad_neutral_2:110,unidad_neutral_3:70,unidad_neutral_4:75};
@@ -550,7 +572,14 @@ function generarEncuentro(stage,faccionJugador,dureza){
  // el jugador siga sintiendose mas fuerte segun avanza, que es la gracia.
  // `dureza` es el multiplicador del camino elegido (ver CAMINOS). Sin camino
  // —el jefe, o cualquier llamada vieja— vale 1 y todo sigue como estaba.
- const presupuesto=(tramo.presupuesto+ESCALA_JUGADOR*fuerzaEjercitoJugador())*(dureza||1);
+ // La escala es PROPIA DE CADA TRAMO, no global. Motivo medido: el presupuesto
+ // esta en oro, y el oro deja de medir la fuerza en los niveles altos — la misma
+ // moneda compra mucha mas vida en un dragon que en un piquero. Con la escala
+ // global de 0.26, el tramo de nivel 5-7 daba ratio 0.64 a favor del ENEMIGO
+ // incluso con el presupuesto base a cero: no habia numero que arreglase eso
+ // porque el fallo no estaba en el numero.
+ const escala=tramo.escala!==undefined?tramo.escala:ESCALA_JUGADOR;
+ const presupuesto=(tramo.presupuesto+escala*fuerzaEjercitoJugador())*(dureza||1);
  const porPila=presupuesto/tramo.pilas;
  // Una pila tiene que parecer un grupo, no un bicho suelto. Antes se elegia la
  // unidad al azar y se compraba lo que diera: con presupuesto corto y una

@@ -589,3 +589,15 @@ button.primario:hover{background:linear-gradient(160deg,#6d5a25,#352c13)}
 .ficha .pie b{color:var(--text)}
 #hanimo i{font-style:normal;color:var(--muted);font-size:11px}
 .statsheroe span{white-space:nowrap}
+
+/* --- Plantarse o doblar, al acabar la etapa 1 -----------------------------
+   Las dos opciones enfrentadas y con el mismo peso visual: si una fuera un
+   botón grande y la otra un enlace pequeño, no sería una decisión. */
+.apuesta{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+@media(max-width:640px){.apuesta{grid-template-columns:1fr}}
+.apuesta .opcion{display:flex;flex-direction:column;gap:7px;padding:11px;
+  border:1px solid #46536c;border-radius:9px;
+  background:linear-gradient(150deg,#242c3d,#171d29)}
+.apuesta .opcion b{color:var(--gold);font-size:15px}
+.apuesta .opcion span{font-size:12px;color:var(--muted);line-height:1.4;flex:1}
+.apuesta .opcion button{margin-top:auto}

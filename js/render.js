@@ -154,7 +154,7 @@ function selectHero(i){
 // comprarias a ciegas, y la gracia es preparar el ejercito contra lo que viene.
 function elegirCamino(){
  // Antes del jefe no hay ramas: el Señor es el final y es uno solo.
- if(S.stage>=COMBATES_ANTES_DEL_JEFE){abrirTienda();return}
+ if(S.stage>=ultimoCombateDeEtapa()){abrirTienda();return}
  S.phase="camino";
  sinCerrar();
  S.caminos=generarCaminos(S.stage+1,S.faccion);
@@ -179,7 +179,7 @@ function renderCaminos(){
  const b=document.getElementById("modalBox");
  b.className="modalbox wide";
  b.innerHTML=`<h2>🧭 ¿Por dónde sigues?</h2>`
-  +`<p class="hint">Combate ${S.stage+1} de ${COMBATES_ANTES_DEL_JEFE}. Verás exactamente a quién te enfrentas: elige sabiendo lo que hay, y después pasa por el castillo a prepararte.</p>`
+  +`<p class="hint">Combate ${S.stage+1} de ${ultimoCombateDeEtapa()}${(S.etapa||1)===2?" · etapa 2":""}. Verás exactamente a quién te enfrentas: elige sabiendo lo que hay, y después pasa por el castillo a prepararte.</p>`
   +`<div class="caminos">${cartas}</div>`;
  document.getElementById("modal").style.display="flex";
 }

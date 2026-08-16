@@ -447,11 +447,15 @@ function reanimarCaidos(){
 }
 function victory(){
  S.phase="reward";sonar("victoria");
- let goldGain=70+S.stage*15,xpGain=12;
+ // La experiencia crece con el combate: pelear arriba enseña mas que pelear
+ // abajo. Antes era plana (12 siempre), y por eso el heroe se quedaba en nivel
+ // 3 al acabar la run — medido: 1,9 subidas por partida. El heroe tiene que
+ // acabar siendo lo mejor de tu ejercito, no un acompañante.
+ let goldGain=70+S.stage*15,xpGain=10+S.stage;
  // El camino que elegiste paga lo que prometia: el duro trae mas oro, y su
  // botin es seguro en vez de una tirada al 50%.
  const camino=S.caminoElegido;
- if(camino&&camino.oro)goldGain=Math.round(goldGain*camino.oro);
+ if(camino&&camino.oro){goldGain=Math.round(goldGain*camino.oro);xpGain=Math.round(xpGain*camino.oro);}
  if(S.heroGoldFind)goldGain=Math.round(goldGain*(1+S.heroGoldFind/100));
  if(S.heroWisdom)xpGain=Math.round(xpGain*(1+S.heroWisdom/100));
  S.gold+=goldGain;S.xp+=xpGain;S.score+=100;
@@ -468,7 +472,9 @@ function victory(){
  elegirCamino();
 }
 function checkLevel(){
- if(S.xp>=S.level*20){S.xp-=S.level*20;S.level++;S.hero.maxHp+=11;S.hero.hp=S.hero.maxHp;
+ // Curva mas plana (nivel*15 en vez de *20) y +14 de vida por nivel: con la
+ // vieja, dos etapas enteras se quedaban en nivel 4 largo.
+ if(S.xp>=S.level*15){S.xp-=S.level*15;S.level++;S.hero.maxHp+=14;S.hero.hp=S.hero.maxHp;
  // Cinco mejoras posibles, se ofrecen tres al azar: dos subidas de nivel
  // seguidas no proponen lo mismo.
  const todas=[
@@ -485,12 +491,31 @@ function checkLevel(){
  S.phase="level";showChoices("⭐ Nivel "+S.level,"Elige una mejora de comandante.",choices);return true;}
  return false;
 }
+// Dos jefes: el Señor del Reino cierra la etapa 1 y el Tirano la 2. La guardia
+// del segundo sale de la faccion rival, no de las neutrales, porque a esas
+// alturas ya has visto de sobra a los goblins.
 function bossFight(){
- S.phase="combat";S.stage++;S.round=0;S.enemy=[
+ const segundo=S.etapa===2;
+ S.phase="combat";S.stage++;S.round=0;
+ if(segundo){
+   const rivales=faccionesJugables().filter(f=>f!==S.faccion);
+   const rival=rivales[rand(rivales.length)];
+   const deNivel=n=>{
+     const u=UNIDADES.find(x=>x.faccion===rival&&x.nivel===n&&!x.mejorada);
+     return u?u.id:"unidad_neutral_2";
+   };
+   const g1=deNivel(6),g2=deNivel(5);
+   S.enemy=[
+    {id:"boss",type:"unidad_neutral_2",n:1,hp:420,maxHp:420,alive:true,x:7,y:3},
+    {id:"bg1",type:g1,n:8, hp:8*T[g1].hp, maxHp:8*T[g1].hp, alive:true,x:7,y:1},
+    {id:"bg2",type:g2,n:10,hp:10*T[g2].hp,maxHp:10*T[g2].hp,alive:true,x:7,y:5}
+   ];
+ }else S.enemy=[
   {id:"boss",type:"unidad_neutral_2",n:1,hp:190,maxHp:190,alive:true,x:7,y:3},
   {id:"bg1",type:"unidad_neutral_3",n:12,hp:180,maxHp:180,alive:true,x:7,y:1},
   {id:"bg2",type:"unidad_neutral_4",n:10,hp:110,maxHp:110,alive:true,x:7,y:5}
- ];S.enemy[0].boss=true;
+ ];
+ S.enemy[0].boss=true;
  montarAsedio();
  formation(S.enemy,7);
  formation([S.hero,...S.units.filter(u=>u.alive)],1);
@@ -501,7 +526,7 @@ function bossFight(){
  S.manaMax=manaMaximo();S.mana=S.manaMax;S.hechizoPendiente=null;
  [S.hero,...S.units,...S.enemy].forEach(limpiarEfectos);
  [...S.units.filter(u=>u.alive),...S.enemy].forEach(u=>{if(T[u.type]&&T[u.type].ranged)S.shots[u.id]=8;});
- log("👑 EL SEÑOR DEL REINO entra en combate.");
+ log(segundo?"💀 EL TIRANO DEL ABISMO entra en combate.":"👑 EL SEÑOR DEL REINO entra en combate.");
  resetFx();startRound();processTurns();render();
 }
 function defeat(){

@@ -17,7 +17,7 @@ Corre en navegador: HTML + CSS + JS sin dependencias ni bundler. Se abre con dob
 
 1. **Contenido HOMM3 completo, sustituyendo al propio.** Los 40 héroes originales y sus unidades (Soldados, Lobos, Magos…) desaparecen. Entran las 8 facciones, sus 112 unidades y sus 16 clases de héroe.
 2. **Combate HOMM3 completo**, incluidas las cuatro capas que faltan: habilidades de unidad, magia con libro de hechizos, moral y suerte, y obstáculos/asedio.
-3. **Run corta (15–25 min) con meta-progresión** entre partidas.
+3. **Run corta con meta-progresión** entre partidas. **Revisado: la run tiene dos etapas.** La primera son 8 combates y el Señor del Reino, ~15 min, y al matarlo se DECIDE: cobrar y ganar, o seguir al Abismo — ocho combates más y el Tirano, hasta ~30 min. La decisión de plantarse o doblar es la que hace que ganar signifique algo, y la etapa 2 existe por un motivo medido: hasta ella ningún tramo pasaba de nivel 4, así que **83 de las 116 unidades no aparecían en doce runs**, ni en tu bando ni enfrente. Ahí es también donde el oro alcanza para levantar el castillo entero, que cuesta 2.400 cuando una run de una etapa da 1.280.
 4. **Gráficos pixel art estilo Drakantos** (2D, vista oblicua, paleta oscura medieval), a partir de packs de arte con licencia libre adaptados a una paleta común.
 
 5. **Se publica en GitHub Pages**, con dirección propia y actualización automática en cada commit. El repositorio es público.

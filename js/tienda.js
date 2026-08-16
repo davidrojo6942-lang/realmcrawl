@@ -152,6 +152,33 @@ function panelEjercito(){
  else pista=`Pulsa dos pilas de <b>la misma unidad</b> para juntarlas, o <b>÷</b> para partir una en dos.`;
  return `<div class="ejercito">${casillas.join("")}</div><p class="hint pistaej">${pista}</p>`;
 }
+// Curar al heroe cuesta oro, y esa es toda la gracia: convierte un problema de
+// supervivencia en una DECISION. Curarte o comprar otra pila, con el mismo oro.
+// La run tenia unas 13 decisiones en quince minutos y todas eran la misma
+// (comprar tropas); esta es de otra clase.
+//
+// Curar gratis se descarto por dos motivos: quita el desgaste sin poner nada a
+// cambio, y deja sin identidad a la Clerica y a la Druida, cuya pasiva ES
+// curar. Pagando, su pasiva sigue valiendo — pagan menos.
+const ORO_POR_VIDA=2;
+function costeDeCurar(){
+ const falta=Math.max(0,S.hero.maxHp-S.hero.hp);
+ return {falta,precio:falta*ORO_POR_VIDA};
+}
+function lineaCurar(){
+ const {falta,precio}=costeDeCurar();
+ if(!falta)return "";
+ return filaTienda("curarHeroe()","⛑️ Atender al héroe",
+   `Recupera ${falta} de vida (${S.hero.hp}/${S.hero.maxHp}) · ${ORO_POR_VIDA} oro por punto`,
+   precio,false);
+}
+function curarHeroe(){
+ const {falta,precio}=costeDeCurar();
+ if(!falta||S.gold<precio)return;
+ S.gold-=precio;S.hero.hp=S.hero.maxHp;
+ log(`⛑️ Atiendes al héroe: +${falta} de vida por ${precio} oro.`);
+ renderShop();
+}
 function renderShop(){
  sinCerrar();
  const sinHerreria=!tieneHerreria();
@@ -210,6 +237,7 @@ function renderShop(){
    // una seccion que solo sirve para decir que está vacía sobra.
    +(sinHerreria||!S.shopUpgrades.length?""
      :`<h3 class="shopsec">⭐ Mejoras de tropa</h3><div class="shoplist">${upgSection}</div>`)
+   +(lineaCurar()?`<h3 class="shopsec">⛑️ El héroe</h3><div class="shoplist">${lineaCurar()}</div>`:"")
    +`<h3 class="shopsec">🛡️ Tu ejército (${pilasVivas().length}/${RANURAS_EJERCITO} pilas)</h3>${panelEjercito()}`
    +`<h3 class="shopsec">⚔️ Reclutamiento${nivelCastillo()>1?` (nivel 1–${nivelCastillo()})`:""}</h3><div class="shoplist">${recruitSection}</div>`
    +(artifactSection?`<h3 class="shopsec">💠 Objetos</h3><div class="shoplist">${artifactSection}</div>`:"")
@@ -288,5 +316,8 @@ function rerollShop(){
 // run solo ganaba ~1 min estimado y la tasa de victoria se desplomo del 56% al
 // 15%, porque son dos combates mas del tramo mas duro. No compensa perseguir
 // menos de un minuto de una estimacion rompiendo el balance.
-const COMBATES_ANTES_DEL_JEFE=8;
-function leaveShop(){document.getElementById("modal").style.display="none";if(S.stage>=COMBATES_ANTES_DEL_JEFE){bossFight();return}startCombat()}
+// Donde esta el jefe DE ESTA ETAPA. Antes era una constante suelta con un 8;
+// ahora depende de la etapa, porque la run puede tener dos.
+function ultimoCombateDeEtapa(){return (S.etapa||1)===2?FIN_ETAPA_2:FIN_ETAPA_1}
+const COMBATES_ANTES_DEL_JEFE=FIN_ETAPA_1;   // se conserva por compatibilidad
+function leaveShop(){document.getElementById("modal").style.display="none";if(S.stage>=ultimoCombateDeEtapa()){bossFight();return}startCombat()}

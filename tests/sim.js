@@ -29,7 +29,7 @@ const NOMBRES_API = [
   'casillasDeAtaque',
   'murosEnPie','torresEnPie','hayAsedio',
   'buyUpgrade','buyRecruit','buyArtifact','rerollShop','leaveShop',
-  'tomarCamino','generarCaminos','CAMINOS',
+  'tomarCamino','generarCaminos','CAMINOS','seguirEtapa','cobrarEtapa','FIN_ETAPA_2','curarHeroe','costeDeCurar',
   'construir','construirHerreria','precioSiguiente','precioHerreria',
   'nivelCastillo','tieneHerreria','generateShopOffers'
 ];
@@ -189,6 +189,11 @@ function turnoDeTienda(api, aleatorio, informe) {
     api.construirHerreria();
     informe.construcciones = (informe.construcciones || 0) + 1;
   }
+  // Curarse antes de comprar: un heroe muerto acaba la run, y las tropas no.
+  if (typeof api.curarHeroe === "function" && api.costeDeCurar) {
+    const c = api.costeDeCurar();
+    if (c.falta > S.hero.maxHp * 0.3 && S.gold >= c.precio) api.curarHeroe();
+  }
   api.generateShopOffers(S.shopIsBoss);
 
   if (aleatorio() < 0.2 && S.gold >= (S.shopRerollCost || 30)) api.rerollShop();
@@ -312,6 +317,11 @@ function jugarPartida(codigo, indiceHeroe, semilla) {
       } else if (S.phase === 'level') {
         informe.subidasDeNivel.push(S.stage);
         api.choose(Math.floor(aleatorio() * 3));
+      } else if (S.phase === 'finetapa') {
+        // Siempre sigue a la etapa 2: es lo unico que mide la etapa 2. Un bot que
+        // se plantara la dejaria sin datos, que es justo lo que hace falta.
+        informe.llegoAEtapa2 = true;
+        api.seguirEtapa();
       } else if (S.phase === 'camino') {
         // Al azar, y a proposito. Se probo un bot 'con criterio' que cogia el
         // camino mas duro que su ejercito aguantase, midiendo la fuerza por

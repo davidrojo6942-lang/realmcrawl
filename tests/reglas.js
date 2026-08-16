@@ -39,7 +39,9 @@ const NOMBRES_API = [
   'obtenerArtefacto','ranuraLibrePara','equiparDesdeMochila','soltarBotin','ARTIFACT_POOL',
   'desbloquearLegendario','reclutasDelCastillo','TOPE_RECORDS','mostrarRecords',
   'generarCaminos','CAMINOS','reforzarEncuentro',
-  'fichaHTML','danoPorTropa','habsDe','HABILIDADES','EFECTOS','elegirCamino','tomarCamino','COMBATES_ANTES_DEL_JEFE',
+  'fichaHTML','danoPorTropa','habsDe','HABILIDADES','EFECTOS','elegirCamino','tomarCamino','COMBATES_ANTES_DEL_JEFE','ultimoCombateDeEtapa',
+  'FIN_ETAPA_1','FIN_ETAPA_2','pantallaFinEtapa','cobrarEtapa','seguirEtapa','bossFight','victory',
+  'TESORO_DEL_SENOR','almasGanadas','ALMAS',
   'RANURAS_EJERCITO','pilasVivas','hayRanuraLibre','dividirPila','juntarPilas','fundirRepetidas',
   'upgradeUnitType','UNIT_UPGRADES',
   'construir','construirHerreria','nivelCastillo','tieneHerreria',
@@ -1877,6 +1879,84 @@ function conAsedio() {
     txt.includes('16%'), txt.slice(0, 60));
   comprobar('panel: la suerte tambien',
     txt.includes('8%') && /doble/.test(txt), '');
+}
+
+// --- Las dos etapas -----------------------------------------------------------
+
+// 113) Matar al Señor NO acaba la run: abre la decision de plantarse o doblar.
+{
+  const api = cargar();
+  api.newGame(); api.selectHero(0);
+  api.S.stage = api.FIN_ETAPA_1;
+  api.bossFight();
+  api.S.enemy.forEach(e => { e.alive = false; e.n = 0; e.hp = 0; });
+  api.victory();
+  comprobar('etapas: matar al Señor abre la decision, no termina la run',
+    api.S.phase === 'finetapa', 'fase ' + api.S.phase);
+  const oro = api.S.gold, vida = api.S.hero.hp;
+  api.S.hero.hp = 1;
+  api.seguirEtapa();
+  comprobar('etapas: seguir da el tesoro y cura al heroe',
+    api.S.gold === oro + api.TESORO_DEL_SENOR && api.S.hero.hp === api.S.hero.maxHp,
+    '+' + (api.S.gold - oro) + ' oro, heroe a ' + api.S.hero.hp);
+  comprobar('etapas: en la etapa 2 el jefe esta en el combate ' + api.FIN_ETAPA_2,
+    api.ultimoCombateDeEtapa() === api.FIN_ETAPA_2, '');
+}
+// 114) Cobrar termina la run con victoria, que es la otra mitad de la apuesta.
+{
+  const api = cargar();
+  api.newGame(); api.selectHero(0);
+  api.S.stage = api.FIN_ETAPA_1;
+  api.S.phase = 'finetapa';
+  const antes = api.PROGRESO.almas;
+  api.cobrarEtapa();
+  comprobar('etapas: cobrar cierra la run como victoria',
+    api.S.phase === 'win' && api.PROGRESO.almas > antes,
+    '+' + (api.PROGRESO.almas - antes) + ' almas');
+}
+// 115) La apuesta paga y cobra: el doble por cerrarla, la mitad por caerse.
+{
+  const api = cargar();
+  api.newGame(); api.selectHero(0);
+  api.S.stage = 12;
+  api.S.etapa = 1; api.S.phase = 'dead';
+  const normal = api.almasGanadas();
+  api.S.etapa = 2;
+  const cayendo = api.almasGanadas();
+  api.S.phase = 'win';
+  const etapa1Ganada = (12 * api.ALMAS.porCombate) + api.ALMAS.porJefe;
+  const cerrando = api.almasGanadas();
+  comprobar('etapas: caerse en la etapa 2 se lleva la mitad',
+    cayendo === Math.round(normal * 0.5), normal + ' -> ' + cayendo);
+  comprobar('etapas: cerrarla paga el doble',
+    cerrando === etapa1Ganada * 2, etapa1Ganada + ' -> ' + cerrando);
+}
+// 116) LA RAZON DE TODO ESTO: que aparezcan las unidades de nivel alto.
+//
+// Medido antes del cambio: 116 unidades en el juego, 19,4 distintas por run y
+// 83 sin ver en doce runs, porque ningun tramo pasaba de nivel 4.
+{
+  const api = cargar();
+  api.newGame(); api.selectHero(0);
+  const niveles = new Set();
+  for (let st = 1; st <= api.FIN_ETAPA_1; st++) {
+    api.S.stage = st;
+    api.generarCaminos(st, api.S.faccion).forEach(c =>
+      c.enemigos.forEach(([t]) => niveles.add(api.T[t].nivel)));
+  }
+  const maxEtapa1 = Math.max(...[...niveles].filter(n => n));
+  const nivelesDos = new Set();
+  api.S.etapa = 2;
+  for (let st = api.FIN_ETAPA_1 + 1; st <= api.FIN_ETAPA_2; st++) {
+    api.S.stage = st;
+    api.generarCaminos(st, api.S.faccion).forEach(c =>
+      c.enemigos.forEach(([t]) => nivelesDos.add(api.T[t].nivel)));
+  }
+  const maxEtapa2 = Math.max(...[...nivelesDos].filter(n => n));
+  comprobar('etapas: la etapa 1 no pasa de nivel 4, como estaba',
+    maxEtapa1 <= 4, 'maximo nivel ' + maxEtapa1);
+  comprobar('etapas: la etapa 2 SI saca unidades de nivel 6 o 7',
+    maxEtapa2 >= 6, 'maximo nivel ' + maxEtapa2);
 }
 
 // ------------------------------------------------------------------ informe
