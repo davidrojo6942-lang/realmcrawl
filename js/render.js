@@ -80,7 +80,7 @@ function renderHeroSelection(){
  const b=document.getElementById("modalBox");
  b.className="modalbox wide";
  const cards=S.heroSelectPool.map(i=>{const h=HEROES[i];// La Errante no puede anunciar faccion: la suya se sortea al confirmarla.
-const f=h.faccionAlAzar?{name:"Facción al azar",icon:"🎲",color:"#5fb0b7"}:(FACCIONES[h.faccion]||{name:"—",icon:"",color:"#55637f"});return `<button class="choice herocard" style="--hc:${h.color}" onclick="selectHero(${i})"><div class="portrait" style="--hc:${h.color}">${retratoHTML(h.id,h.ic)}</div><strong>${h.n}</strong><div class="small">${h.cls}</div><div class="faccion" style="--fc:${f.color}">${f.icon} ${f.name}</div><div class="small">❤️${h.hp} ⚔️${h.atk} 🛡️${h.def} 👣${h.mv}</div><div class="quote">"${h.quote}"</div><div class="small hp-passive">${h.pt}</div></button>`;}).join("");
+const f=h.faccionAlAzar?{name:"Facción al azar",icon:"🎲",color:"#5fb0b7"}:(FACCIONES[h.faccion]||{name:"—",icon:"",color:"#55637f"});return `<button class="choice herocard" style="--hc:${h.color}" onclick="selectHero(${i})"><div class="portrait" style="--hc:${h.color}">${retratoHTML(h.id,h.ic)}</div><strong>${h.n}</strong><div class="small">${h.cls}</div><div class="faccion" style="--fc:${f.color}">${f.icon} ${f.name}</div><div class="small statsheroe"><span title="Vida del heroe: si llega a cero, la run termina">❤️ ${h.hp} vida</span> · <span title="Ataque: sube el daño de sus tropas">⚔️ ${h.atk} ataque</span> · <span title="Defensa: baja el daño que recibe">🛡️ ${h.def} defensa</span> · <span title="Velocidad: tambien decide quien actua antes">👣 ${h.mv} velocidad</span></div><div class="quote">"${h.quote}"</div><div class="small hp-passive">${h.pt}</div></button>`;}).join("");
  // En la primera partida solo hay una clase desbloqueada: prometer "elige uno
  // de estos 3" y enseñar uno, con un reroll que no puede cambiar nada, es
  // mentirle al jugador en su primera pantalla.
@@ -231,8 +231,22 @@ function render(){
  document.getElementById("hdef").textContent=T.hero.def+S.buffs.heroDef+S.buffs.allDef;
  document.getElementById("hmv").textContent=T.hero.mv+(S.buffs.heroMv||0);
  const signo=v=>(v>0?"+":"")+v;
- document.getElementById("hanimo").textContent=`😊 Moral ${signo(S.buffs.moral)} · 🍀 Suerte ${signo(S.buffs.suerte)}`
-   +(S.libro?` · 🔷 ${S.mana}/${S.manaMax} · 🔮 ${poderMagico()} · 📚 ${conocimiento()}`:"");
+ // Cada numero dice lo que HACE, no solo cuanto vale. "Moral 0" no significa
+ // nada para quien empieza; "cada punto da un 8% de turno extra", si. Cada
+ // punto vale un 8% (js/combate.js, tiradaFavorable).
+ const moral=S.buffs.moral,suerte=S.buffs.suerte;
+ const explicaMoral=moral>0?`${moral*8}% de actuar dos veces`
+   :moral<0?`${-moral*8}% de perder el turno`:"sin efecto";
+ const explicaSuerte=suerte>0?`${suerte*8}% de daño doble`:"sin efecto";
+ const trozos=[
+   `<span title="Moral: cada punto da un 8% de turno extra; en negativo, de quedarse paralizada.">😊 Moral ${signo(moral)} <i>(${explicaMoral})</i></span>`,
+   `<span title="Suerte: cada punto da un 8% de que el golpe haga el doble de daño.">🍀 Suerte ${signo(suerte)} <i>(${explicaSuerte})</i></span>`
+ ];
+ if(S.libro)trozos.push(
+   `<span title="Maná: se gasta al lanzar hechizos y se rellena entero en cada combate.">🔷 Maná ${S.mana}/${S.manaMax}</span>`,
+   `<span title="Poder mágico: cuánto pega o cura cada hechizo.">🔮 Poder ${poderMagico()}</span>`,
+   `<span title="Conocimiento: multiplica tu maná máximo.">📚 Conocimiento ${conocimiento()}</span>`);
+ document.getElementById("hanimo").innerHTML=trozos.join(" · ");
  document.getElementById("hbar").style.width=Math.max(0,100*S.hero.hp/S.hero.maxHp)+"%";
  const fac=FACCIONES[S.faccion];
  document.getElementById("passive").innerHTML=(fac?`<b>Facción:</b> <span style="color:${fac.color}">${fac.icon} ${fac.name}</span><br>`:"")
@@ -433,10 +447,16 @@ function fichaHTML(u){
  const info=unitInfo(u),esHeroe=u.id==="hero";
  const atk=(esHeroe?T.hero.atk+S.buffs.heroAtk:info.atk+bonoPorTipo(u))+S.buffs.allAtk+modAtaque(u);
  const def=(esHeroe?T.hero.def+S.buffs.heroDef:info.def)+S.buffs.allDef+(u.defending?2:0)+modDefensa(u);
- const dmgMin=Math.max(1,Math.round(info.atk*0.7)),dmgMax=Math.max(dmgMin,Math.round(info.atk*1.3));
+ // El daño lo dice la MISMA funcion que lo reparte (js/combate.js). Aqui habia
+ // una copia con atk*0.7-1.3, valores de antes del rebalanceo: la ficha
+ // prometia mas del doble del daño real. Duplicar una formula es duplicar el
+ // sitio donde se queda vieja.
+ const dmg=danoPorTropa(info);
+ const dmgMin=dmg.min,dmgMax=dmg.max;
  const fila=(k,v)=>`<div class="fila"><span>${k}</span><b>${v}</b></div>`;
  let html=`<h4>${info.icon} ${esHeroe?S.heroName:info.name}</h4>`;
- if(!esHeroe&&info.rarity)html+=`<div class="raritypill" style="--rc:${RARITY_COLORS[info.rarity]}">${info.rarity}</div>`;
+ // La rareza sola es una etiqueta sin significado: dice el nivel de la unidad.
+ if(!esHeroe&&info.rarity)html+=`<div class="raritypill" title="Rareza: cuanto mas alta, mejor unidad y mas cara" style="--rc:${RARITY_COLORS[info.rarity]}">${info.rarity}${info.nivel?" · nivel "+info.nivel:""}</div>`;
  if(!esHeroe)html+=fila("Tropas",u.n);
  html+=fila("⚔️ Ataque",atk)+fila("🛡️ Defensa",def)+fila("👣 Velocidad",unitMove(u));
  if(esHeroe)html+=fila("❤️ Vida",`${Math.max(0,u.hp)}/${u.maxHp}`);
@@ -447,9 +467,25 @@ function fichaHTML(u){
    html+=fila("💥 Total",`${dmgMin*Math.max(1,u.n)}–${dmgMax*Math.max(1,u.n)}`);
  }
  if(info.ranged)html+=fila("🏹 Tiros",S.shots[u.id]===undefined?"—":S.shots[u.id]);
- const habs=habsHTML(info);if(habs)html+=`<div class="fila"><span>Habilidades</span><b>${habs}</b></div>`;
- const efs=efectosHTML(u);if(efs)html+=`<div class="fila"><span>Efectos</span><b>${efs}</b></div>`;
- if(!esHeroe)html+=`<div class="small">El daño se multiplica por el número de tropas.</div>`;
+ // Habilidades y efectos CON NOMBRE Y EXPLICACION, no solo el emoji: en el
+ // tablero el icono vale porque hay sitio para pocos, pero aqui hay que poder
+ // enterarse — y con el dedo no existe el "pasar el raton por encima".
+ const listaHabs=habsDe(info).map(k=>{
+   const h=HABILIDADES[k];
+   const valor=info.hab[k];
+   let detalle="";
+   if(typeof valor==="number")detalle=` (${valor}%)`;
+   else if(valor&&valor.efecto&&EFECTOS[valor.efecto])detalle=` (${EFECTOS[valor.efecto].name})`;
+   return `<div class="explica"><b>${h.icon} ${h.name}${detalle}</b><span>${h.desc}</span></div>`;
+ }).join("");
+ if(listaHabs)html+=`<div class="bloque"><span class="rotulo">Habilidades</span>${listaHabs}</div>`;
+ const listaEfs=efectosDe(u).map(e=>{
+   const info2=EFECTOS[e.tipo];
+   return `<div class="explica"><b>${info2.icon} ${info2.name} (${e.rondas} ronda${e.rondas>1?"s":""})</b><span>${info2.desc}</span></div>`;
+ }).join("");
+ if(listaEfs)html+=`<div class="bloque"><span class="rotulo">Efectos activos</span>${listaEfs}</div>`;
+ html+=`<div class="small pie">👣 <b>Velocidad</b> es también iniciativa: actúa antes quien más tiene.`
+   +(esHeroe?"":` El daño se multiplica por el número de tropas, así que una pila grande pega mucho más.`)+`</div>`;
  return html;
 }
 function cajaFicha(){

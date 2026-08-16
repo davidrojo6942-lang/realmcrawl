@@ -573,3 +573,19 @@ button.primario:hover{background:linear-gradient(160deg,#6d5a25,#352c13)}
 .totaltropas{color:var(--muted)}
 .premio{margin-top:auto;padding-top:6px;border-top:1px solid #3a4356;
   color:#e9d68b;font-weight:700;font-size:12px}
+
+/* --- Descripciones en la ficha de unidad ----------------------------------
+   Las habilidades y los efectos eran emojis sueltos con el nombre solo en el
+   tooltip: con el dedo no hay "pasar el ratón por encima", así que la mitad de
+   lo que hace una unidad era invisible en móvil. */
+.ficha .bloque{margin-top:7px;padding-top:6px;border-top:1px solid #2c3345}
+.ficha .rotulo{display:block;font-size:10px;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--muted);margin-bottom:3px}
+.ficha .explica{display:flex;flex-direction:column;margin-bottom:4px;line-height:1.3}
+.ficha .explica b{color:var(--gold);font-size:12px}
+.ficha .explica span{font-size:11px;color:var(--muted)}
+.ficha .pie{margin-top:7px;padding-top:6px;border-top:1px solid #2c3345;
+  color:var(--muted);line-height:1.35}
+.ficha .pie b{color:var(--text)}
+#hanimo i{font-style:normal;color:var(--muted);font-size:11px}
+.statsheroe span{white-space:nowrap}

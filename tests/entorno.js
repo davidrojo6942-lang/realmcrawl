@@ -36,8 +36,18 @@ function crearElemento(id) {
     removeProperty(prop) { delete estilo[prop]; },
     getPropertyValue(prop) { return estilo[prop] || ''; }
   };
-  return {
-    id, innerHTML: '', textContent: '', className: '', value: '',
+  // innerHTML y textContent van ATADOS, como en un navegador: escribir HTML
+  // deja el texto sin etiquetas, y escribir texto vacia el HTML. Sin esto, una
+  // comprobacion que lea `textContent` falla en cuanto el juego pasa de
+  // `textContent=` a `innerHTML=` aunque el juego este bien — paso exactamente
+  // eso con el panel de moral y suerte.
+  let html = '', texto = '';
+  const nodo = {
+    id, className: '', value: '',
+    get innerHTML() { return html; },
+    set innerHTML(v) { html = String(v); texto = html.replace(/<[^>]*>/g, ''); },
+    get textContent() { return texto; },
+    set textContent(v) { texto = String(v); html = texto; },
     style: estilo,
     classList: { add() {}, remove() {}, toggle() {}, contains() { return false; } },
     appendChild(hijo) { return hijo; },
@@ -49,6 +59,7 @@ function crearElemento(id) {
     focus() {}, blur() {}, scrollTo() {},
     getBoundingClientRect() { return { top: 0, left: 0, width: 0, height: 0 }; }
   };
+  return nodo;
 }
 
 function crearDocumento() {

@@ -38,7 +38,8 @@ const NOMBRES_API = [
   'RANURAS','ranurasDe','equipar','desequipar','equipoDe','artefactoPorId',
   'obtenerArtefacto','ranuraLibrePara','equiparDesdeMochila','soltarBotin','ARTIFACT_POOL',
   'desbloquearLegendario','reclutasDelCastillo','TOPE_RECORDS','mostrarRecords',
-  'generarCaminos','CAMINOS','reforzarEncuentro','elegirCamino','tomarCamino','COMBATES_ANTES_DEL_JEFE',
+  'generarCaminos','CAMINOS','reforzarEncuentro',
+  'fichaHTML','danoPorTropa','habsDe','HABILIDADES','EFECTOS','elegirCamino','tomarCamino','COMBATES_ANTES_DEL_JEFE',
   'RANURAS_EJERCITO','pilasVivas','hayRanuraLibre','dividirPila','juntarPilas','fundirRepetidas',
   'upgradeUnitType','UNIT_UPGRADES',
   'construir','construirHerreria','nivelCastillo','tieneHerreria',
@@ -1828,6 +1829,54 @@ function conAsedio() {
   api.elegirCamino();
   comprobar('caminos: antes del jefe se va derecho al castillo, sin ramas',
     api.S.phase === 'shop', 'fase ' + api.S.phase);
+}
+
+// --- Lo que se le cuenta al jugador ------------------------------------------
+
+// 110) La ficha tiene que decir el daño REAL. Habia una copia de la formula con
+// valores viejos (atk*0.7-1.3 frente al atk*0.28-0.52 de verdad): la ficha
+// prometia mas del doble de lo que pegaba.
+{
+  const api = escenario('unidad_castillo_1', 'unidad_neutral_1');
+  const u = api.S.units[0], info = api.T[u.type];
+  const real = api.danoPorTropa(info);
+  const ficha = api.fichaHTML(u);
+  comprobar('ficha: el daño que enseña es el que hace de verdad',
+    ficha.includes(real.min + '–' + real.max),
+    'la formula da ' + real.min + '–' + real.max);
+  comprobar('ficha: enseña el total de la pila, que es lo que decide el combate',
+    ficha.includes((real.min * u.n) + '–' + (real.max * u.n)),
+    (real.min * u.n) + '–' + (real.max * u.n) + ' con ' + u.n + ' tropas');
+}
+// 111) Habilidades y efectos con NOMBRE, no solo el emoji: con el dedo no hay
+// tooltip que valga.
+{
+  const api = escenario('unidad_castillo_4', 'unidad_neutral_1');
+  const u = api.S.units.find(x => api.habsDe(api.T[x.type]).length) || api.S.units[0];
+  const info = api.T[u.type];
+  const habs = api.habsDe(info);
+  if (habs.length) {
+    const ficha = api.fichaHTML(u);
+    const h = api.HABILIDADES[habs[0]];
+    comprobar('ficha: las habilidades salen con su nombre y su explicacion',
+      ficha.includes(h.name) && ficha.includes(h.desc), h.name);
+  } else {
+    comprobar('ficha: las habilidades salen con su nombre y su explicacion',
+      true, '(esta unidad no tiene habilidades)');
+  }
+  comprobar('ficha: explica que la velocidad es tambien la iniciativa',
+    api.fichaHTML(api.S.units[0]).includes('iniciativa'), '');
+}
+// 112) Moral y suerte dicen lo que HACEN, no solo cuanto valen.
+{
+  const api = escenario('unidad_castillo_1', 'unidad_neutral_1');
+  api.S.buffs.moral = 2; api.S.buffs.suerte = 1;
+  api.render();
+  const txt = elemento(api, 'hanimo').textContent;
+  comprobar('panel: la moral dice el porcentaje, no solo el numero',
+    txt.includes('16%'), txt.slice(0, 60));
+  comprobar('panel: la suerte tambien',
+    txt.includes('8%') && /doble/.test(txt), '');
 }
 
 // ------------------------------------------------------------------ informe
