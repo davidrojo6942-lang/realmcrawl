@@ -41,7 +41,7 @@ const NOMBRES_API = [
   'generarCaminos','CAMINOS','reforzarEncuentro',
   'fichaHTML','danoPorTropa','habsDe','HABILIDADES','EFECTOS','elegirCamino','tomarCamino','COMBATES_ANTES_DEL_JEFE','ultimoCombateDeEtapa',
   'FIN_ETAPA_1','FIN_ETAPA_2','pantallaFinEtapa','cobrarEtapa','seguirEtapa','bossFight','victory',
-  'TESORO_DEL_SENOR','almasGanadas','ALMAS',
+  'TESORO_DEL_SENOR','almasGanadas','ALMAS','buyRecruit','restoDe','precioPorTropas','generateShopOffers','shop',
   'RANURAS_EJERCITO','pilasVivas','hayRanuraLibre','dividirPila','juntarPilas','fundirRepetidas',
   'upgradeUnitType','UNIT_UPGRADES',
   'construir','construirHerreria','nivelCastillo','tieneHerreria',
@@ -1957,6 +1957,58 @@ function conAsedio() {
     maxEtapa1 <= 4, 'maximo nivel ' + maxEtapa1);
   comprobar('etapas: la etapa 2 SI saca unidades de nivel 6 o 7',
     maxEtapa2 >= 6, 'maximo nivel ' + maxEtapa2);
+}
+
+
+// 117) La barra de reclutar NO cambia el maximo comprable: solo deja elegir
+// cuantas. Si el tope se moviera, esto seria un cambio de balance disfrazado de
+// usabilidad — y el oro es la palanca mas fuerte que tiene el juego.
+{
+  const api = cargar();
+  api.newGame(); api.selectHero(0);
+  api.S.gold = 99999; api.S.castillo.nivel = 3;
+  api.shop(false);
+  const oferta = api.S.shopRecruits[0];
+  const tope = oferta.cant;
+  let compradas = 0;
+  for (let k = 0; k < 20; k++) {
+    const antes = api.S.units.filter(u => u.type === oferta.tipo).reduce((n, u) => n + u.n, 0);
+    api.buyRecruit(0, 1);
+    const ahora = api.S.units.filter(u => u.type === oferta.tipo).reduce((n, u) => n + u.n, 0);
+    compradas += ahora - antes;
+  }
+  comprobar('recluta: el tope por visita sigue siendo el lote de siempre',
+    compradas === tope, compradas + ' compradas, tope ' + tope);
+}
+// 118) Comprar la tanda entera cuesta exactamente lo de antes: sin redondeos
+// que arañen ni que regalen.
+{
+  const api = cargar();
+  api.newGame(); api.selectHero(0);
+  api.S.gold = 99999; api.S.castillo.nivel = 3;
+  api.shop(false);
+  const c = api.S.shopRecruits[0];
+  comprobar('recluta: la tanda entera cuesta el precio de siempre',
+    api.precioPorTropas(c, c.cant) === c.price,
+    api.precioPorTropas(c, c.cant) + ' frente a ' + c.price);
+  const oroAntes = api.S.gold;
+  api.buyRecruit(0, c.cant);
+  comprobar('recluta: y se cobra eso, ni mas ni menos',
+    oroAntes - api.S.gold === c.price, (oroAntes - api.S.gold) + ' oro');
+}
+// 119) Sin decir cuantas, compra todo lo que queda — asi el simulador y las
+// llamadas viejas se comportan igual que antes del cambio.
+{
+  const api = cargar();
+  api.newGame(); api.selectHero(0);
+  api.S.gold = 99999; api.S.castillo.nivel = 3;
+  api.shop(false);
+  const c = api.S.shopRecruits[0];
+  const antes = api.S.units.filter(u => u.type === c.tipo).reduce((n, u) => n + u.n, 0);
+  api.buyRecruit(0);
+  const ahora = api.S.units.filter(u => u.type === c.tipo).reduce((n, u) => n + u.n, 0);
+  comprobar('recluta: sin cantidad, compra el lote entero como antes',
+    ahora - antes === c.cant, (ahora - antes) + ' de ' + c.cant);
 }
 
 // ------------------------------------------------------------------ informe

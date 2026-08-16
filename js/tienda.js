@@ -27,7 +27,8 @@ function generateShopOffers(isBoss){
  const upgPool=[...upgTypes];S.shopUpgrades=[];for(let i=0;i<3&&upgPool.length;i++){const t=upgPool.splice(rand(upgPool.length),1)[0];S.shopUpgrades.push({type:t,price:UNIT_UPGRADES[t].price,sold:false});}
  // Ya no es un surtido al azar: se recluta lo que el castillo tenga construido,
  // de la faccion de la run (GDD). La variedad la decide como hayas construido.
- S.shopRecruits=reclutasDelCastillo().map(o=>({...o,sold:false}));
+ S.shopRecruits=reclutasDelCastillo().map(o=>({...o,sold:false,resto:o.cant}));
+ cantidadElegida={};
  // El equipo ya no se vende: cae como botin al ganar combates (js/equipo.js).
  // Aqui solo quedan las compras que no son equipo — el libro de hechizos, los
  // pergaminos y la reliquia del jefe — porque son progresion, no objetos que
@@ -194,15 +195,26 @@ function renderShop(){
    return filaTienda(`buyUpgrade(${i})`,
      `${base.icon}➜${upg.icon} ${upg.name} ${habsHTML(upg)}`,desc,slot.price,slot.sold);
  }).join("");
+ // La linea de recluta lleva barra, asi que NO puede ser un <button>: no se
+ // pueden anidar controles dentro de un boton.
  const recruitSection=S.shopRecruits.map((c,i)=>{
    const t=c.tipo?T[c.tipo]:null;
-   // El precio por tropa es lo que deja comparar un lote de 8 baratas con uno
-   // de 2 caras, que es la decision real de la tienda.
-   const porTropa=c.cant?Math.round(c.price/c.cant):null;
-   return filaTienda(`buyRecruit(${i})`,
-     `${c.name} ${t?habsHTML(t):""}`,
-     `${c.cant} tropas · nivel ${t?t.nivel:"?"} · ${t?statsDeTropa(t):""}`,
-     c.price,c.sold,porTropa?`${porTropa}/tropa`:"");
+   const quedan=restoDe(c);
+   const porTropa=c.cant?Math.round(c.price/c.cant):0;
+   if(quedan<=0)return `<div class="shopline hecha"><span class="sl-txt"><b>${c.name}</b>`
+     +`<span class="sl-desc">Ya has reclutado a todos los disponibles.</span></span>`
+     +`<span class="sl-precio">Vendido</span></div>`;
+   const elegida=Math.max(1,Math.min(cantidadElegida[i]||quedan,quedan));
+   const precio=precioPorTropas(c,elegida);
+   const caro=S.gold<precio;
+   return `<div class="shopline recluta${caro?" caro":""}">`
+    +`<span class="sl-txt"><b>${c.name} ${t?habsHTML(t):""}</b>`
+     +`<span class="sl-desc">nivel ${t?t.nivel:"?"} · ${t?statsDeTropa(t):""} · quedan ${quedan}</span>`
+     +`<span class="barra"><input type="range" min="1" max="${quedan}" value="${elegida}" `
+      +`oninput="ajustarRecluta(${i},this.value)" aria-label="Cuántos ${c.name}">`
+      +`<b class="cuantos">${elegida}</b></span></span>`
+    +`<span class="sl-precio"><button class="comprar" onclick="buyRecruit(${i},${elegida})" ${caro?"disabled":""}>`
+      +`🪙 ${precio}</button><span class="sl-extra">${porTropa}/tropa</span></span></div>`;
  }).join("");
  const artifactSection=S.shopArtifacts.map((c,i)=>
    filaTienda(`buyArtifact(${i})`,c.name,c.desc,c.price,c.sold)).join("");
@@ -253,9 +265,22 @@ function buyUpgrade(i){
  log(`⭐ Mejoraste tus ${T[slot.type]?T[slot.type].name:slot.type} a ${T[UNIT_UPGRADES[slot.type].to].name}.`);
  renderShop();
 }
-function buyRecruit(i){
- const c=S.shopRecruits[i];if(!c||c.sold)return;
- if(S.gold<c.price){log("No tienes suficiente oro.");return}
+// Cuantas tropas quedan por vender de esa oferta. El TOPE no cambia respecto a
+// antes —sigue siendo el lote— asi que esto no mueve el balance: solo deja
+// elegir cuantas comprar en vez de obligar a todo-o-nada.
+function restoDe(c){return c.resto===undefined?c.cant:c.resto}
+// Comprar la tanda entera cuesta exactamente lo que costaba, sin redondeos que
+// arañen o regalen: n===lote da c.price clavado.
+function precioPorTropas(c,n){return Math.round(c.price*n/c.cant)}
+// `n` por defecto es todo lo que queda, para que el simulador y cualquier
+// llamada vieja se comporten igual que antes del cambio.
+function buyRecruit(i,n){
+ const c=S.shopRecruits[i];if(!c)return;
+ const quedan=restoDe(c);
+ if(quedan<=0)return;
+ const cuantas=Math.max(1,Math.min(n===undefined?quedan:n,quedan));
+ const precio=precioPorTropas(c,cuantas);
+ if(S.gold<precio){log("No tienes suficiente oro.");return}
  // Se comprueba ANTES de cobrar: si el ejercito esta lleno y la tropa no cabe,
  // cobrar y no darla seria robar.
  const yaLaTienes=S.units.some(u=>u.type===c.tipo&&u.alive&&u.n>0);
@@ -263,7 +288,19 @@ function buyRecruit(i){
    log(`⚠️ Ejército lleno (${RANURAS_EJERCITO} pilas). Junta dos pilas para hacer sitio.`);
    renderShop();return;
  }
- S.gold-=c.price;c.sold=true;c.fn();log("Compras: "+c.name);renderShop();
+ S.gold-=precio;
+ c.resto=quedan-cuantas;
+ if(c.resto<=0)c.sold=true;
+ addUnit(c.tipo,cuantas);
+ log(`Compras: ${cuantas} × ${c.name} por ${precio} oro.`);
+ renderShop();
+}
+// Lo que el jugador ha marcado en la barra de cada oferta, entre dibujado y
+// dibujado. No va en S: es estado de la pantalla, no de la partida.
+let cantidadElegida={};
+function ajustarRecluta(i,valor){
+ cantidadElegida[i]=parseInt(valor,10)||1;
+ renderShop();
 }
 function buyArtifact(i){
  const c=S.shopArtifacts[i];if(!c||c.sold)return;

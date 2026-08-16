@@ -601,3 +601,17 @@ button.primario:hover{background:linear-gradient(160deg,#6d5a25,#352c13)}
 .apuesta .opcion b{color:var(--gold);font-size:15px}
 .apuesta .opcion span{font-size:12px;color:var(--muted);line-height:1.4;flex:1}
 .apuesta .opcion button{margin-top:auto}
+
+/* La barra de reclutamiento: elegir cuántas en vez de todo-o-nada. El tope
+   sigue siendo el lote de antes, así que el máximo comprable no cambia — esto
+   es control, no más ejército. */
+.shopline.recluta{cursor:default}
+.shopline.recluta:hover{transform:none;border-color:#46536c}
+.shopline .barra{display:flex;align-items:center;gap:8px;margin-top:5px}
+.shopline .barra input[type=range]{flex:1;max-width:190px;accent-color:var(--gold);cursor:pointer}
+.shopline .cuantos{font-family:'Cinzel',serif;font-size:15px;color:var(--gold);
+  min-width:2ch;text-align:right;font-variant-numeric:tabular-nums}
+.shopline .comprar{padding:5px 10px;font-family:'Cinzel',serif;font-weight:800;
+  background:linear-gradient(160deg,#3a2f12,#1a1710);border-color:#7a6320;color:#f6e6b4}
+.shopline .comprar:hover:not(:disabled){background:linear-gradient(160deg,#4d3f18,#241f13)}
+.shopline.caro .comprar{border-color:#7a2f36;color:var(--bad)}
