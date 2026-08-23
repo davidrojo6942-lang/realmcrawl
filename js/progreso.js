@@ -63,9 +63,16 @@ function almasGanadas(){
 // --- Almacen ------------------------------------------------------------
 // Fuera del navegador (tests/entorno.js) no hay localStorage: un almacen en
 // memoria de una linea sirve para lo mismo sin ensuciar el resto del codigo.
-const ALMACEN=(typeof localStorage!=="undefined")?localStorage:(function(){
+// Y dentro del navegador tampoco esta garantizado: con el almacenamiento
+// bloqueado, LEER la propiedad lanza SecurityError en vez de dar undefined,
+// asi que hace falta try/catch. Sin el, el juego ni arrancaba: pantalla negra.
+const MEMORIA=(function(){
  const d={};
  return{getItem:k=>(k in d?d[k]:null),setItem:(k,v)=>{d[k]=v},removeItem:k=>{delete d[k]}};
+})();
+const ALMACEN=(function(){
+ try{ return (typeof localStorage!=="undefined"&&localStorage)?localStorage:MEMORIA }
+ catch(e){ return MEMORIA }
 })();
 const CLAVE_PROGRESO="realmcrawl_progreso_v1";
 
